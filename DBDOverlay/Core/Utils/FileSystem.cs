@@ -12,13 +12,10 @@ namespace DBDOverlay.Core.Utils
     public static class FileSystem
     {
         public static readonly string TessData = "Tessdata".ToProjectPath();
-        public static readonly string Update = "Update".ToProjectPath();
         public static readonly string Images = "Images".ToProjectPath();
         private static readonly string png = "png";
         private static readonly string ini = "ini";
         private static readonly string traineddata = "traineddata";
-        private static readonly string zip = "zip";
-        private static readonly string binariesName = "dbd-overlay";
         private static readonly string ReShade = "ReShade";
 
         public static void CreateDefaultFolders()
@@ -82,11 +79,6 @@ namespace DBDOverlay.Core.Utils
         public static string BuildTrainedDataFileFullName(string name)
         {
             return $"{name}.{traineddata}";
-        }
-
-        public static string GetBinariesName(bool withExtension = false)
-        {
-            return withExtension ? $"{binariesName}.{zip}" : binariesName;
         }
 
         public static bool IsValidFileName(string name)

@@ -429,7 +429,7 @@ namespace DBDOverlay.Core.WindowControllers.MapOverlay.Languages
             "FÁBRICA_DE_EMBALAGEM_DE_CARNES_GIDEON.O_JOGO",
             "TÚMULO_DE_GLENVALE.SALOON_DO_CACHORRO_MORTO",
             "HADDONFIELD.TRAVESSA_LAMPKIN",
-            "LABORATÓRIO_NACIONAL_DE_HAWKINS.O_COMPLEXO_SUBTERRÂNER",
+            "LABORATÓRIO_NACIONAL_DE_HAWKINS.O_COMPLEXO_SUBTERRÂNEO", // grafia da wiki oficial PT (deadbydaylight.fandom.com/pt, página "O Complexo Subterrâneo")
             "INSTITUTO_MEMORIAL_DO_LÉRY.CENTRO_DE_TRATAMENTO",
             "ORMOND.RESORT_DO_MONTE_ORMOND",
             "ORMOND.RESORT_DO_MONTE_ORMOND_2",
@@ -440,7 +440,7 @@ namespace DBDOverlay.Core.WindowControllers.MapOverlay.Languages
             "FLORESTA_VERMELHA.A_CASA_DA_MAMÃE",
             "FLORESTA_VERMELHA.O_TEMPLO_DA_PURGAÇÃO",
             "SILENT_HILL.ESCOLA_PRIMÁRIA_DE_MIDWICH",
-            "DISTRITO_INSONE.DESILUSÂO_DO_TRAPAÇA",
+            "DISTRITO_INSONE.DESILUSÃO_DO_TRAPAÇA",
             "SPRINGWOOD.ESCOLA_PRIMÁRIA_BADHAM",
             "SPRINGWOOD.ESCOLA_PRIMÁRIA_BADHAM_II",
             "SPRINGWOOD.ESCOLA_PRIMÁRIA_BADHAM_III",
@@ -614,6 +614,9 @@ namespace DBDOverlay.Core.WindowControllers.MapOverlay.Languages
             }
             else index = mapsList.IndexOf(mapFullName);
 
+            // OCR que trocou ou perdeu um acento (Ã lido como Â ou A): tenta de novo sem acento
+            if (index == -1) index = mapsList.FindIndex(x => SemAcento(x).Equals(SemAcento(mapFullName)));
+
             if (index == -1)
             {
                 Logger.Warn($"No entry in dictionary for '{mapFullName}'");
@@ -639,9 +642,21 @@ namespace DBDOverlay.Core.WindowControllers.MapOverlay.Languages
             var mapsList = mapsByLang.FirstOrDefault(x => x.Key.Equals(Settings.Default.Language)).Value;
 
             if (recognizedName.ContainsRegex(@"_{1,}$"))
-                return mapsList.FirstOrDefault(x => recognizedName.StartsWith(x.Split('.')[1]));
+                return mapsList.FirstOrDefault(x => recognizedName.StartsWith(x.Split('.')[1]))
+                    ?? mapsList.FirstOrDefault(x => SemAcento(recognizedName).StartsWith(SemAcento(x.Split('.')[1])));
             else
-                return mapsList.FirstOrDefault(x => x.Split('.')[1].Equals(recognizedName));
+                return mapsList.FirstOrDefault(x => x.Split('.')[1].Equals(recognizedName))
+                    ?? mapsList.FirstOrDefault(x => SemAcento(x.Split('.')[1]).Equals(SemAcento(recognizedName)));
+        }
+
+        // "DESILUSÃO" e "DESILUSAO" viram o mesmo texto; só usado quando a busca exata falha
+        public static string SemAcento(string texto)
+        {
+            var decomposto = texto.Normalize(System.Text.NormalizationForm.FormD);
+            var sb = new System.Text.StringBuilder(decomposto.Length);
+            foreach (var ch in decomposto)
+                if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark) sb.Append(ch);
+            return sb.ToString().Normalize(System.Text.NormalizationForm.FormC);
         }
     }
 }

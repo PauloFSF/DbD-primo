@@ -1,4 +1,5 @@
-﻿using DBDOverlay.Properties;
+﻿using DBDOverlay.Core.Utils;
+using DBDOverlay.Properties;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -75,6 +76,24 @@ namespace DBDOverlay.Core.WindowControllers.MapOverlay.Languages
         public static string GetMapInfoLocale()
         {
             return mapsInfoDictionary.FirstOrDefault(x => x.Key.Equals(Settings.Default.Language)).Value;
+        }
+
+        // Os idiomas do OCR vão junto do app (Tessdata\por e eng); nada se baixa.
+        // Se o idioma salvo não estiver na pasta, volta pro português (ou pro que houver).
+        public static void ConferirIdioma()
+        {
+            var instalados = FileSystem.GetDownloadedLanguagesAbbs();
+            if (instalados.Count == 0)
+            {
+                Logger.Error($"Nenhum idioma do OCR em {FileSystem.TessData}");
+                return;
+            }
+            if (instalados.Contains(Settings.Default.Language)) return;
+
+            var antes = Settings.Default.Language;
+            Settings.Default.Language = instalados.Contains(Por) ? Por : instalados[0];
+            Settings.Default.Save();
+            Logger.Info($"Idioma do OCR trocado de {antes} para {Settings.Default.Language} (o de antes não está instalado)");
         }
 
         public static string ConvertMexToSpa(string value)

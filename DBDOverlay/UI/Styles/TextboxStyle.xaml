@@ -5,9 +5,9 @@
     <custom:GreaterThanZeroToVisibilityConverter x:Key="GreaterThanZeroToVisibility"/>
 
     <Style x:Key="TextBoxInputStyle" TargetType="{x:Type TextBox}">
-        <Setter Property="Background" Value="{StaticResource WhiteGrayBrush}"/>
-        <Setter Property="Foreground" Value="White"/>
-        <Setter Property="CaretBrush" Value="White"/>
+        <Setter Property="Background" Value="{StaticResource CfgTextoBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource CfgTextoBrush}"/>
+        <Setter Property="CaretBrush" Value="{StaticResource CfgTextoBrush}"/>
         <Setter Property="Padding" Value="5,0,5,0"/>
         <Setter Property="BorderThickness" Value="0,0,0,1"/>
         <Setter Property="TextWrapping" Value="NoWrap"/>
@@ -30,7 +30,7 @@
                             <TextBlock x:Name="Placeholder"
                                        Text="{TemplateBinding Tag}"
                                        Margin="4,0,0,0"
-                                       Foreground="{StaticResource LightGrayBrush}"
+                                       Foreground="{StaticResource CfgTexto2Brush}"
                                        IsHitTestVisible="False"
                                        VerticalAlignment="Center"
                                        Visibility="Collapsed"/>
@@ -38,7 +38,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="BorderBrush" TargetName="Border" Value="White"/>
+                            <Setter Property="BorderBrush" TargetName="Border" Value="{StaticResource CfgTextoBrush}"/>
                         </Trigger>
                         <Trigger Property="Text" Value="">
                             <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
@@ -47,9 +47,9 @@
                             <Setter TargetName="Placeholder" Property="Visibility" Value="Collapsed"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource WhiteGrayBrush}"/>
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource DisabledGrayBackgroundBrush}"/>
-                            <Setter Property="Foreground" Value="{StaticResource WhiteGrayBrush}"/>
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource CfgTextoBrush}"/>
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource CfgControleBrush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource CfgTextoBrush}"/>
                             <Setter Property="Cursor" Value="Arrow"/>
                             <Setter Property="Opacity" Value="0.8"/>
                         </Trigger>
@@ -118,7 +118,7 @@
                                    Style="{StaticResource TextBoxScrollBarThumb}"
                                    Margin="0,2,0,0"
                                    Height="6"
-                                   Background="{StaticResource DarkLightGrayBrush}"/>
+                                   Background="{StaticResource CfgLinhaBrush}"/>
                         </Track.Thumb>
                     </Track>
 
@@ -126,7 +126,7 @@
                         <Trigger Property="UIElement.IsMouseOver" Value="True">
                             <Setter TargetName="ScrollThumb"
                                     Property="Background"
-                                    Value="{StaticResource GrayBrush}"/>
+                                    Value="{StaticResource CfgLinhaBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -135,9 +135,9 @@
     </Style>
 
     <Style x:Key="TextBoxReadOnlyStyle" TargetType="{x:Type custom:ReadOnlyTextBox}">
-        <Setter Property="Background" Value="{StaticResource WhiteGrayBrush}"/>
-        <Setter Property="Foreground" Value="White"/>
-        <Setter Property="CaretBrush" Value="White"/>
+        <Setter Property="Background" Value="{StaticResource CfgTextoBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource CfgTextoBrush}"/>
+        <Setter Property="CaretBrush" Value="{StaticResource CfgTextoBrush}"/>
         <Setter Property="Padding" Value="4"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="IsReadOnly" Value="True"/>

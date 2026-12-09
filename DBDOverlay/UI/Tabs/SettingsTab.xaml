@@ -7,13 +7,13 @@
              xmlns:custom="clr-namespace:DBDOverlay.Core.CustomItems"
              mc:Ignorable="d" 
              d:DesignHeight="400" d:DesignWidth="500"
-             Background="{DynamicResource DarkestGrayBrush}">
+             Background="Transparent">
 
-    <StackPanel>
-        <TextBlock Text="Game Language"
-                   Foreground="White"
-                   FontSize="22"
-                   HorizontalAlignment="Center"
+    <StackPanel x:Name="ConfigRaiz">
+        <TextBlock Text="Idioma do jogo"
+                   Foreground="{StaticResource CfgTextoBrush}"
+                   FontSize="20" FontFamily="{StaticResource CfgFonteTitulo}" FontWeight="Bold"
+                   HorizontalAlignment="Left"
                    VerticalAlignment="Center"
                    Margin="0,0,0,10"/>
 
@@ -24,17 +24,11 @@
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition/>
-                <RowDefinition/>
             </Grid.RowDefinitions>
 
             <TextBlock Grid.Row="0"
                        Grid.Column="0"
-                       Text="Select"
-                       Style="{StaticResource TextBlockStyle}"/>
-
-            <TextBlock Grid.Row="1"
-                       Grid.Column="0"
-                       Text="Download more"
+                       Text="Escolher"
                        Style="{StaticResource TextBlockStyle}"/>
 
             <ComboBox x:Name="LanguageComboBox"
@@ -46,44 +40,39 @@
                       Margin="5"
                       Style="{StaticResource ComboBoxFlatStyle}"
                       SelectionChanged="LanguageComboBox_SelectionChanged"/>
-
-            <StackPanel Grid.Row="1"
-                        Grid.Column="1"
-                        Orientation="Horizontal"
-                        HorizontalAlignment="Left">
-
-                <ComboBox x:Name="DownloadLanguageComboBox" 
-                          VerticalAlignment="Center"
-                          Width="170"
-                          Margin="5"
-                          Style="{StaticResource ComboBoxFlatStyle}"
-                          SelectionChanged="DownloadLanguageComboBox_SelectionChanged"/>
-
-                <Button x:Name="DownloadButton"
-                        Margin="5"
-                        Foreground="White"
-                        FontSize="20"
-                        VerticalAlignment="Center"
-                        Width="30"
-                        Height="30"
-                        Style="{StaticResource ButtonStyle}" 
-                        Click="Download_Click">
-                    <Button.Content>
-                        <custom:DownloadImage x:Name="DownloadButtonImage" 
-                               Source="/Images/App/download.png"
-                               RenderTransformOrigin=".5,.5">
-                        </custom:DownloadImage>
-                    </Button.Content>
-                </Button>
-            </StackPanel>
         </Grid>
 
-        <TextBlock Text="Keyboard Shortcuts"
-                   Foreground="White"
-                   FontSize="22"
-                   HorizontalAlignment="Center"
+        <!-- 3h-3a: estilo visual dos overlays (cartao do killer, ganchos e timers). BR e o padrao -->
+        <Grid Margin="0,4,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.48*"/>
+                <ColumnDefinition Width="0.52*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="Estilo do overlay" Style="{StaticResource TextBlockStyle}"
+                       ToolTip="BR: aço e osso, Oswald e Barlow Condensed. Primo: latão na noite. Vale pro cartão do killer, ganchos e timers"/>
+            <ComboBox x:Name="EstiloComboBox" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left" Width="170" Margin="5"
+                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="EstiloComboBox_SelectionChanged"/>
+        </Grid>
+
+        <!-- 3h-3b: nome do killer em TODOS os overlays (Classico, Lateral, Compacto, fila, PNG do OBS) e na grade da aba Streak. Padrao: Ingles (escolha do usuario) -->
+        <Grid Margin="0,4,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.48*"/>
+                <ColumnDefinition Width="0.52*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="Nome do killer" Style="{StaticResource TextBlockStyle}"
+                       ToolTip="Português (A Legião) ou inglês (The Legion). Vale pra todos os overlays de uma vez: cartão, Compacto, fila e as imagens do OBS"/>
+            <ComboBox x:Name="NomeKillerComboBox" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left" Width="170" Margin="5"
+                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="NomeKillerComboBox_SelectionChanged"/>
+        </Grid>
+
+        <TextBlock Text="Atalhos de teclado"
+                   Foreground="{StaticResource CfgTextoBrush}"
+                   FontSize="20" FontFamily="{StaticResource CfgFonteTitulo}" FontWeight="Bold"
+                   HorizontalAlignment="Left"
                    VerticalAlignment="Center"
                    Margin="0,10,0,10"/>
+        <custom:AvisoAtalhos x:Name="AvisoAtalhosConfig"/>
 
         <Grid>
             <Grid.ColumnDefinitions>
@@ -99,22 +88,22 @@
 
             <TextBlock Grid.Row="0"
                        Grid.Column="0"
-                       Text="Read map"
+                       Text="Ler o mapa"
                        Style="{StaticResource TextBlockStyle}"/>
 
             <!--<TextBlock Grid.Row="1"
                        Grid.Column="0"
-                       Text="Next map variation"
+                       Text="Próxima variação do mapa"
                        Style="{StaticResource TextBlockStyle}"/>
 
             <TextBlock Grid.Row="2"
                        Grid.Column="0"
-                       Text="Previous map variation"
+                       Text="Variação anterior do mapa"
                        Style="{StaticResource TextBlockStyle}"/>-->
 
             <TextBlock Grid.Row="1"
                        Grid.Column="0"
-                       Text="Create screenshots"
+                       Text="Salvar capturas"
                        Style="{StaticResource TextBlockStyle}"/>
 
             <StackPanel Grid.Row="0"
@@ -125,13 +114,13 @@
                 <ComboBox x:Name="ReadModifierComboBox"
                           VerticalAlignment="Center"
                           HorizontalAlignment="Left"
-                          Width="100"
+                          Width="118"
                           Margin="5"
                           Style="{StaticResource ComboBoxFlatStyle}"
                           SelectionChanged="ReadModifierComboBox_SelectionChanged"/>
 
                 <Label Content="+"
-                       Foreground="White"
+                       Foreground="{StaticResource CfgTextoBrush}"
                        FontSize="20"
                        Margin="0,0,0,5"  
                        VerticalAlignment="Center"/>
@@ -158,13 +147,13 @@
                           Grid.Column="1"
                           VerticalAlignment="Center"
                           HorizontalAlignment="Left"
-                          Width="100"
+                          Width="118"
                           Margin="5"
                           Style="{StaticResource ComboBoxFlatStyle}"
                           SelectionChanged="NextModifierComboBox_SelectionChanged"/>
 
                 <Label Content="+"
-                       Foreground="White"
+                       Foreground="{StaticResource CfgTextoBrush}"
                        FontSize="20"
                        Margin="0,0,0,5"  
                        VerticalAlignment="Center"/>
@@ -191,13 +180,13 @@
                           Grid.Column="1"
                           VerticalAlignment="Center"
                           HorizontalAlignment="Left"
-                          Width="100"
+                          Width="118"
                           Margin="5"
                           Style="{StaticResource ComboBoxFlatStyle}"
                           SelectionChanged="PreviousModifierComboBox_SelectionChanged"/>
 
                 <Label Content="+"
-                       Foreground="White"
+                       Foreground="{StaticResource CfgTextoBrush}"
                        FontSize="20"
                        Margin="0,0,0,5"
                        VerticalAlignment="Center"/>
@@ -224,13 +213,13 @@
                           Grid.Column="1"
                           VerticalAlignment="Center"
                           HorizontalAlignment="Left"
-                          Width="100"
+                          Width="118"
                           Margin="5"
                           Style="{StaticResource ComboBoxFlatStyle}"
                           SelectionChanged="CreateScreenshotsComboBox_SelectionChanged"/>
 
                 <Label Content="+"
-                       Foreground="White"
+                       Foreground="{StaticResource CfgTextoBrush}"
                        FontSize="20"
                        Margin="0,0,0,5"
                        VerticalAlignment="Center"/>
@@ -259,7 +248,7 @@
             </Grid.RowDefinitions>
 
             <TextBlock Grid.Row="0" 
-                       Text="Hide overlays if game is not active"
+                       Text="Esconder os overlays quando o jogo não estiver em foco"
                        Style="{StaticResource TextBlockStyle}"/>
 
             <custom:CustomToggleButton x:Name="HideOverlaysButton"

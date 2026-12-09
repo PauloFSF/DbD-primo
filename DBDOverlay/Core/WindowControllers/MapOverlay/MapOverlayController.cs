@@ -29,7 +29,7 @@ namespace DBDOverlay.Core.WindowControllers.MapOverlay
         {
             get
             {
-                if (overlay == null) overlay = new MapOverlayWindow();
+                if (overlay == null) overlay = Core.Utils.GuardaFechar.Ligar(new MapOverlayWindow()); // 3h-8c
                 return overlay;
             }
         }
@@ -90,6 +90,8 @@ namespace DBDOverlay.Core.WindowControllers.MapOverlay
         {
             e.Log();
             ChangeMap(e.MapInfo);
+            // mapa novo na tela de carregamento = partida nova: zera ganchos e timers que sobraram da anterior
+            KillerOverlay.KillerOverlayController.Instance.NovaPartidaDetectada();
         }
     }
 }

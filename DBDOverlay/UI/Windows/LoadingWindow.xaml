@@ -1,17 +1,18 @@
 ﻿<Window x:Class="DBDOverlay.UI.Windows.LoadingWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:utils="clr-namespace:DBDOverlay.Core.Utils"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:DBDOverlay.UI.Windows"
         mc:Ignorable="d"
-        Title="DBD Overlay Loading" Height="170" Width="270"
+        Title="{x:Static utils:NomeApp.JanelaCarregando}" Height="170" Width="270"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         Background="Transparent"
         AllowsTransparency="True">
 
-    <Border Background="{DynamicResource DarkestGrayBrush}"
+    <Border Background="{DynamicResource CfgPainelBrush}"
             CornerRadius="10">
         <Grid>
             <StackPanel>
@@ -38,9 +39,9 @@
                     </Image.Triggers>
                 </Image>
                 <TextBlock x:Name="StatusTextBlock"
-                           Text="Loading"
+                           Text="Carregando"
                            FontSize="18"
-                           Foreground="White"
+                           Foreground="{StaticResource CfgTextoBrush}"
                            Margin="0"
                            HorizontalAlignment="Center"/>
             </StackPanel>

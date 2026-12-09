@@ -1,0 +1,18 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Estilo "Primo" dos overlays (etapa 3h-3a): o visual de antes, paleta "Latao na noite" (Palette.xaml).
+         MESMAS chaves do EstiloBR.xaml; o EstiloOverlay.cs troca um pelo outro em tempo de execucao. -->
+    <sys:String x:Key="EstiloNome">Primo</sys:String>
+    <SolidColorBrush x:Key="OvPlaquinhaBrush" Color="#E00E1116"/>
+    <SolidColorBrush x:Key="OvPlaquinhaBordaBrush" Color="Transparent"/>
+    <Thickness x:Key="OvPlaquinhaBorda">0</Thickness>
+    <SolidColorBrush x:Key="OvTextoBrush" Color="#ECEFF4"/>
+    <SolidColorBrush x:Key="OvTexto2Brush" Color="#A7B0BE"/>
+    <SolidColorBrush x:Key="OvAlertaBrush" Color="#C8353A"/>
+    <SolidColorBrush x:Key="OvDestaqueBrush" Color="#E0A63A"/>
+    <SolidColorBrush x:Key="OvDestaqueTextoBrush" Color="#0E1116"/>
+    <FontFamily x:Key="FonteOverlayNumero">pack://application:,,,/Fonts/#Space Grotesk</FontFamily>
+
+</ResourceDictionary>

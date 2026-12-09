@@ -1,0 +1,91 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 3h-3b: paleta e pecas da JANELA de configuracao no estilo BR (previa B_d aprovada; medidas em LAYOUT_FICHA.md 2d e
+         ARTE_3h.md secao 5 "B (d)"). So a janela do app usa estas chaves (Cfg*); os overlays continuam no Palette.xaml/EstiloPrimo/
+         EstiloBR, entao o estilo Primo dos overlays nao muda. Fontes: Oswald Bold nos titulos, Segoe UI no resto (fonte do Windows). -->
+    <Color x:Key="CfgFundoColor">#0B0809</Color>
+    <Color x:Key="CfgBarraColor">#151012</Color>
+    <Color x:Key="CfgCartaoCimaColor">#1D1619</Color>
+    <Color x:Key="CfgCartaoBaixoColor">#151012</Color>
+    <Color x:Key="CfgDivisorColor">#2B2023</Color>
+    <Color x:Key="CfgLinhaColor">#3D2E32</Color>
+    <Color x:Key="CfgControleColor">#100C0D</Color>
+    <Color x:Key="CfgTextoColor">#F0E7DC</Color>
+    <Color x:Key="CfgTexto2Color">#A99D97</Color>
+    <Color x:Key="CfgVermelhoColor">#B3121F</Color>
+    <Color x:Key="CfgVermelhoClaroColor">#F05A5A</Color>
+
+    <SolidColorBrush x:Key="CfgFundoBrush" Color="{StaticResource CfgFundoColor}"/>
+    <SolidColorBrush x:Key="CfgBarraBrush" Color="{StaticResource CfgBarraColor}"/>
+    <SolidColorBrush x:Key="CfgPainelBrush" Color="{StaticResource CfgBarraColor}"/>
+    <SolidColorBrush x:Key="CfgDivisorBrush" Color="{StaticResource CfgDivisorColor}"/>
+    <SolidColorBrush x:Key="CfgLinhaBrush" Color="{StaticResource CfgLinhaColor}"/>
+    <SolidColorBrush x:Key="CfgControleBrush" Color="{StaticResource CfgControleColor}"/>
+    <SolidColorBrush x:Key="CfgTextoBrush" Color="{StaticResource CfgTextoColor}"/>
+    <SolidColorBrush x:Key="CfgTexto2Brush" Color="{StaticResource CfgTexto2Color}"/>
+    <SolidColorBrush x:Key="CfgVermelhoBrush" Color="{StaticResource CfgVermelhoColor}"/>
+    <SolidColorBrush x:Key="CfgVermelhoEscBrush" Color="#7A0C15"/>
+    <SolidColorBrush x:Key="CfgVermelhoClaroBrush" Color="{StaticResource CfgVermelhoClaroColor}"/>
+    <SolidColorBrush x:Key="CfgHoverBrush" Color="#1D1619"/>
+    <SolidColorBrush x:Key="CfgSelecionadoBrush" Color="#2B2023"/>
+    <SolidColorBrush x:Key="CfgTrilhoBrush" Color="#3D2E32"/>
+    <SolidColorBrush x:Key="CfgBotaoBrush" Color="#2B2023"/>
+    <SolidColorBrush x:Key="CfgBotaoHoverBrush" Color="#3D2E32"/>
+    <SolidColorBrush x:Key="CfgOkBrush" Color="#4FB286"/>
+
+    <FontFamily x:Key="CfgFonte">Segoe UI</FontFamily>
+    <FontFamily x:Key="CfgFonteTitulo">pack://application:,,,/Fonts/#Oswald</FontFamily>
+    <FontFamily x:Key="CfgFonteIcone">Segoe MDL2 Assets</FontFamily>
+
+    <!-- cartao de secao: degrade #1D1619 -> #151012, borda 1 #2B2023, raio 14, enchimento 20/16, 14 entre cartoes -->
+    <LinearGradientBrush x:Key="CfgCartaoBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="{StaticResource CfgCartaoCimaColor}" Offset="0"/>
+        <GradientStop Color="{StaticResource CfgCartaoBaixoColor}" Offset="1"/>
+    </LinearGradientBrush>
+    <Style x:Key="CfgCartaoStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{StaticResource CfgCartaoBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource CfgDivisorBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="20,16,20,10"/>
+        <Setter Property="Margin" Value="0,0,0,14"/>
+    </Style>
+    <Style x:Key="CfgCartaoTituloStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontFamily" Value="{StaticResource CfgFonteTitulo}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="FontSize" Value="20"/>
+        <Setter Property="Foreground" Value="{StaticResource CfgTextoBrush}"/>
+        <Setter Property="Margin" Value="0,0,0,4"/>
+    </Style>
+    <!-- linha de opcao: divisoria 1 px #2B2023 embaixo -->
+    <Style x:Key="CfgLinhaStyle" TargetType="{x:Type Border}">
+        <Setter Property="BorderBrush" Value="{StaticResource CfgDivisorBrush}"/>
+        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        <Setter Property="Padding" Value="0,8,0,8"/>
+        <Setter Property="MinHeight" Value="48"/>
+    </Style>
+    <Style x:Key="CfgLinhaUltimaStyle" TargetType="{x:Type Border}" BasedOn="{StaticResource CfgLinhaStyle}">
+        <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style x:Key="CfgRotuloStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource CfgTextoBrush}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="CfgDescricaoStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{StaticResource CfgTexto2Brush}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Margin" Value="0,2,12,0"/>
+    </Style>
+    <Style x:Key="CfgMaisStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="Text" Value="+"/>
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="Foreground" Value="{StaticResource CfgTexto2Brush}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="6,0,0,0"/>
+    </Style>
+
+</ResourceDictionary>

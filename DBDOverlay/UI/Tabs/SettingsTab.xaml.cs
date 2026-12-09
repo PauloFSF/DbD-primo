@@ -1,5 +1,4 @@
-﻿using DBDOverlay.Core.Download;
-using DBDOverlay.Core.Hotkeys;
+﻿using DBDOverlay.Core.Hotkeys;
 using DBDOverlay.Core.ImageProcessing;
 using DBDOverlay.Core.Utils;
 using DBDOverlay.Core.WindowControllers.MapOverlay.Languages;
@@ -16,6 +15,8 @@ using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using TextBox = System.Windows.Controls.TextBox;
 using UserControl = System.Windows.Controls.UserControl;
 
+using DBDOverlay.UI.Styles;
+
 namespace DBDOverlay.UI.Tabs
 {
     public partial class SettingsTabView : UserControl
@@ -25,16 +26,37 @@ namespace DBDOverlay.UI.Tabs
         public SettingsTabView()
         {
             InitializeComponent();
+            ConfigRaiz.Children.Insert(0, Core.Utils.EscalaOverlay.ControleOcultar()); // 3h-7b: chave geral
             SetLanguages();
-            SetDownloadLanguages();
             SetModifiers();
             SetKeys();
-            DownloadManager.Instance.Downloading += HandleDownloading;
+            EstiloComboBox.ItemsSource = EstiloOverlay.Todos;
+            EstiloComboBox.SelectedItem = EstiloOverlay.Normalizar(Settings.Default.EstiloOverlay);
+            NomeKillerComboBox.ItemsSource = new[] { "Português", "Inglês" };
+            NomeKillerComboBox.SelectedIndex = Core.WindowControllers.Streak.Killers.NomesEmIngles ? 1 : 0;
+        }
+
+        // 3h-3b: nome do killer PT/EN em todos os overlays de uma vez, na hora, e grava
+        private void NomeKillerComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!IsLoaded || NomeKillerComboBox.SelectedIndex < 0) return;
+            Core.WindowControllers.Streak.Killers.AplicarIdiomaDosNomes(NomeKillerComboBox.SelectedIndex == 1
+                ? Core.WindowControllers.Streak.Killers.IdiomaEn : Core.WindowControllers.Streak.Killers.IdiomaPt);
+            Settings.Default.Save();
+        }
+
+        // 3h-3a: troca o estilo dos overlays na hora (o dicionario de recursos) e grava
+        private void EstiloComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!(EstiloComboBox.SelectedItem is string nome) || !IsLoaded) return;
+            Settings.Default.EstiloOverlay = nome;
+            Settings.Default.Save();
+            EstiloOverlay.Aplicar(nome);
         }
 
         private void InitializeModifiers()
         {
-            modifiers.Add(ModifierKeys.None, "-None-");
+            modifiers.Add(ModifierKeys.None, "-Nenhum-");
             modifiers.Add(ModifierKeys.Alt, "Alt");
             modifiers.Add(ModifierKeys.Control, "Ctrl");
             modifiers.Add(ModifierKeys.Shift, "Shift");
@@ -72,12 +94,6 @@ namespace DBDOverlay.UI.Tabs
             LanguageComboBox.SelectedIndex = languages.Select(x => x.Value).ToList().IndexOf(Settings.Default.Language);
         }
 
-        private void SetDownloadLanguages()
-        {
-            DownloadLanguageComboBox.ItemsSource = LanguagesManager.GetLanguages();
-            DownloadLanguageComboBox.SelectedIndex = 0;
-        }
-
         private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (LanguageComboBox.IsVisible)
@@ -87,16 +103,6 @@ namespace DBDOverlay.UI.Tabs
                 Settings.Default.Save();
                 ImageReader.Instance.SetEngine();
             }
-        }
-
-        private void DownloadLanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            DownloadButton.IsEnabled = !FileSystem.GetDownloadedLanguages().ContainsKey(DownloadLanguageComboBox.SelectedItem.ToString());
-        }
-
-        private void Download_Click(object sender, RoutedEventArgs e)
-        {
-            DownloadManager.Instance.DownloadLanguage(LanguagesManager.GetValue(DownloadLanguageComboBox.SelectedItem.ToString()));
         }
 
         private void ReadModifierComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -182,19 +188,6 @@ namespace DBDOverlay.UI.Tabs
             Logger.Info($"Key for '{hotKeyType}' hotkey is updated");
             Logger.Info($"Old value '{oldKey}'");
             Logger.Info($"New value '{newKey}'");
-        }
-
-        private void HandleDownloading(object sender, DownloadEventArgs e)
-        {
-            if (e.IsDownloading)
-            {
-                DownloadButton.IsEnabled = false;
-            }
-            else
-            {
-                //DownloadButton.IsEnabled = true;
-                SetLanguages();
-            }
         }
     }
 }

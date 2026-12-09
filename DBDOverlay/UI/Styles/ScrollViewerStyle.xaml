@@ -28,14 +28,14 @@
                                    Style="{StaticResource ScrollBarThumb}"
                                    Margin="2,10,2,10"
                                    Width="10"
-                                   Background="{StaticResource RedBrush}"/>
+                                   Background="{StaticResource CfgVermelhoBrush}"/>
                         </Track.Thumb>
                     </Track>
                     <ControlTemplate.Triggers>
                         <Trigger Property="UIElement.IsMouseOver" Value="True">
                             <Setter Property="Thumb.Background" 
                                     TargetName="ScrollThumb" 
-                                    Value="{StaticResource RedLightBrush}"/>
+                                    Value="{StaticResource CfgVermelhoEscBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

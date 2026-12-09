@@ -1,26 +1,32 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    
-    <Color x:Key="WhiteGrayColor">#dcdcde</Color>
-    <Color x:Key="LightGrayColor">#afb3b9</Color>
-    <Color x:Key="GrayColor">#646970</Color>
-    <Color x:Key="RedColor">#b32d2e</Color>
-    <Color x:Key="RedLightColor">#d63638</Color>
-    <Color x:Key="DarkGray">#1d2327</Color>
-    <Color x:Key="DarkLightGray">#2c3338</Color>
-    <Color x:Key="DarkestGray">#101517</Color>
-    <Color x:Key="DarkYellow">#dec40b</Color>
-    <Color x:Key="DisabledGrayBackground">#333</Color>
 
-    <SolidColorBrush x:Key="WhiteGrayBrush" Color="{StaticResource WhiteGrayColor}"/>
-    <SolidColorBrush x:Key="LightGrayBrush" Color="{StaticResource LightGrayColor}"/>
-    <SolidColorBrush x:Key="GrayBrush" Color="{StaticResource GrayColor}"/>
-    <SolidColorBrush x:Key="RedBrush" Color="{StaticResource RedColor}"/>
-    <SolidColorBrush x:Key="RedLightBrush" Color="{StaticResource RedLightColor}"/>
-    <SolidColorBrush x:Key="DarkGrayBrush" Color="{StaticResource DarkGray}"/>
-    <SolidColorBrush x:Key="DarkLightGrayBrush" Color="{StaticResource DarkLightGray}"/>
-    <SolidColorBrush x:Key="DarkestGrayBrush" Color="{StaticResource DarkestGray}"/>
-    <SolidColorBrush x:Key="DarkYellowBrush" Color="{StaticResource DarkYellow}"/>
-    <SolidColorBrush x:Key="DisabledGrayBackgroundBrush" Color="{StaticResource DisabledGrayBackground}"/>
-    
+    <!-- Paleta "Latao na noite". Fonte unica dos hex: design/scripts/paleta.py (PRINCIPAL).
+         Mudou la, muda aqui; o teste da etapa 3a compara os dois. -->
+    <Color x:Key="NoiteColor">#0E1116</Color>
+    <Color x:Key="PainelColor">#171C24</Color>
+    <Color x:Key="ControleColor">#222935</Color>
+    <Color x:Key="LinhaColor">#3A4352</Color>
+    <Color x:Key="TextoColor">#ECEFF4</Color>
+    <Color x:Key="Texto2Color">#A7B0BE</Color>
+    <Color x:Key="LataoColor">#E0A63A</Color>
+    <Color x:Key="LataoEscColor">#9C6B12</Color>
+    <Color x:Key="AlertaColor">#C8353A</Color>
+    <Color x:Key="OkColor">#4FB286</Color>
+
+    <SolidColorBrush x:Key="NoiteBrush" Color="{StaticResource NoiteColor}"/>
+    <SolidColorBrush x:Key="PainelBrush" Color="{StaticResource PainelColor}"/>
+    <SolidColorBrush x:Key="ControleBrush" Color="{StaticResource ControleColor}"/>
+    <SolidColorBrush x:Key="LinhaBrush" Color="{StaticResource LinhaColor}"/>
+    <SolidColorBrush x:Key="TextoBrush" Color="{StaticResource TextoColor}"/>
+    <SolidColorBrush x:Key="Texto2Brush" Color="{StaticResource Texto2Color}"/>
+    <SolidColorBrush x:Key="LataoBrush" Color="{StaticResource LataoColor}"/>
+    <SolidColorBrush x:Key="LataoEscBrush" Color="{StaticResource LataoEscColor}"/>
+    <SolidColorBrush x:Key="AlertaBrush" Color="{StaticResource AlertaColor}"/>
+    <SolidColorBrush x:Key="OkBrush" Color="{StaticResource OkColor}"/>
+
+    <!-- Fontes OFL 1.1 embutidas (pasta Fonts; licencas em Licencas\) -->
+    <FontFamily x:Key="FonteInterface">pack://application:,,,/Fonts/#Inter</FontFamily>
+    <FontFamily x:Key="FonteTitulo">pack://application:,,,/Fonts/#Space Grotesk</FontFamily>
+
 </ResourceDictionary>

@@ -61,7 +61,7 @@ namespace DBDOverlay.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("eng")]
+        [global::System.Configuration.DefaultSettingValueAttribute("por")]
         public string Language {
             get {
                 return ((string)(this["Language"]));
@@ -344,6 +344,714 @@ namespace DBDOverlay.Properties {
             }
             set {
                 this["IsHidingOverlaysMode"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool MostrarGradeMapa {
+            get {
+                return ((bool)(this["MostrarGradeMapa"]));
+            }
+            set {
+                this["MostrarGradeMapa"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("100")]
+        public int EscalaHud {
+            get {
+                return ((int)(this["EscalaHud"]));
+            }
+            set {
+                this["EscalaHud"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool ZerarNoFimDaPartida {
+            get {
+                return ((bool)(this["ZerarNoFimDaPartida"]));
+            }
+            set {
+                this["ZerarNoFimDaPartida"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string DueloNome1 {
+            get {
+                return ((string)(this["DueloNome1"]));
+            }
+            set {
+                this["DueloNome1"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string DueloNome2 {
+            get {
+                return ((string)(this["DueloNome2"]));
+            }
+            set {
+                this["DueloNome2"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string DueloHistorico {
+            get {
+                return ((string)(this["DueloHistorico"]));
+            }
+            set {
+                this["DueloHistorico"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool DueloMostrarHistorico {
+            get {
+                return ((bool)(this["DueloMostrarHistorico"]));
+            }
+            set {
+                this["DueloMostrarHistorico"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool DueloMenorTempoVence {
+            get {
+                return ((bool)(this["DueloMenorTempoVence"]));
+            }
+            set {
+                this["DueloMenorTempoVence"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public uint DueloAvancarModificador {
+            get {
+                return ((uint)(this["DueloAvancarModificador"]));
+            }
+            set {
+                this["DueloAvancarModificador"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("120")]
+        public uint DueloAvancarTecla {
+            get {
+                return ((uint)(this["DueloAvancarTecla"]));
+            }
+            set {
+                this["DueloAvancarTecla"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public uint DueloZerarModificador {
+            get {
+                return ((uint)(this["DueloZerarModificador"]));
+            }
+            set {
+                this["DueloZerarModificador"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("121")]
+        public uint DueloZerarTecla {
+            get {
+                return ((uint)(this["DueloZerarTecla"]));
+            }
+            set {
+                this["DueloZerarTecla"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string DueloOverlayRect {
+            get {
+                return ((string)(this["DueloOverlayRect"]));
+            }
+            set {
+                this["DueloOverlayRect"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool DueloOverlayAberto {
+            get {
+                return ((bool)(this["DueloOverlayAberto"]));
+            }
+            set {
+                this["DueloOverlayAberto"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int StreakAtual {
+            get {
+                return ((int)(this["StreakAtual"]));
+            }
+            set {
+                this["StreakAtual"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int StreakRecorde {
+            get {
+                return ((int)(this["StreakRecorde"]));
+            }
+            set {
+                this["StreakRecorde"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public uint StreakVenciModificador {
+            get {
+                return ((uint)(this["StreakVenciModificador"]));
+            }
+            set {
+                this["StreakVenciModificador"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("118")]
+        public uint StreakVenciTecla {
+            get {
+                return ((uint)(this["StreakVenciTecla"]));
+            }
+            set {
+                this["StreakVenciTecla"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public uint StreakPerdiModificador {
+            get {
+                return ((uint)(this["StreakPerdiModificador"]));
+            }
+            set {
+                this["StreakPerdiModificador"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("119")]
+        public uint StreakPerdiTecla {
+            get {
+                return ((uint)(this["StreakPerdiTecla"]));
+            }
+            set {
+                this["StreakPerdiTecla"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public uint RetratoProximoModificador {
+            get {
+                return ((uint)(this["RetratoProximoModificador"]));
+            }
+            set {
+                this["RetratoProximoModificador"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public uint RetratoProximoTecla {
+            get {
+                return ((uint)(this["RetratoProximoTecla"]));
+            }
+            set {
+                this["RetratoProximoTecla"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public uint RetratoAnteriorModificador {
+            get {
+                return ((uint)(this["RetratoAnteriorModificador"]));
+            }
+            set {
+                this["RetratoAnteriorModificador"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public uint RetratoAnteriorTecla {
+            get {
+                return ((uint)(this["RetratoAnteriorTecla"]));
+            }
+            set {
+                this["RetratoAnteriorTecla"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("4")]
+        public uint StreakMaisModificador {
+            get {
+                return ((uint)(this["StreakMaisModificador"]));
+            }
+            set {
+                this["StreakMaisModificador"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("118")]
+        public uint StreakMaisTecla {
+            get {
+                return ((uint)(this["StreakMaisTecla"]));
+            }
+            set {
+                this["StreakMaisTecla"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("4")]
+        public uint StreakMenosModificador {
+            get {
+                return ((uint)(this["StreakMenosModificador"]));
+            }
+            set {
+                this["StreakMenosModificador"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("119")]
+        public uint StreakMenosTecla {
+            get {
+                return ((uint)(this["StreakMenosTecla"]));
+            }
+            set {
+                this["StreakMenosTecla"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("4")]
+        public uint StreakResetModificador {
+            get {
+                return ((uint)(this["StreakResetModificador"]));
+            }
+            set {
+                this["StreakResetModificador"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("116")]
+        public uint StreakResetTecla {
+            get {
+                return ((uint)(this["StreakResetTecla"]));
+            }
+            set {
+                this["StreakResetTecla"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("4")]
+        public uint StreakSetModificador {
+            get {
+                return ((uint)(this["StreakSetModificador"]));
+            }
+            set {
+                this["StreakSetModificador"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("117")]
+        public uint StreakSetTecla {
+            get {
+                return ((uint)(this["StreakSetTecla"]));
+            }
+            set {
+                this["StreakSetTecla"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("2")]
+        public uint StreakZerarRecordeModificador {
+            get {
+                return ((uint)(this["StreakZerarRecordeModificador"]));
+            }
+            set {
+                this["StreakZerarRecordeModificador"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("116")]
+        public uint StreakZerarRecordeTecla {
+            get {
+                return ((uint)(this["StreakZerarRecordeTecla"]));
+            }
+            set {
+                this["StreakZerarRecordeTecla"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string StreakOverlayRect {
+            get {
+                return ((string)(this["StreakOverlayRect"]));
+            }
+            set {
+                this["StreakOverlayRect"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool StreakOverlayAberto {
+            get {
+                return ((bool)(this["StreakOverlayAberto"]));
+            }
+            set {
+                this["StreakOverlayAberto"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool StreakMostrarContador {
+            get {
+                return ((bool)(this["StreakMostrarContador"]));
+            }
+            set {
+                this["StreakMostrarContador"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool StreakMostrarRetrato {
+            get {
+                return ((bool)(this["StreakMostrarRetrato"]));
+            }
+            set {
+                this["StreakMostrarRetrato"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("BR")]
+        public string EstiloOverlay {
+            get {
+                return ((string)(this["EstiloOverlay"]));
+            }
+            set {
+                this["EstiloOverlay"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Classico")]
+        public string LayoutCartao {
+            get {
+                return ((string)(this["LayoutCartao"]));
+            }
+            set {
+                this["LayoutCartao"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("EN")]
+        public string NomeKillerIdioma {
+            get {
+                return ((string)(this["NomeKillerIdioma"]));
+            }
+            set {
+                this["NomeKillerIdioma"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool RankingRodizio {
+            get {
+                return ((bool)(this["RankingRodizio"]));
+            }
+            set {
+                this["RankingRodizio"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("100")]
+        public int FilaEscala {
+            get {
+                return ((int)(this["FilaEscala"]));
+            }
+            set {
+                this["FilaEscala"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("100")]
+        public int GanchosEscala {
+            get {
+                return ((int)(this["GanchosEscala"]));
+            }
+            set {
+                this["GanchosEscala"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("100")]
+        public int DueloEscala {
+            get {
+                return ((int)(this["DueloEscala"]));
+            }
+            set {
+                this["DueloEscala"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool OcultarNaMinhaTela {
+            get {
+                return ((bool)(this["OcultarNaMinhaTela"]));
+            }
+            set {
+                this["OcultarNaMinhaTela"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string NomeDoStreak {
+            get {
+                return ((string)(this["NomeDoStreak"]));
+            }
+            set {
+                this["NomeDoStreak"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("100")]
+        public int CompactoTamanho {
+            get {
+                return ((int)(this["CompactoTamanho"]));
+            }
+            set {
+                this["CompactoTamanho"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string WRPorKiller {
+            get {
+                return ((string)(this["WRPorKiller"]));
+            }
+            set {
+                this["WRPorKiller"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string FilaPedidos {
+            get {
+                return ((string)(this["FilaPedidos"]));
+            }
+            set {
+                this["FilaPedidos"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string FilaOverlayRect {
+            get {
+                return ((string)(this["FilaOverlayRect"]));
+            }
+            set {
+                this["FilaOverlayRect"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool FilaBarraAberta {
+            get {
+                return ((bool)(this["FilaBarraAberta"]));
+            }
+            set {
+                this["FilaBarraAberta"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("2")]
+        public uint FilaMaisModificador {
+            get {
+                return ((uint)(this["FilaMaisModificador"]));
+            }
+            set {
+                this["FilaMaisModificador"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("118")]
+        public uint FilaMaisTecla {
+            get {
+                return ((uint)(this["FilaMaisTecla"]));
+            }
+            set {
+                this["FilaMaisTecla"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("2")]
+        public uint FilaMenosModificador {
+            get {
+                return ((uint)(this["FilaMenosModificador"]));
+            }
+            set {
+                this["FilaMenosModificador"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("119")]
+        public uint FilaMenosTecla {
+            get {
+                return ((uint)(this["FilaMenosTecla"]));
+            }
+            set {
+                this["FilaMenosTecla"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string RecordesPorKiller {
+            get {
+                return ((string)(this["RecordesPorKiller"]));
+            }
+            set {
+                this["RecordesPorKiller"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string RetratoKiller {
+            get {
+                return ((string)(this["RetratoKiller"]));
+            }
+            set {
+                this["RetratoKiller"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string RetratosPasta {
+            get {
+                return ((string)(this["RetratosPasta"]));
+            }
+            set {
+                this["RetratosPasta"] = value;
             }
         }
     }

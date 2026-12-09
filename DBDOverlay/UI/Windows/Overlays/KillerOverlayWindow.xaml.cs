@@ -159,16 +159,38 @@ namespace DBDOverlay.UI.Windows.Overlays
         public void SaveBounds()
         {
             CurrentRect = new Rectangle(Left.Round(), Top.Round(), Width.Round(), Height.Round());
-            Settings.Default.KillerOverlayRect = $"{CurrentRect.X},{CurrentRect.Y},{CurrentRect.Width},{CurrentRect.Height}";
-            Settings.Default.Save();
+            GravarRetangulo();
         }
 
         public void ResetBounds()
         {
             SetDefaultBounds();
             CurrentRect = new Rectangle(Left.Round(), Top.Round(), Width.Round(), Height.Round());
-            Settings.Default.KillerOverlayRect = $"{CurrentRect.X},{CurrentRect.Y},{CurrentRect.Width},{CurrentRect.Height}";
+            GravarRetangulo();
+        }
+
+        // O original gravava sempre no KillerOverlayRect, mas no 2v8 lia o Killer2v8OverlayRect:
+        // a posicao ajustada no 2v8 se perdia e baguncava a do modo 4.
+        private void GravarRetangulo()
+        {
+            var texto = $"{CurrentRect.X},{CurrentRect.Y},{CurrentRect.Width},{CurrentRect.Height}";
+            if (Settings.Default.Is2v8Mode) Settings.Default.Killer2v8OverlayRect = texto;
+            else Settings.Default.KillerOverlayRect = texto;
             Settings.Default.Save();
+        }
+
+        // Escala da HUD do jogo trocou: o quadro dos sobreviventes encolhe/cresce em direcao ao canto de
+        // baixo-esquerda da tela, entao a janela vai junto (posicao e tamanho), inclusive a ajustada a mao.
+        public void AplicarEscalaHud(int de, int para)
+        {
+            var v = EscalaHud.Trocar(Left, Top, Width, Height, SystemParameters.PrimaryScreenHeight, de, para);
+            Left = v[0];
+            Top = v[1];
+            Width = v[2];
+            Height = v[3];
+            CurrentRect = new Rectangle(Left.Round(), Top.Round(), Width.Round(), Height.Round());
+            if (Settings.Default.KillerOverlayRect != string.Empty || Settings.Default.Is2v8Mode && Settings.Default.Killer2v8OverlayRect != string.Empty)
+                GravarRetangulo();
         }
 
         public void SetKillerWindowHiddenPosition()
@@ -186,7 +208,7 @@ namespace DBDOverlay.UI.Windows.Overlays
         public void ShowSidePanel()
         {
             MainGridBorder.CornerRadius = new CornerRadius(0, 10, 10, 0);
-            MainGridBorder.Background = Palette.DarkGrayBrush;
+            MainGridBorder.Background = Palette.ControleBrush;
             SetHooksVisibility(Visibility.Visible);
             SetTimerVisibility(Visibility.Visible);
             Show();
@@ -233,9 +255,9 @@ namespace DBDOverlay.UI.Windows.Overlays
         private void SetBounds(bool resetPosition = true)
         {
             var overlayRect = Settings.Default.Is2v8Mode ? Settings.Default.Killer2v8OverlayRect : Settings.Default.KillerOverlayRect;
-            if (overlayRect != string.Empty)
+            if (Core.Utils.PosicaoSalva.Ler(overlayRect, "painel dos ganchos", out var salvo)) // 3h-8c: formato errado ou fora de toda tela -> padrao
             {
-                CurrentRect = overlayRect.ToRect();
+                CurrentRect = salvo;
                 Height = CurrentRect.Height;
                 Width = CurrentRect.Width;
                 Left = CurrentRect.X;

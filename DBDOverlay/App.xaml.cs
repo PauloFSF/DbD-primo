@@ -1,17 +1,22 @@
-﻿using DBDOverlay.Core.Download;
-using DBDOverlay.Core.ImageProcessing;
+﻿using DBDOverlay.Core.ImageProcessing;
 using DBDOverlay.Core.Reshade;
 using DBDOverlay.Core.Utils;
+using DBDOverlay.Core.WindowControllers.DueloX1;
+using DBDOverlay.Core.WindowControllers.Streak;
 using DBDOverlay.Core.WindowControllers.KillerOverlay;
 using DBDOverlay.Core.WindowControllers.Loading;
+using DBDOverlay.Core.WindowControllers.MapOverlay.Languages;
 using DBDOverlay.Core.Windows;
 using DBDOverlay.Properties;
+using DBDOverlay.UI.Styles;
 using DBDOverlay.UI.Windows;
 using System;
 using System.ComponentModel;
 using System.Configuration;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows;
 using System.Windows.Forms;
 using Application = System.Windows.Application;
@@ -20,29 +25,154 @@ namespace DBDOverlay
 {
     public partial class App : Application
     {
+        // Instância única por Mutex: a segunda abertura só traz a primeira pra frente e sai.
+        // Não mata processo nenhum (o original matava todo processo com o mesmo nome).
+        private static Mutex instanciaUnica;
+        private static bool donoDoMutex;
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr FindWindow(string className, string windowName);
+
+        [DllImport("user32.dll")]
+        private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        private const int SW_RESTORE = 9;
+
         protected override void OnStartup(StartupEventArgs e)
         {
+            // 3h-8c: user.config estragado e guardado com outro nome ANTES de qualquer leitura de Settings (senao o app nao abre nunca)
+            ConfigUsuario.Conferir();
+            // Modo de teste da grade: desenha e sai, sem Mutex, sem configuração, sem OCR
+            if (ModoTeste.TentarGrade(e.Args))
+            {
+                Shutdown(0);
+                return;
+            }
+            // Modos de teste da etapa 3c (partida, icones, HUD): mesma regra, desenham/calculam e saem
+            if (ModoTestePartida.Tentar(e.Args))
+            {
+                Shutdown(0);
+                return;
+            }
+            // Modos de teste do X1 (etapa 3d): logica com relogio falso, desenho, atalho; mesma regra
+            if (ModoTesteDuelo.Tentar(e.Args))
+            {
+                Shutdown(0);
+                return;
+            }
+            // Modos de teste do streak e do retrato (etapa 3f); mesma regra
+            if (ModoTesteStreak.Tentar(e.Args))
+            {
+                Shutdown(0);
+                return;
+            }
+            // Modos de teste do estilo BR (etapa 3h-3a); mesma regra
+            if (ModoTesteEstilo.Tentar(e.Args))
+            {
+                Shutdown(0);
+                return;
+            }
+            // Modo de teste do layout Compacto (etapa 3h-4a); mesma regra
+            if (ModoTesteCompacto.Tentar(e.Args))
+            {
+                Shutdown(0);
+                return;
+            }
+            // Modo de teste da etapa 3h-4b (grade de retratos, reset/set/zerar recorde e atalhos); mesma regra
+            if (ModoTeste3h4b.Tentar(e.Args))
+            {
+                Shutdown(0);
+                return;
+            }
+            // Modo de teste da etapa 3h-5 (fila de pedidos: logica, barra, aba e atalhos); mesma regra
+            if (ModoTeste3h5.Tentar(e.Args))
+            {
+                Shutdown(0);
+                return;
+            }
+            // Modo de teste da etapa 3h-3b (prints das abas da janela BR, lista de controles, combos, nome PT/EN nos overlays)
+            EscalaOverlay.Iniciar(); // 3h-7b
+            if (ModoTeste3h7b.Tentar(e.Args)) { Shutdown(0); return; }
+            if (ModoTeste3h3b.Tentar(e.Args))
+            {
+                Shutdown(0);
+                return;
+            }
+            // Modo de teste da etapa 3h-6 (PNGs pro OBS com o app minimizado, cena do OBS); mesma regra
+            if (ModoTeste3h6.Tentar(e.Args))
+            {
+                Shutdown(0);
+                return;
+            }
+            if (ModoTeste3h8c2.Tentar(e.Args)) { Shutdown(0); return; } // 3h-8c parte 2 (achado 6), mesma regra
+            ModoTeste.LerDiag(e.Args);
+
+            instanciaUnica = new Mutex(true, NomeApp.MutexInstancia, out donoDoMutex);
+            if (!donoDoMutex)
+            {
+                TrazerPrimeiraInstancia();
+                Shutdown();
+                return;
+            }
+
             base.OnStartup(e);
+            AplicarFonte();
             Initialize();
+        }
+
+        // Inter (OFL, embutida) como fonte padrão de toda janela e dica; os títulos pedem Space Grotesk no XAML
+        private void AplicarFonte()
+        {
+            var fonte = (System.Windows.Media.FontFamily)FindResource("FonteInterface");
+            System.Windows.Controls.Control.FontFamilyProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(fonte));
+            System.Windows.Controls.Control.FontFamilyProperty.OverrideMetadata(typeof(System.Windows.Controls.ToolTip), new FrameworkPropertyMetadata(fonte));
+            // Medido na 3b (--diag-fonte): só o OverrideMetadata deixava os textos em Segoe UI. Valor local na janela,
+            // posto quando ela carrega, os filhos herdam; quem pede FonteTitulo no XAML continua com Space Grotesk.
+            EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
+                new RoutedEventHandler((s, e) => { if (s is Window j && j.ReadLocalValue(Window.FontFamilyProperty) == DependencyProperty.UnsetValue) j.FontFamily = fonte; }));
+        }
+
+        protected override void OnExit(ExitEventArgs e)
+        {
+            // Só quem criou solta. A segunda instância sai sem tocar no Mutex da primeira.
+            if (donoDoMutex)
+            {
+                instanciaUnica.ReleaseMutex();
+                donoDoMutex = false;
+            }
+            instanciaUnica?.Dispose();
+            base.OnExit(e);
+        }
+
+        private static void TrazerPrimeiraInstancia()
+        {
+            var janela = FindWindow(null, NomeApp.JanelaPrincipal);
+            if (janela == IntPtr.Zero) return;
+            ShowWindow(janela, SW_RESTORE);
+            SetForegroundWindow(janela);
         }
 
         private void Initialize()
         {
             Logger.Info("---Open Application---");
+            // 3h-8c: erro que escapa vai pro log no nivel certo e nao fecha o app calado; overlay so fecha no Encerrar
+            Erros.Ligar(this);
+            GuardaFechar.AppEncerrando = () => DBDOverlay.UI.Windows.MainWindow.Encerrando;
             LoadingWindowController.Window.Show();
 
             var worker = new BackgroundWorker();
             worker.DoWork += (s, e) =>
             {
-                PresetAction("App configuration", HandleExceptions);
-                PresetAction("App configuration", AddNumToSendKeys);
-                PresetAction("Creating default folders", FileSystem.CreateDefaultFolders);
-                PresetAction("Checking for updates", DownloadManager.Instance.CheckForUpdate);
-                PresetAction("Checking default language", DownloadManager.Instance.DownloadDefaultLanguage);
-                PresetAction("Loading user settings", ReloadSettings);
-                PresetAction("Loading ReShade filters", ReshadeManager.Instance.SetMapFilterPairs);
-                PresetAction("Initializing Tesseract", ImageReader.Instance.Initialize);
-            };            
+                PresetAction("Preparando o app", AddNumToSendKeys);
+                PresetAction("Criando as pastas", FileSystem.CreateDefaultFolders);
+                PresetAction("Carregando suas configurações", ReloadSettings);
+                PresetAction("Conferindo o idioma do OCR", LanguagesManager.ConferirIdioma);
+                PresetAction("Carregando os filtros do ReShade", ReshadeManager.Instance.SetMapFilterPairs);
+                PresetAction("Ligando o leitor de texto (OCR)", ImageReader.Instance.Initialize);
+            };
             worker.RunWorkerCompleted += new RunWorkerCompletedEventHandler(FinishLoading);
             worker.RunWorkerAsync();
         }
@@ -50,16 +180,53 @@ namespace DBDOverlay
         private void PresetAction(string message, Action action)
         {
             LoadingWindowController.Instance.SetStatus(message);
-            action();
+            // 3h-8c: um passo que falha vai pro log e nao impede os outros (antes o resto da carga sumia calado)
+            try { action(); }
+            catch (Exception ex) { Logger.Error("Carga: o passo \"" + message + "\" falhou: " + ex); }
         }
 
         private void FinishLoading(object sender, RunWorkerCompletedEventArgs e)
         {
+            if (e.Error != null) Logger.Error("Carga: erro fora dos passos: " + e.Error);
+            EstiloOverlay.AplicarDaConfiguracao(); // 3h-3a: estilo dos overlays da configuracao (padrao BR)
             Current.MainWindow = new MainWindow();
             LoadingWindowController.Window.Close();
+            Current.MainWindow.ContentRendered += (s, a) => ModoTeste.GravarDiagFonte(Current.MainWindow);
             Current.MainWindow.Show();
             HandleSidePanel();
+            if (ModoTeste.DiagAbaX1)
+            {
+                Settings.Default.DueloOverlayAberto = true; // so memoria
+                ((MainWindow)Current.MainWindow).MostrarAbaDuelo();
+            }
+            if (ModoTeste.DiagOverlays)
+            {
+                // 3h-8a: o teste de fechar liga todos os overlays (so na memoria, sem Save)
+                Settings.Default.DueloOverlayAberto = true;
+                Settings.Default.StreakOverlayAberto = true;
+                Settings.Default.FilaBarraAberta = true;
+            }
+            if (Settings.Default.DueloOverlayAberto) DueloController.Overlay.Show();
+            if (ModoTeste.DiagAbaStreak)
+            {
+                Settings.Default.StreakOverlayAberto = true; // so memoria
+                ((MainWindow)Current.MainWindow).MostrarAbaStreak();
+            }
+            if (Settings.Default.StreakOverlayAberto) StreakController.Overlay.Show();
+            if (Settings.Default.FilaBarraAberta) Core.WindowControllers.Fila.FilaController.Overlay.Show();
+            if (ModoTeste.DiagOverlays)
+            {
+                KillerOverlayController.Overlay.ShowHooks();
+                Core.WindowControllers.MapOverlay.MapOverlayController.Overlay.Show();
+            }
+            Core.Hotkeys.ConflitoAtalhos.Ligar(); // 3h-8c parte 3 (achado 7): avisa na aba o atalho repetido ou tomado
             WindowsServices.Instance.StartMonitoring();
+            if (ModoTeste.DiagPastaObs != null) Core.Obs.ExportadorObs.Instance.Pasta = ModoTeste.DiagPastaObs; // so teste
+            Core.Obs.ExportadorObs.Instance.Iniciar(); // 3h-6: PNGs dos overlays pro OBS (pasta local, sem rede)
+            Erros.AppPronto = true;
+            ModoTeste.RodarDiag3h8c3(); // 3h-8c parte 3: so com --diag-layout-ida-volta
+            ModoTeste.RodarDiagErros(); // 3h-8c: so com --diag-excecao-repetida / --diag-erro-ui
+            ModoTeste3h8c2.Rodar(); // 3h-8c parte 2: so com --diag-escala-no-ranking / --diag-layout-no-ranking
         }
 
         private void HandleSidePanel()
@@ -94,15 +261,5 @@ namespace DBDOverlay
             info.SetValue(null, newKeys);
         }
 
-        private void HandleExceptions()
-        {
-            AppDomain.CurrentDomain.FirstChanceException += (sender, e) =>
-            {
-                Logger.Fatal(e.Exception.GetType().Name);
-                Logger.Fatal(e.Exception.Message);
-                Logger.Fatal(e.Exception.StackTrace);
-                Logger.Info("---Close Application with exception---");
-            };
-        }
     }
 }

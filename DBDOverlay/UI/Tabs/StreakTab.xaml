@@ -1,0 +1,416 @@
+﻿<UserControl x:Class="DBDOverlay.UI.Tabs.StreakTabView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:custom="clr-namespace:DBDOverlay.Core.CustomItems"
+             mc:Ignorable="d"
+             d:DesignHeight="460" d:DesignWidth="650"
+             Background="Transparent">
+
+    <!-- 3f: streak local e retrato do killer. Textos PROVISORIOS, a revisar pela Maria (design\textos_ptbr.md).
+         3h-3b: organizada em cartoes no estilo BR (B_d): Streak, Killer, Atalhos, Compacto, Fila de pedidos, OBS.
+         Gerado por tmp\scripts_3h3b\gerar_streaktab.py; os nomes, Tag e eventos sao os mesmos de antes (o conferir_3h3b compara). -->
+    <UserControl.Resources>
+        <!-- 3h-4b: cartao da grade de retratos; a moldura (BorderBrush) marca o killer escolhido -->
+        <ControlTemplate x:Key="CartaoKillerTemplate" TargetType="Button">
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="3">
+                <ContentPresenter/>
+            </Border>
+        </ControlTemplate>
+    </UserControl.Resources>
+    <ScrollViewer x:Name="StreakScroll" VerticalScrollBarVisibility="Auto" Style="{StaticResource ScrollViewerStyle}">
+        <StackPanel x:Name="StreakSecoes" Margin="0,0,10,0">
+            <Border Style="{StaticResource CfgCartaoStyle}">
+              <StackPanel>
+                <TextBlock Text="Streak" Style="{StaticResource CfgCartaoTituloStyle}"/>
+                <DockPanel Margin="0,2,0,8">
+                    <TextBlock x:Name="AgoraTextBlock" DockPanel.Dock="Top" FontFamily="{StaticResource CfgFonteTitulo}" FontWeight="Bold" FontSize="18"
+                               Typography.NumeralAlignment="Tabular" Foreground="{StaticResource CfgTextoBrush}" Margin="0,0,0,8"/>
+                    <WrapPanel>
+                            <Button Style="{StaticResource ButtonStyle}" Content="Venci" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                                    Width="76" Height="30" Margin="0,0,6,6" Click="Venci_Click"/>
+                            <Button Style="{StaticResource ButtonStyle}" Content="Perdi" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                                    Width="76" Height="30" Margin="0,0,6,6" Click="Perdi_Click"/>
+                            <Button Style="{StaticResource ButtonStyle}" Content="−1" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                                    Width="44" Height="30" Margin="0,0,6,6" Click="Menos_Click" ToolTip="Ajuste manual do streak atual"/>
+                            <Button Style="{StaticResource ButtonStyle}" Content="+1" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                                    Width="44" Height="30" Margin="0,0,6,6" Click="Mais_Click" ToolTip="Ajuste manual do streak atual"/>
+                            <Button Style="{StaticResource ButtonStyle}" Content="Reset" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                                    Width="70" Height="30" Margin="0,0,6,6" Click="Reset_Click" ToolTip="Zera a sequência. O recorde fica"/>
+                            <Button Style="{StaticResource ButtonStyle}" Content="Set" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                                    Width="56" Height="30" Margin="0,0,6,6" Click="Set_Click" ToolTip="Editar a sequência e o recorde à mão"/>
+                            <Button Style="{StaticResource ButtonStyle}" Content="Zerar recorde" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                                    Width="112" Height="30" Margin="0,0,6,6" Click="ZerarRecorde_Click" ToolTip="Pede confirmação. O recorde volta pro streak atual"/>
+                    </WrapPanel>
+                </DockPanel>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <custom:CustomToggleButton x:Name="AbertoToggleButton" Style="{StaticResource ToggleButtonStyle}" Checked="Toggle_Mudou" Unchecked="Toggle_Mudou"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Overlay" Style="{StaticResource CfgRotuloStyle}" ToolTip="Mostra o streak e o retrato por cima do jogo. Tudo fica neste computador: nada vai pra internet"/>
+                            <TextBlock Text="streak e retrato por cima do jogo" Style="{StaticResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <custom:CustomToggleButton x:Name="ContadorToggleButton" Style="{StaticResource ToggleButtonStyle}" Checked="Toggle_Mudou" Unchecked="Toggle_Mudou"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Mostrar o streak" Style="{StaticResource CfgRotuloStyle}" ToolTip="Vitórias seguidas e o recorde"/>
+                            <TextBlock Text="vitórias seguidas e o recorde" Style="{StaticResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <custom:CustomToggleButton x:Name="RetratoToggleButton" Style="{StaticResource ToggleButtonStyle}" Checked="Toggle_Mudou" Unchecked="Toggle_Mudou"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Mostrar o retrato" Style="{StaticResource CfgRotuloStyle}" ToolTip="O retrato do killer escolhido, lido da pasta dos retratos"/>
+                            <TextBlock Text="o retrato do killer escolhido" Style="{StaticResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <custom:CustomToggleButton x:Name="MoverToggleButton" Style="{StaticResource ToggleButtonStyle}" Checked="Mover_Checked" Unchecked="Mover_Unchecked"/>
+                            <Button Style="{StaticResource ButtonStyle}" Content="Restaurar" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                                    Width="80" Height="30" Margin="10,0,0,0" Click="Restaurar_Click"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Mover o overlay" Style="{StaticResource CfgRotuloStyle}" ToolTip="Ligado: arraste o overlay e puxe a borda pra mudar o tamanho"/>
+                            <TextBlock Text="arraste o overlay e puxe a borda" Style="{StaticResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="LayoutComboBox" Width="190" Height="30"
+                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Layout_SelectionChanged"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Layout do cartão" Style="{StaticResource CfgRotuloStyle}" ToolTip="Estilo BR: Clássico (retrato redondo e duas caixas), Lateral (retrato pequeno e duas barras) ou Compacto (nome e streak numa linha, P. BEST e WR alternando), na versão fiel ou BR"/>
+                            <TextBlock Text="Clássico, Lateral ou Compacto (estilo BR)" Style="{StaticResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaUltimaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <custom:CustomToggleButton x:Name="RankingToggleButton" Style="{StaticResource ToggleButtonStyle}" Checked="Toggle_Mudou" Unchecked="Toggle_Mudou"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Ranking no rodízio" Style="{StaticResource CfgRotuloStyle}" ToolTip="Estilo BR: a cada 30 s o cartão dá lugar por 15 s ao ranking dos maiores recordes (top 5 por killer)"/>
+                            <TextBlock Text="mostra os 5 maiores recordes entre um cartão e outro" Style="{StaticResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CfgCartaoStyle}">
+              <StackPanel>
+                <TextBlock Text="Killer" Style="{StaticResource CfgCartaoTituloStyle}"/>
+                <!-- 3h-4b: grade de retratos clicavel. Fonte unica do killer: a configuracao RetratoKiller (StreakController.EscolherKiller).
+                     O KillerComboBox fica escondido e so espelha a configuracao (os testes 3f/3g leem a lista dele) -->
+                <Grid Margin="0,6,0,6">
+                    <TextBlock x:Name="KillerEscolhidoTextBlock" FontSize="13" VerticalAlignment="Center" Foreground="{StaticResource CfgTextoBrush}" Margin="0,0,220,0"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="Clique no retrato pra escolher o killer do streak. Os atalhos de próximo e anterior também mudam a marcação"/>
+                    <TextBox x:Name="BuscaTextBox" Width="210" Height="30" FontSize="14" HorizontalAlignment="Right"
+                             VerticalAlignment="Center" VerticalContentAlignment="Center" Style="{StaticResource TextBoxInputStyle}"
+                             TextChanged="Busca_TextChanged" ToolTip="Buscar pelo nome, em português ou em inglês"/>
+                    <TextBlock x:Name="BuscaDicaTextBlock" Width="190" Text="Buscar killer" FontSize="14" IsHitTestVisible="False"
+                               HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource CfgTexto2Brush}"/>
+                </Grid>
+                <ScrollViewer x:Name="GradeScroll" Height="252" VerticalScrollBarVisibility="Auto"
+                              Style="{StaticResource ScrollViewerStyle}">
+                    <WrapPanel x:Name="GradePanel" HorizontalAlignment="Center"/>
+                </ScrollViewer>
+                <TextBlock x:Name="BuscaVaziaTextBlock" Text="Nenhum killer com esse nome" FontSize="13" HorizontalAlignment="Center"
+                           Visibility="Collapsed" Foreground="{StaticResource CfgTexto2Brush}"/>
+                <ComboBox x:Name="KillerComboBox" Visibility="Collapsed" IsEnabled="False"/>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource ButtonStyle}" Content="Escolher" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                                    Width="86" Height="30" Margin="6,0,0,0" Click="EscolherPasta_Click"/>
+                            <Button Style="{StaticResource ButtonStyle}" Content="Padrão" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                                    Width="86" Height="30" Margin="6,0,0,0" Click="PastaPadrao_Click" ToolTip="A pasta Retratos ao lado do programa"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Pasta dos retratos" Style="{StaticResource CfgRotuloStyle}" ToolTip="O app lê os retratos desta pasta, um arquivo por killer. Os 45 já vêm na pasta Retratos, ao lado do app"/>
+                            <TextBlock Text="um arquivo por killer; os 45 já vêm com o app" Style="{StaticResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <TextBlock x:Name="ArquivoTextBlock" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{StaticResource CfgTexto2Brush}"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CfgCartaoStyle}">
+              <StackPanel>
+                <TextBlock Text="Atalhos" Style="{StaticResource CfgCartaoTituloStyle}"/>
+                <TextBlock Text="Valem com o jogo aberto na frente. Delete = sem atalho" Style="{StaticResource CfgDescricaoStyle}" Margin="0,0,0,6"/>
+                <custom:AvisoAtalhos x:Name="AvisoAtalhosStreak"/>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="StreakVenciModificadorComboBox" Tag="StreakVenci" Width="118" Height="30" VerticalAlignment="Center"
+                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                            <TextBox x:Name="StreakVenciTeclaTextBox" Tag="StreakVenci" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Atalho: venci" Style="{StaticResource CfgRotuloStyle}" ToolTip="Soma 1 no streak. Vale com o jogo aberto na frente"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="StreakPerdiModificadorComboBox" Tag="StreakPerdi" Width="118" Height="30" VerticalAlignment="Center"
+                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                            <TextBox x:Name="StreakPerdiTeclaTextBox" Tag="StreakPerdi" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Atalho: perdi" Style="{StaticResource CfgRotuloStyle}" ToolTip="Zera o streak atual. O recorde fica"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="RetratoProximoModificadorComboBox" Tag="RetratoProximo" Width="118" Height="30" VerticalAlignment="Center"
+                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                            <TextBox x:Name="RetratoProximoTeclaTextBox" Tag="RetratoProximo" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Atalho: próximo killer" Style="{StaticResource CfgRotuloStyle}" ToolTip="Troca o retrato pro próximo da lista. Delete = sem atalho"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="RetratoAnteriorModificadorComboBox" Tag="RetratoAnterior" Width="118" Height="30" VerticalAlignment="Center"
+                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                            <TextBox x:Name="RetratoAnteriorTeclaTextBox" Tag="RetratoAnterior" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Atalho: killer anterior" Style="{StaticResource CfgRotuloStyle}" ToolTip="Troca o retrato pro anterior da lista. Delete = sem atalho"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="StreakMaisModificadorComboBox" Tag="StreakMais" Width="118" Height="30" VerticalAlignment="Center"
+                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                            <TextBox x:Name="StreakMaisTeclaTextBox" Tag="StreakMais" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Atalho: +1" Style="{StaticResource CfgRotuloStyle}" ToolTip="Soma 1 na sequência. Vale com o jogo aberto na frente. Delete = sem atalho"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="StreakMenosModificadorComboBox" Tag="StreakMenos" Width="118" Height="30" VerticalAlignment="Center"
+                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                            <TextBox x:Name="StreakMenosTeclaTextBox" Tag="StreakMenos" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Atalho: −1" Style="{StaticResource CfgRotuloStyle}" ToolTip="Tira 1 da sequência (não passa de 0). Delete = sem atalho"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="StreakResetModificadorComboBox" Tag="StreakReset" Width="118" Height="30" VerticalAlignment="Center"
+                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                            <TextBox x:Name="StreakResetTeclaTextBox" Tag="StreakReset" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Atalho: reset" Style="{StaticResource CfgRotuloStyle}" ToolTip="Zera a sequência. O recorde fica. Delete = sem atalho"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="StreakSetModificadorComboBox" Tag="StreakSet" Width="118" Height="30" VerticalAlignment="Center"
+                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                            <TextBox x:Name="StreakSetTeclaTextBox" Tag="StreakSet" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Atalho: set" Style="{StaticResource CfgRotuloStyle}" ToolTip="Abre a caixinha pra editar a sequência e o recorde. Delete = sem atalho"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="StreakZerarRecordeModificadorComboBox" Tag="StreakZerarRecorde" Width="118" Height="30" VerticalAlignment="Center"
+                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                            <TextBox x:Name="StreakZerarRecordeTeclaTextBox" Tag="StreakZerarRecorde" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Atalho: zerar recorde" Style="{StaticResource CfgRotuloStyle}" ToolTip="Pede confirmação antes de zerar. Delete = sem atalho"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="FilaMaisModificadorComboBox" Tag="FilaMais" Width="118" Height="30" VerticalAlignment="Center"
+                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                            <TextBox x:Name="FilaMaisTeclaTextBox" Tag="FilaMais" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Atalho: fila +1" Style="{StaticResource CfgRotuloStyle}" ToolTip="Soma 1 em feitos do killer escolhido, se ele está na fila. Delete = sem atalho"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaUltimaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="FilaMenosModificadorComboBox" Tag="FilaMenos" Width="118" Height="30" VerticalAlignment="Center"
+                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                            <TextBox x:Name="FilaMenosTeclaTextBox" Tag="FilaMenos" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Atalho: fila −1" Style="{StaticResource CfgRotuloStyle}" ToolTip="Desfaz o +1 da fila (nunca abaixo de 0). Delete = sem atalho"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CfgCartaoStyle}">
+              <StackPanel>
+                <TextBlock Text="Compacto" Style="{StaticResource CfgCartaoTituloStyle}"/>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Slider x:Name="TamanhoSlider" Width="170" Minimum="50" Maximum="150" SmallChange="1" LargeChange="5" TickFrequency="1"
+                                    IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="Tamanho_ValueChanged"
+                                    Style="{StaticResource Horizontal_Slider}"/>
+                            <TextBlock x:Name="TamanhoTextBlock" Width="48" Margin="10,0,0,0" FontSize="14" VerticalAlignment="Center" TextAlignment="Right"
+                                       Foreground="{StaticResource CfgTextoBrush}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Tamanho do Compacto" Style="{StaticResource CfgRotuloStyle}" ToolTip="100% = o tamanho da referência em tela 1920x1080. De 50% a 150%"/>
+                            <TextBlock Text="100% = tamanho da referência em 1920x1080" Style="{StaticResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaUltimaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBox x:Name="WRTextBox" Width="90" Height="30" FontSize="15" TextAlignment="Center"
+                                     VerticalAlignment="Center" Style="{StaticResource TextBoxInputStyle}" MaxLength="6"
+                                     PreviewTextInput="WR_PreviewTextInput" LostFocus="WR_Gravar" KeyDown="WR_KeyDown"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="WR deste killer" Style="{StaticResource CfgRotuloStyle}" ToolTip="Compacto: o WR do killer escolhido, digitado por você. Vazio = a etiqueta WR não aparece"/>
+                            <TextBlock Text="vazio = a etiqueta WR não aparece" Style="{StaticResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CfgCartaoStyle}">
+              <StackPanel>
+                <TextBlock Text="Fila de pedidos" Style="{StaticResource CfgCartaoTituloStyle}"/>
+                <TextBlock x:Name="FilaResumoTextBlock" FontSize="13" Foreground="{StaticResource CfgTexto2Brush}" Margin="0,0,0,8"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <TextBlock Text="Quantidade" Style="{StaticResource CfgRotuloStyle}"/>
+                    <TextBox x:Name="FilaQuantidadeTextBox" Text="1" Width="60" Height="30" Margin="10,0" FontSize="15" TextAlignment="Center"
+                             VerticalAlignment="Center" Style="{StaticResource TextBoxInputStyle}" MaxLength="5"
+                             PreviewTextInput="Digitos_PreviewTextInput" KeyDown="FilaQuantidade_KeyDown"/>
+                    <Button x:Name="FilaAdicionarButton" Style="{StaticResource ButtonStyle}" Content="Adicionar o escolhido" FontSize="13"
+                            Foreground="{StaticResource CfgTextoBrush}" Width="170" Height="30" Click="FilaAdicionar_Click"
+                            ToolTip="Põe o killer escolhido na grade acima na fila. Se ele já está, soma a quantidade no total"/>
+                </StackPanel>
+                <StackPanel x:Name="FilaLista"/>
+                <TextBlock x:Name="FilaVaziaTextBlock" Text="Fila vazia" FontSize="13" Foreground="{StaticResource CfgTexto2Brush}" Margin="0,4"/>
+                <TextBlock x:Name="FilaAvisoTextBlock" FontSize="13" Foreground="{StaticResource CfgVermelhoClaroBrush}" TextWrapping="Wrap" Margin="0,2"/>
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,6">
+                            <Button Style="{StaticResource ButtonStyle}" Content="Limpar concluídos" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                                    Width="140" Height="30" Margin="0,0,6,0" Click="FilaLimparConcluidos_Click"/>
+                            <Button Style="{StaticResource ButtonStyle}" Content="Limpar tudo" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                                    Width="110" Height="30" Margin="0,0,6,0" Click="FilaLimparTudo_Click" ToolTip="Pede confirmação"/>
+                </StackPanel>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <custom:CustomToggleButton x:Name="FilaBarraToggleButton" Style="{StaticResource ToggleButtonStyle}" Checked="FilaBarra_Mudou" Unchecked="FilaBarra_Mudou"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Barra da fila" Style="{StaticResource CfgRotuloStyle}" ToolTip="Mostra a barra no canto de baixo à esquerda"/>
+                            <TextBlock Text="a barra no canto de baixo à esquerda" Style="{StaticResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaUltimaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <custom:CustomToggleButton x:Name="FilaMoverToggleButton" Style="{StaticResource ToggleButtonStyle}" Checked="FilaMover_Checked" Unchecked="FilaMover_Unchecked"/>
+                            <Button Style="{StaticResource ButtonStyle}" Content="Restaurar" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                                    Width="80" Height="30" Margin="10,0,0,0" Click="FilaRestaurar_Click"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Mover a barra" Style="{StaticResource CfgRotuloStyle}" ToolTip="Ligado: arraste a barra e puxe a borda pra mudar o tamanho"/>
+                            <TextBlock Text="arraste a barra e puxe a borda" Style="{StaticResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+<!-- 3h-6: cena do OBS. Os overlays ligados viram PNG (o app grava sozinho, mesmo minimizado); o botao grava a colecao de cenas pra importar -->
+            <Border Style="{StaticResource CfgCartaoStyle}">
+              <StackPanel>
+                <TextBlock Text="OBS" Style="{StaticResource CfgCartaoTituloStyle}"/>
+                <TextBlock Text="A Captura de jogo do OBS não pega os overlays. O app grava cada overlay ligado numa imagem, e a cena do OBS mostra essas imagens por cima do jogo." Style="{StaticResource CfgDescricaoStyle}" Margin="0,0,0,6"/>
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,6">
+                            <Button x:Name="ObsGerarButton" Style="{StaticResource ButtonStyle}" Content="Gerar cena do OBS" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                                    Width="160" Height="30" Margin="0" Click="ObsGerar_Click" ToolTip="Grava a coleção de cenas do OBS. Basta uma vez: mudar um overlay de lugar ou ligar outro aparece sozinho na live"/>
+                </StackPanel>
+                <TextBox x:Name="ObsCaminhoTextBox" IsReadOnly="True" FontSize="13" Padding="0,4" TextWrapping="Wrap"
+                         Background="Transparent" BorderThickness="0" Foreground="{StaticResource CfgTextoBrush}" Visibility="Collapsed"/>
+                <TextBlock x:Name="ObsPassosTextBlock" FontSize="13" Foreground="{StaticResource CfgTexto2Brush}" TextWrapping="Wrap" Margin="0,4,0,6"/>
+              </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

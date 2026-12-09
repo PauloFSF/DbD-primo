@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DBDOverlay.Core.Utils;
+using System;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -36,20 +37,43 @@ namespace DBDOverlay.Core.Hotkeys
             }
         }
 
-        public void RegisterHotKey(int id, ModifierKeys modifier, Keys key, Action<object, KeyPressedEventArgs> action)
+        // Atalho do Windows (RegisterHotKey), sem gancho de teclado: decisao de projeto.
+        // Devolve se o Windows aceitou (outro programa pode ja ter a mesma combinacao).
+        public bool RegisterHotKey(int id, ModifierKeys modifier, Keys key, Action<object, KeyPressedEventArgs> action)
         {
-            if (_window.KeyPressedEvents.ContainsKey(id)) return;
-            RegisterHotKey(_window.Handle.ToInt32(), id, (uint)modifier, (uint)key);
+            if (_window.KeyPressedEvents.ContainsKey(id)) return true;
+            bool aceito = RegisterHotKey(_window.Handle.ToInt32(), id, (uint)modifier, (uint)key);
+            if (!aceito) Logger.Info($"Hotkey {id} ({modifier} + {key}) was not accepted by Windows (already in use?)");
+            aceitos[id] = aceito; // 3h-8c (achado 7): a aba de atalhos le (ConflitoAtalhos)
             _window.KeyPressedEvents.Add(id, delegate (object sender, KeyPressedEventArgs args)
             {
                 new EventHandler<KeyPressedEventArgs>(action).Invoke(this, args);
             });
+            return aceito;
         }
+
+        // 3h-8c (achado 7): o que o Windows respondeu no ultimo registro de cada atalho (null = nao registrado agora)
+        private readonly System.Collections.Generic.Dictionary<int, bool> aceitos = new System.Collections.Generic.Dictionary<int, bool>();
+        public bool? Aceito(int id) => _window.KeyPressedEvents.ContainsKey(id) && aceitos.TryGetValue(id, out var a) ? a : (bool?)null;
+
+        // Pergunta ao Windows se a combinacao esta livre: registra com um id de sonda e solta na hora. Falso = outro programa
+        // (ou este app, se o atalho ja estiver registrado aqui) tem a combinacao
+        public bool Livre(ModifierKeys modifier, Keys key)
+        {
+            const int sonda = 0xBFF0;
+            if (!RegisterHotKey(_window.Handle.ToInt32(), sonda, (uint)modifier, (uint)key)) return false;
+            UnregisterHotKey(_window.Handle.ToInt32(), sonda);
+            return true;
+        }
+
+        // So pro modo de teste: a janela que recebe o WM_HOTKEY
+        internal IntPtr JanelaDosAtalhos => _window.Handle;
 
         public void UnregisterHotKey(int id)
         {
             UnregisterHotKey(_window.Handle.ToInt32(), id);
             _window?.KeyPressedEvents.Remove(id);
+            aceitos.Remove(id);
         }
 
         public void UnregisterAllHotKeys()

@@ -15,6 +15,7 @@ namespace DBDOverlay.UI.Tabs
             InitializeComponent();
             OpenCloseToggleButton.IsChecked = Settings.Default.IsMapOverlayOpened;
             OpacitySlider.Value = Settings.Default.MapOverlayOpacity;
+            GradeToggleButton.IsChecked = Settings.Default.MostrarGradeMapa;
             AutoModeToggleButton.IsChecked = AutoMode.Instance.IsActive ? true : AutoModeToggleButton.IsChecked = Settings.Default.IsAutoMode;
 
             if (MapOverlayController.Instance.CanBeMoved) ReToggleButton.IsChecked = true;
@@ -35,6 +36,18 @@ namespace DBDOverlay.UI.Tabs
             Settings.Default.IsMapOverlayOpened = false;
             Settings.Default.Save();
             WindowsServices.Instance.CheckActiveWindow();
+        }
+
+        private void Grade_Checked(object sender, RoutedEventArgs e) => MudarGrade(true);
+
+        private void Grade_Unchecked(object sender, RoutedEventArgs e) => MudarGrade(false);
+
+        private void MudarGrade(bool ligada)
+        {
+            if (Settings.Default.MostrarGradeMapa == ligada) return;
+            Settings.Default.MostrarGradeMapa = ligada;
+            Settings.Default.Save();
+            MapOverlayController.Overlay.AtualizarGrade();
         }
 
         private void AutoMode_Checked(object sender, RoutedEventArgs e)
@@ -72,7 +85,7 @@ namespace DBDOverlay.UI.Tabs
         {
             if (MapOverlayController.Overlay == null) return;
 
-            MapOverlayController.Overlay.Opacity = OpacitySlider.Value / 100;
+            MapOverlayController.Overlay.Opacity = Core.Utils.EscalaOverlay.Opacidade(OpacitySlider.Value / 100); // 3h-7b
             Settings.Default.MapOverlayOpacity = (int)OpacitySlider.Value;
             Settings.Default.Save();
         }

@@ -1,0 +1,495 @@
+﻿using DBDOverlay.Core.Hotkeys;
+using DBDOverlay.Core.Utils;
+using DBDOverlay.Core.WindowControllers.Fila;
+using DBDOverlay.Core.WindowControllers.Streak;
+using DBDOverlay.Core.Windows;
+using DBDOverlay.Properties;
+using DBDOverlay.UI.Styles;
+using DBDOverlay.UI.Windows;
+using DBDOverlay.UI.Windows.Overlays;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Forms;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Button = System.Windows.Controls.Button;
+using Image = System.Windows.Controls.Image;
+using HorizontalAlignment = System.Windows.HorizontalAlignment;
+using KeyEventArgs = System.Windows.Input.KeyEventArgs;
+using TextBox = System.Windows.Controls.TextBox;
+using ComboBox = System.Windows.Controls.ComboBox;
+using UserControl = System.Windows.Controls.UserControl;
+using MessageBox = System.Windows.MessageBox;
+
+namespace DBDOverlay.UI.Tabs
+{
+    // Aba do streak e do retrato (etapa 3f). Tudo grava so na configuracao do usuario; nada vai pra rede e nada e baixado.
+    public partial class StreakTabView : UserControl
+    {
+        private readonly Dictionary<ModifierKeys, string> modificadores = new Dictionary<ModifierKeys, string>
+        {
+            { ModifierKeys.None, "-Nenhum-" }, { ModifierKeys.Alt, "Alt" }, { ModifierKeys.Control, "Ctrl" }, { ModifierKeys.Shift, "Shift" },
+        };
+        private static readonly string[] atalhos = { "StreakVenci", "StreakPerdi", "RetratoProximo", "RetratoAnterior",
+            "StreakMais", "StreakMenos", "StreakReset", "StreakSet", "StreakZerarRecorde", "FilaMais", "FilaMenos" };
+        private bool carregando = true;
+        // Itens do seletor de layout (nome na tela -> valor da configuracao); o modo de teste le esta mesma lista
+        public static readonly IReadOnlyDictionary<string, string> Layouts = new Dictionary<string, string>
+        {
+            { "Clássico", EstiloOverlay.Classico }, { "Lateral", EstiloOverlay.Lateral },
+            { "Compacto · fiel", EstiloOverlay.CompactoFiel }, { "Compacto · BR", EstiloOverlay.CompactoBR },
+        };
+        private static readonly IReadOnlyDictionary<string, string> layouts = Layouts;
+
+        public StreakTabView()
+        {
+            InitializeComponent();
+            // 3h-7b: controles simples (o painel novo e a 3h-7c)
+            StreakSecoes.Children.Insert(0, Core.Utils.EscalaOverlay.ControleNomeStreak());
+            StreakSecoes.Children.Insert(1, Core.Utils.EscalaOverlay.Controle(Core.Utils.EscalaOverlay.Fila, "Tamanho da fila de pedidos"));
+            var s = Settings.Default;
+            AbertoToggleButton.IsChecked = s.StreakOverlayAberto;
+            ContadorToggleButton.IsChecked = s.StreakMostrarContador;
+            RetratoToggleButton.IsChecked = s.StreakMostrarRetrato;
+            RankingToggleButton.IsChecked = s.RankingRodizio;
+            LayoutComboBox.ItemsSource = layouts.Keys.ToList();
+            LayoutComboBox.SelectedIndex = layouts.Values.ToList().IndexOf(EstiloOverlay.NormalizarLayout(s.LayoutCartao));
+            TamanhoSlider.Value = Math.Round(CartaoCompacto.EscalaDe(s.CompactoTamanho) * 100);
+            TamanhoTextBlock.Text = $"{TamanhoSlider.Value:0}%";
+            // o combo escondido so espelha a configuracao (os testes 3f/3g leem a lista); quem escolhe e a grade
+            KillerComboBox.ItemsSource = new[] { "-Nenhum-" }.Concat(Killers.Todos.Select(k => k.NaLista)).ToList();
+            KillerComboBox.SelectedIndex = Killers.Indice(s.RetratoKiller) + 1;
+            MontarGrade();
+            foreach (var a in atalhos)
+            {
+                var combo = (ComboBox)FindName(a + "ModificadorComboBox");
+                combo.ItemsSource = modificadores.Values;
+                var i = modificadores.Keys.ToList().IndexOf((ModifierKeys)(uint)s[a + "Modificador"]);
+                combo.SelectedIndex = i < 0 ? 0 : i;
+                ((TextBox)FindName(a + "TeclaTextBox")).Text = DueloTabView.NomeDaTecla((Keys)(uint)s[a + "Tecla"]);
+            }
+            WindowsServices.Instance.StreakOverlayMoveModeOff += (o, e) => MoverToggleButton.IsChecked = false;
+            StreakController.Instance.Mudou += (o, e) => Atualizar();
+            Atualizar();
+            // 3h-5: fila de pedidos
+            FilaBarraToggleButton.IsChecked = s.FilaBarraAberta;
+            WindowsServices.Instance.FilaOverlayMoveModeOff += (o, e) => FilaMoverToggleButton.IsChecked = false;
+            FilaController.Instance.Mudou += (o, e) => AtualizarFila();
+            Killers.IdiomaDosNomesMudou += (o, e) => { MontarGrade(); Atualizar(); AtualizarFila(); }; // 3h-3b
+            AtualizarFila();
+            carregando = false;
+        }
+
+        // Placar da aba, killer escolhido (o atalho pode ter trocado) e onde o retrato e procurado
+        private void Atualizar()
+        {
+            var c = StreakController.Instance;
+            AgoraTextBlock.Text = $"Streak {c.Streak.Atual}   ·   Recorde {c.Streak.Recorde}";
+            var antes = carregando;
+            carregando = true;
+            KillerComboBox.SelectedIndex = Killers.Indice(Settings.Default.RetratoKiller) + 1;
+            carregando = antes;
+            ArquivoTextBlock.Text = TextoArquivo(c.Killer, c.PastaRetratos, c.ArquivoRetrato);
+            if (c.PastaRetratos != pastaDaGrade) MontarGrade();
+            MarcarGrade();
+            if (!WRTextBox.IsKeyboardFocused) WRTextBox.Text = c.WRDe(c.Killer)?.ToString() ?? string.Empty;
+            WRTextBox.IsEnabled = c.Killer != null;
+        }
+
+        // ---------- 3h-4b: grade de retratos ----------
+        // Cartao marcado: moldura aco (PaletaBR.Destaque); os outros: moldura da linha, mesma espessura (o cartao nao pula)
+        public static readonly SolidColorBrush MarcaBrush = PaletaBR.Pincel(PaletaBR.Destaque);
+        public static readonly SolidColorBrush SemMarcaBrush = PaletaBR.Pincel(PaletaBR.Linha);
+        private const int RetratoPx = 64;
+        private string pastaDaGrade;
+        private readonly List<Button> cartoes = new List<Button>();
+        public IReadOnlyList<Button> Cartoes => cartoes;
+        // slug do cartao com a moldura de marca (lido da tela, nao da configuracao), ou null se nenhum
+        public string Marcado => cartoes.Where(b => b.BorderBrush == MarcaBrush).Select(b => (string)b.Tag).FirstOrDefault();
+        public int CartoesMarcados => cartoes.Count(b => b.BorderBrush == MarcaBrush);
+        public int CartoesVisiveis => cartoes.Count(b => b.Visibility == Visibility.Visible);
+
+        // Um cartao "Sem killer" e um por killer, na ordem da lista. Retrato lido da pasta; sem arquivo, cartao com o nome
+        private void MontarGrade()
+        {
+            var pasta = StreakController.Instance.PastaRetratos;
+            pastaDaGrade = pasta;
+            GradePanel.Children.Clear();
+            cartoes.Clear();
+            Adicionar(string.Empty, "Sem killer", null, "Sem killer");
+            foreach (var k in Killers.Todos) Adicionar(k.Slug, k.NomeExibido, Killers.ProcurarRetrato(pasta, k), Killers.NomesEmIngles ? k.NomePt : k.NomeEn);
+            Buscar();
+            MarcarGrade();
+        }
+
+        private void Adicionar(string slug, string nome, string arquivo, string nomeCartao)
+        {
+            var miolo = new Grid { Width = RetratoPx, Height = RetratoPx };
+            miolo.Background = new RadialGradientBrush(PaletaBR.RetratoCentro, PaletaBR.RetratoBorda);
+            var img = arquivo == null ? null : Carregar(arquivo);
+            if (img != null) miolo.Children.Add(new Image { Source = img, Stretch = Stretch.Uniform });
+            else miolo.Children.Add(new TextBlock
+            {
+                Text = nomeCartao, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, FontSize = 11, FontWeight = FontWeights.Bold,
+                Foreground = PaletaBR.Pincel(PaletaBR.Osso), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3, 0, 3, 0),
+            });
+            var pilha = new StackPanel();
+            pilha.Children.Add(miolo);
+            pilha.Children.Add(new TextBlock
+            {
+                Text = nome, FontSize = 10, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
+                Width = RetratoPx, Margin = new Thickness(0, 3, 0, 0), Foreground = PaletaBR.Pincel(PaletaBR.Rotulo),
+            });
+            var b = new Button
+            {
+                Template = (ControlTemplate)FindResource("CartaoKillerTemplate"), Content = pilha, Tag = slug, Margin = new Thickness(3),
+                Background = PaletaBR.Pincel(PaletaBR.PainelBaixo), BorderBrush = SemMarcaBrush, BorderThickness = new Thickness(2),
+                Cursor = System.Windows.Input.Cursors.Hand, ToolTip = slug.Length == 0 ? "Sem killer: o overlay mostra só o streak" : nome + " (" + nomeCartao + ")",
+                Focusable = false,
+            };
+            b.Click += Cartao_Click;
+            cartoes.Add(b);
+            GradePanel.Children.Add(b);
+        }
+
+        private static BitmapImage Carregar(string arquivo)
+        {
+            try
+            {
+                var bi = new BitmapImage();
+                bi.BeginInit();
+                bi.UriSource = new Uri(arquivo);
+                bi.CacheOption = BitmapCacheOption.OnLoad;
+                bi.DecodePixelWidth = RetratoPx * 2;
+                bi.EndInit();
+                bi.Freeze();
+                return bi;
+            }
+            catch (Exception) { return null; } // arquivo estragado: fica o cartao com o nome
+        }
+
+        // A marca segue a configuracao (clique, atalho de proximo/anterior ou o que for); o marcado aparece na grade
+        private void MarcarGrade()
+        {
+            var slug = Settings.Default.RetratoKiller ?? string.Empty;
+            if (Killers.PorSlug(slug) == null) slug = string.Empty;
+            Button marcado = null;
+            foreach (var b in cartoes)
+            {
+                bool sim = (string)b.Tag == slug;
+                b.BorderBrush = sim ? MarcaBrush : SemMarcaBrush;
+                if (sim) marcado = b;
+            }
+            var k = Killers.PorSlug(slug);
+            KillerEscolhidoTextBlock.Text = k == null ? "Sem killer escolhido" : $"Escolhido: {k.NaLista}";
+            // rola so a grade (BringIntoView rolaria a aba inteira junto)
+            if (marcado != null && marcado.IsVisible && GradeScroll.IsLoaded)
+            {
+                var y = marcado.TransformToAncestor(GradePanel).Transform(new System.Windows.Point(0, 0)).Y;
+                if (y < GradeScroll.VerticalOffset || y + marcado.ActualHeight > GradeScroll.VerticalOffset + GradeScroll.ViewportHeight)
+                    GradeScroll.ScrollToVerticalOffset(Math.Max(0, y - 4));
+            }
+        }
+
+        private void Cartao_Click(object sender, RoutedEventArgs e) => StreakController.Instance.EscolherKiller((string)((Button)sender).Tag);
+
+        // Busca sem acento e sem maiuscula, no nome em portugues e em ingles ("enferm", "nurse", "the nurse")
+        public static bool Combina(string busca, Killer k)
+        {
+            var q = Killers.Slug(busca);
+            if (q.Length == 0) return true;
+            return k != null && (Killers.Slug(k.NomePt).Contains(q) || Killers.Slug(k.NomeEn).Contains(q));
+        }
+
+        private void Buscar()
+        {
+            var texto = BuscaTextBox.Text;
+            foreach (var b in cartoes)
+            {
+                var slug = (string)b.Tag;
+                bool ve = slug.Length == 0 ? Killers.Slug(texto).Length == 0 : Combina(texto, Killers.PorSlug(slug));
+                b.Visibility = ve ? Visibility.Visible : Visibility.Collapsed;
+            }
+            BuscaDicaTextBlock.Visibility = texto.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            BuscaVaziaTextBlock.Visibility = CartoesVisiveis == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void Busca_TextChanged(object sender, TextChangedEventArgs e) { if (GradePanel != null) Buscar(); }
+
+        public static string TextoArquivo(Killer k, string pasta, string achado)
+        {
+            if (k == null) return $"Pasta: {pasta}";
+            if (achado != null) return $"Retrato encontrado: {achado}";
+            return $"Retrato não encontrado. O app procura {Path.Combine(pasta, k.ArquivoEsperado)} (ou .jpg, ou {k.ArquivoWiki})";
+        }
+
+        private void Gravar(Action mudar)
+        {
+            if (carregando) return;
+            mudar();
+            Settings.Default.Save();
+            StreakController.Instance.Avisar();
+        }
+
+        private void Toggle_Mudou(object sender, RoutedEventArgs e)
+        {
+            if (sender == AbertoToggleButton)
+            {
+                bool sim = AbertoToggleButton.IsChecked == true;
+                Gravar(() =>
+                {
+                    Settings.Default.StreakOverlayAberto = sim;
+                    if (sim) { StreakController.Overlay.Show(); StreakController.Overlay.Visibility = Visibility.Visible; }
+                    else { MoverToggleButton.IsChecked = false; if (StreakController.OverlayCriado) StreakController.Overlay.Hide(); }
+                });
+            }
+            else if (sender == ContadorToggleButton) Gravar(() => Settings.Default.StreakMostrarContador = ContadorToggleButton.IsChecked == true);
+            else if (sender == RetratoToggleButton) Gravar(() => Settings.Default.StreakMostrarRetrato = RetratoToggleButton.IsChecked == true);
+            else if (sender == RankingToggleButton) Gravar(() => Settings.Default.RankingRodizio = RankingToggleButton.IsChecked == true);
+        }
+
+        // 3h-3a: Classico | Lateral; a janela do overlay vai pro tamanho do layout novo
+        private void Layout_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (carregando || !(LayoutComboBox.SelectedItem is string nome)) return;
+            Settings.Default.LayoutCartao = layouts[nome];
+            Settings.Default.Save();
+            if (StreakController.OverlayCriado) StreakController.Overlay.TrocarArranjo();
+        }
+
+        // 3h-4a: tamanho do Compacto em %; a janela do overlay vai pro tamanho novo
+        private void Tamanho_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (TamanhoTextBlock != null) TamanhoTextBlock.Text = $"{TamanhoSlider.Value:0}%";
+            if (carregando) return;
+            Core.Utils.EscalaOverlay.Definir(Core.Utils.EscalaOverlay.Streak, (int)Math.Round(TamanhoSlider.Value)); // 3h-7b: todos os layouts do streak
+        }
+
+        // 3h-4a: WR do killer escolhido; so digitos. Vazio apaga (a etiqueta WR some do Compacto)
+        private void WR_PreviewTextInput(object sender, TextCompositionEventArgs e) => e.Handled = !e.Text.All(char.IsDigit);
+
+        private void WR_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter) { WR_Gravar(sender, e); Keyboard.ClearFocus(); }
+        }
+
+        private void WR_Gravar(object sender, RoutedEventArgs e)
+        {
+            if (carregando) return;
+            var c = StreakController.Instance;
+            if (c.Killer == null || !c.DefinirWR(c.Killer.Slug, WRTextBox.Text)) WRTextBox.Text = c.WRDe(c.Killer)?.ToString() ?? string.Empty;
+        }
+
+        private void EscolherPasta_Click(object sender, RoutedEventArgs e)
+        {
+            using (var dialog = new FolderBrowserDialog
+            {
+                Description = "Escolher a pasta dos retratos",
+                ShowNewFolderButton = true,
+                SelectedPath = StreakController.Instance.PastaRetratos
+            })
+            {
+                if (dialog.ShowDialog() == DialogResult.OK) Gravar(() => Settings.Default.RetratosPasta = dialog.SelectedPath);
+            }
+        }
+
+        private void PastaPadrao_Click(object sender, RoutedEventArgs e) => Gravar(() => Settings.Default.RetratosPasta = string.Empty);
+
+        private void Modificador_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var combo = (ComboBox)sender;
+            var mod = modificadores.FirstOrDefault(x => x.Value.Equals(combo.SelectedItem?.ToString())).Key;
+            Gravar(() => Settings.Default[(string)combo.Tag + "Modificador"] = (uint)mod);
+        }
+
+        // A tecla nova vale na proxima vez que o jogo vier pra frente (os atalhos so ficam registrados com o jogo ativo).
+        // Delete/Backspace = sem atalho. F10 chega como Key.System no WPF.
+        private void Tecla_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            var k = e.Key == Key.System ? e.SystemKey : e.Key;
+            var tecla = k == Key.Delete || k == Key.Back ? Keys.None : (Keys)KeyInterop.VirtualKeyFromKey(k);
+            e.Handled = true;
+            var tb = (TextBox)sender;
+            tb.Text = DueloTabView.NomeDaTecla(tecla);
+            Gravar(() => Settings.Default[(string)tb.Tag + "Tecla"] = (uint)tecla);
+            Logger.Info($"{tb.Tag} key is now '{tecla}'");
+        }
+
+        private void Mover_Checked(object sender, RoutedEventArgs e)
+        {
+            if (!Settings.Default.StreakOverlayAberto) { MoverToggleButton.IsChecked = false; return; }
+            var o = StreakController.Overlay;
+            o.MostrarMoldura(true);
+            StreakController.Instance.CanBeMoved = true;
+            WindowsServices.Instance.RevertWindowExTransparent(o, o.DefaultStyle);
+        }
+
+        private void Mover_Unchecked(object sender, RoutedEventArgs e)
+        {
+            if (!StreakController.Instance.CanBeMoved) return;
+            var o = StreakController.Overlay;
+            o.MostrarMoldura(false);
+            o.DefaultStyle = WindowsServices.Instance.SetWindowExTransparent(o);
+            StreakController.Instance.CanBeMoved = false;
+        }
+
+        private void Restaurar_Click(object sender, RoutedEventArgs e) => StreakController.Overlay.ResetBounds();
+
+        private void Venci_Click(object sender, RoutedEventArgs e) => StreakController.Instance.Venci();
+
+        private void Perdi_Click(object sender, RoutedEventArgs e) => StreakController.Instance.Perdi();
+
+        private void Mais_Click(object sender, RoutedEventArgs e) => StreakController.Instance.Ajustar(1);
+
+        private void Menos_Click(object sender, RoutedEventArgs e) => StreakController.Instance.Ajustar(-1);
+
+        // 3h-4b: botao e atalho usam a mesma caixinha (na frente, com foco; Esc cancela)
+        private void ZerarRecorde_Click(object sender, RoutedEventArgs e) => StreakController.Instance.ZerarRecorde(HotKeysController.ConfirmarZerarRecorde);
+
+        private void Reset_Click(object sender, RoutedEventArgs e) => StreakController.Instance.Resetar();
+
+        private void Set_Click(object sender, RoutedEventArgs e) => HotKeysController.AbrirSet();
+
+        // ---------- 3h-5: fila de pedidos (manual e offline) ----------
+        // Uma linha por pedido (Tag = slug): retrato, nome, feitos / total (editaveis), marca de concluido e remover
+        private readonly List<Grid> filaLinhas = new List<Grid>();
+        public IReadOnlyList<Grid> FilaLinhas => filaLinhas;
+
+        public void AtualizarFila()
+        {
+            var c = FilaController.Instance;
+            var pasta = StreakController.Instance.PastaRetratos;
+            FilaLista.Children.Clear();
+            filaLinhas.Clear();
+            foreach (var p in c.Fila.Itens)
+            {
+                var g = new Grid { Height = 36, Tag = p.Slug };
+                foreach (var w in new[] { 34, 150, 58, 14, 58, 84, 36 }) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(w) });
+                var arquivo = Killers.ProcurarRetrato(pasta, p.Killer);
+                var img = arquivo == null ? null : StreakOverlayWindow.Carregar(arquivo);
+                if (img != null) Coluna(g, 0, new Image { Source = img, Width = 28, Height = 28, Stretch = Stretch.Uniform });
+                Coluna(g, 1, new TextBlock { Text = p.Killer.NomeExibido, FontSize = 14, Foreground = (Brush)FindResource("CfgTextoBrush"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = p.Killer.NaLista });
+                var feitos = CampoFila(p.Feitos, p.Slug, "feitos");
+                var total = CampoFila(p.Total, p.Slug, "total");
+                feitos.Tag = total; total.Tag = feitos;
+                Coluna(g, 2, feitos);
+                Coluna(g, 3, new TextBlock { Text = "/", FontSize = 14, Foreground = (Brush)FindResource("CfgTexto2Brush"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
+                Coluna(g, 4, total);
+                Coluna(g, 5, new TextBlock { Text = p.Concluido ? "✓ concluído" : $"faltam {p.Faltam}", FontSize = 12, Margin = new Thickness(6, 0, 0, 0),
+                    Foreground = p.Concluido ? MarcaBrush : (Brush)FindResource("CfgTexto2Brush"), VerticalAlignment = VerticalAlignment.Center });
+                var remover = new Button { Content = "×", Tag = p.Slug, Width = 30, Height = 28, FontSize = 14, Foreground = (Brush)FindResource("CfgTextoBrush"),
+                    Style = (Style)FindResource("ButtonStyle"), ToolTip = "Tirar da fila" };
+                remover.Click += (o, e) => FilaController.Instance.Remover((string)((Button)o).Tag);
+                Coluna(g, 6, remover);
+                FilaLista.Children.Add(g);
+                filaLinhas.Add(g);
+            }
+            FilaVaziaTextBlock.Visibility = c.Fila.Itens.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            FilaResumoTextBlock.Text = $"{c.Fila.NaFila} na fila · {c.Fila.Itens.Count} killer(s) · {c.Fila.Itens.Count(x => x.Concluido)} concluído(s)";
+        }
+
+        private static void Coluna(Grid g, int col, FrameworkElement e) { Grid.SetColumn(e, col); g.Children.Add(e); }
+
+        private TextBox CampoFila(int valor, string slug, string nome)
+        {
+            var tb = new TextBox { Text = valor.ToString(), Name = "Fila_" + nome, Width = 54, Height = 28, FontSize = 14, TextAlignment = TextAlignment.Center,
+                MaxLength = 5, VerticalAlignment = VerticalAlignment.Center, Style = (Style)FindResource("TextBoxInputStyle") };
+            tb.PreviewTextInput += Digitos_PreviewTextInput;
+            tb.KeyDown += (o, e) => { if (e.Key == Key.Enter) GravarLinha(slug, (TextBox)o); };
+            tb.LostFocus += (o, e) => GravarLinha(slug, (TextBox)o);
+            return tb;
+        }
+
+        // Editar total e feitos: grava os dois juntos; invalido mostra o aviso e volta pro que estava
+        public string GravarLinha(string slug, TextBox campo)
+        {
+            var outro = (TextBox)campo.Tag;
+            bool ehTotal = campo.Name == "Fila_total";
+            var p = FilaController.Instance.Fila.De(slug);
+            if (p == null) return null;
+            string total = ehTotal ? campo.Text : outro.Text, feitos = ehTotal ? outro.Text : campo.Text;
+            if (total.Trim() == p.Total.ToString() && feitos.Trim() == p.Feitos.ToString()) return null;
+            var erro = FilaController.Instance.Definir(slug, total, feitos);
+            FilaAvisoTextBlock.Text = erro ?? string.Empty;
+            if (erro != null) AtualizarFila();
+            return erro;
+        }
+
+        private void Digitos_PreviewTextInput(object sender, TextCompositionEventArgs e) => e.Handled = !e.Text.All(char.IsDigit);
+
+        private void FilaQuantidade_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) FilaAdicionar_Click(sender, e); }
+
+        // Adicionar o killer escolhido na grade (o mesmo do streak), com a quantidade; se ja esta, soma no total
+        public void FilaAdicionar_Click(object sender, RoutedEventArgs e)
+        {
+            var slug = Settings.Default.RetratoKiller;
+            string aviso = null;
+            if (Killers.PorSlug(slug) == null) aviso = "Escolha um killer na grade de retratos acima.";
+            else if (!FilaPedidos.Numero(FilaQuantidadeTextBox.Text, out int q) || q < 1 || q > FilaPedidos.Maximo) aviso = "Quantidade: use um número inteiro de 1 a 99999.";
+            else if (!FilaController.Instance.Adicionar(slug, q)) aviso = "Não deu: o total passaria de 99999.";
+            FilaAvisoTextBlock.Text = aviso ?? string.Empty;
+        }
+
+        private void FilaLimparConcluidos_Click(object sender, RoutedEventArgs e) => FilaController.Instance.LimparConcluidos();
+
+        public void FilaLimparTudo_Click(object sender, RoutedEventArgs e) => FilaController.Instance.Limpar(FilaController.ConfirmarLimpar);
+
+        private void FilaBarra_Mudou(object sender, RoutedEventArgs e)
+        {
+            if (carregando) return;
+            bool sim = FilaBarraToggleButton.IsChecked == true;
+            Settings.Default.FilaBarraAberta = sim;
+            if (!FilaController.SemGravar) Settings.Default.Save();
+            if (sim) { FilaController.Overlay.Show(); FilaController.Overlay.Visibility = Visibility.Visible; }
+            else { FilaMoverToggleButton.IsChecked = false; if (FilaController.OverlayCriado) FilaController.Overlay.Hide(); }
+        }
+
+        private void FilaMover_Checked(object sender, RoutedEventArgs e)
+        {
+            if (!Settings.Default.FilaBarraAberta) { FilaMoverToggleButton.IsChecked = false; return; }
+            var o = FilaController.Overlay;
+            o.MostrarMoldura(true);
+            FilaController.Instance.CanBeMoved = true;
+            WindowsServices.Instance.RevertWindowExTransparent(o, o.DefaultStyle);
+        }
+
+        private void FilaMover_Unchecked(object sender, RoutedEventArgs e)
+        {
+            if (!FilaController.Instance.CanBeMoved) return;
+            var o = FilaController.Overlay;
+            o.MostrarMoldura(false);
+            o.DefaultStyle = WindowsServices.Instance.SetWindowExTransparent(o);
+            FilaController.Instance.CanBeMoved = false;
+        }
+
+        private void FilaRestaurar_Click(object sender, RoutedEventArgs e) => FilaController.Overlay.ResetBounds();
+
+        // ---------- 3h-6: cena do OBS ----------
+        // Grava a colecao de cenas com a posicao de agora e mostra onde ficou e o passo a passo. Devolve o caminho (o teste le).
+        public string ObsGerar()
+        {
+            var ex = Core.Obs.ExportadorObs.Instance;
+            ex.Passo(); // PNGs e retangulos de agora, antes de escrever a cena
+            var caminho = Core.Obs.CenaObs.Gravar(ex.Pasta, Core.Obs.CenaObs.ItensDoExportador(ex));
+            ObsCaminhoTextBox.Text = "Gravei em: " + caminho;
+            ObsCaminhoTextBox.Visibility = Visibility.Visible;
+            ObsPassosTextBlock.Text = Core.Obs.CenaObs.PassoAPasso(caminho);
+            return caminho;
+        }
+
+        private void ObsGerar_Click(object sender, RoutedEventArgs e)
+        {
+            try { ObsGerar(); }
+            catch (Exception ex)
+            {
+                ObsCaminhoTextBox.Visibility = Visibility.Collapsed;
+                ObsPassosTextBlock.Text = "Não consegui gravar a cena: " + ex.Message;
+            }
+        }
+    }
+}

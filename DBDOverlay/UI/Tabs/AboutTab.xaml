@@ -1,113 +1,93 @@
 ﻿<UserControl x:Class="DBDOverlay.UI.Tabs.AboutTabView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:DBDOverlay.UI.Tabs"
-             mc:Ignorable="d" 
+             mc:Ignorable="d"
              d:DesignHeight="400" d:DesignWidth="500"
-             Background="{DynamicResource DarkestGrayBrush}">
+             Background="Transparent">
 
+    <!-- Aba Sobre: só o crédito ao original (decisão de projeto). Sem links de doação. -->
     <StackPanel>
         <StackPanel Orientation="Horizontal">
-            <Image Source="/Images/App/logo.png"
-                       Width="75"
-                       Height="80"
-                       HorizontalAlignment="Left"
-                       Margin="5,0,0,0"/>
+            <Image Source="/Images/App/icone_256.png"
+                   Width="72"
+                   Height="72"
+                   HorizontalAlignment="Left"
+                   Margin="10,5,10,0"/>
 
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="DBD OVERLAY"
-                               Style="{StaticResource TextBlockStyle}"/>
+                <TextBlock Text="OVERLAY PRIMO"
+                           FontFamily="{StaticResource CfgFonteTitulo}"
+                           FontWeight="Bold"
+                           Style="{StaticResource TextBlockStyle}"/>
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="Version"
+                    <TextBlock Text="Versão"
                                FontSize="12"
-                               Foreground="{StaticResource WhiteGrayBrush}"
+                               Foreground="{StaticResource CfgTexto2Brush}"
                                Style="{StaticResource TextBlockStyle}"/>
                     <TextBlock x:Name="VersionTextBlock"
-                               Text="1.0.0"
+                               Text="0.0.0"
                                FontSize="12"
-                               Foreground="{StaticResource WhiteGrayBrush}"
+                               Foreground="{StaticResource CfgTexto2Brush}"
                                Style="{StaticResource TextBlockStyle}"
                                Margin="3,0,0,0"/>
                 </StackPanel>
-                <TextBlock Text="© 2025 H4RDC0RN. All rights reserved."
-                               FontSize="12"
-                               Foreground="{StaticResource WhiteGrayBrush}"
-                               Style="{StaticResource TextBlockStyle}"/>
             </StackPanel>
         </StackPanel>
 
-        <TextBlock Text="Donate"
-                   Foreground="White"
+        <TextBlock Text="Crédito"
+                   Foreground="{StaticResource CfgTextoBrush}"
                    FontSize="20"
                    HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
-                   Margin="0,10,0,5"/>
+                   Margin="0,15,0,5"/>
 
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="0.65*"/>
-                <ColumnDefinition Width="0.35*"/>
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition/>
-            </Grid.RowDefinitions>
+        <TextBlock Text="Baseado no dbd-overlay de H4RDC0RN (Apache-2.0)"
+                   FontSize="14"
+                   HorizontalAlignment="Left"
+                   Margin="10,0,10,5"
+                   Foreground="{StaticResource CfgTextoBrush}"
+                   Style="{StaticResource TextBlockStyle}"/>
 
-            <TextBlock Grid.Column="0" 
-                       Text="This application has been developed by&#10;only one person and is completely free.&#10;You can support the creator via these links:"
-                       FontSize="14"
-                       Foreground="{StaticResource WhiteGrayBrush}"
-                       Style="{StaticResource TextBlockStyle}"/>
+        <Button x:Name="RepoOriginalButton"
+                HorizontalAlignment="Left"
+                Margin="0,0,10,10"
+                Style="{StaticResource LinkButtonStyle}"
+                Click="Click_RepoOriginal"
+                Content="github.com/H4RDC0RN/dbd-overlay"/>
 
-            <StackPanel Grid.Column="1">
-                <Button x:Name="BoostyButton"
-                        Style="{StaticResource LinkButtonStyle}"
-                        Click="Click_BoostyButton"
-                        Content="Boosty">
-                </Button>
-                <Button x:Name="DonationAlertsButton"
-                        Style="{StaticResource LinkButtonStyle}"
-                        Click="Click_DonationAlertsButton"
-                        Content="Donation alerts">
-                </Button>
-            </StackPanel>
-        </Grid>
+        <!-- 3h-3a: credito obrigatorio dos icones (CC BY 4.0); so texto, sem endereco clicavel; o app nao abre link novo -->
+        <TextBlock x:Name="CreditoIcones" Text="Ícones Font Awesome Free 6.7.2, Fonticons, Inc., CC BY 4.0, fontawesome.com/license/free · Material Icons, Google, Apache 2.0 · Fontes Oswald, Barlow Condensed e Poppins, SIL OFL 1.1 (textos na pasta Licencas)"
+                   FontSize="12" TextWrapping="Wrap" HorizontalAlignment="Left" Margin="10,0,10,8"
+                   Foreground="{StaticResource CfgTexto2Brush}" Style="{StaticResource TextBlockStyle}"/>
 
-        <TextBlock Text="Feedback"
-                   Foreground="White"
-                   FontSize="20"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
-                   Margin="0,10,0,5"/>
+        <TextBlock Text="Projeto de fã, feito de graça, sem vínculo com o jogo nem com a empresa que o faz"
+                   FontSize="12"
+                   TextWrapping="Wrap"
+                   HorizontalAlignment="Left"
+                   Margin="10,5,10,0"
+                   Foreground="{StaticResource CfgTexto2Brush}"
+                   Style="{StaticResource TextBlockStyle}"/>
 
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="0.65*"/>
-                <ColumnDefinition Width="0.35*"/>
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition/>
-            </Grid.RowDefinitions>
+        <!-- 3f: aviso das condicoes de conteudo de fa da Behaviour (pesquisas\dbd-retratos-killers\RELATORIO.md, secao 2).
+             Texto PROVISORIO, a revisar pela Maria. Sem link (o unico endereco do app continua sendo o crédito acima). -->
+        <TextBlock x:Name="AvisoNaoOficial"
+                   Text="Não oficial: o Overlay Primo não é afiliado, autorizado nem patrocinado pela Behaviour Interactive. Sem fins lucrativos: sem venda e sem pedido de doação."
+                   FontSize="12"
+                   TextWrapping="Wrap"
+                   HorizontalAlignment="Left"
+                   Margin="10,8,10,0"
+                   Foreground="{StaticResource CfgTexto2Brush}"
+                   Style="{StaticResource TextBlockStyle}"/>
 
-            <TextBlock Grid.Column="0" 
-                       Text="If you have any issues, questions, suggestions&#10;or you just want to say thanks, you can use&#10;the following links to contact the creator:"
-                       FontSize="14"
-                       Foreground="{StaticResource WhiteGrayBrush}"
-                       Style="{StaticResource TextBlockStyle}"/>
-
-            <StackPanel Grid.Column="1">
-                <Button x:Name="DiscordServerButton"
-                        Style="{StaticResource LinkButtonStyle}"
-                        Click="Click_DiscordServerButton"
-                        Content="Discord server">
-                </Button>
-                <Button x:Name="DiscordProfileButton"
-                        Style="{StaticResource LinkButtonStyle}"
-                        Click="Click_DiscordProfileButton"
-                        Content="Discord profile">
-                </Button>
-            </StackPanel>
-        </Grid>
+        <TextBlock x:Name="AvisoImagens"
+                   Text="Os retratos dos killers (pasta Retratos) não são do app: são de seus donos, a Behaviour e os licenciadores dos personagens licenciados. Dead by Daylight, BEHAVIOUR e as marcas e logos relacionados pertencem à Behaviour Interactive Inc. Todos os direitos reservados. A licença Apache-2.0 do app cobre só o código."
+                   FontSize="12"
+                   TextWrapping="Wrap"
+                   HorizontalAlignment="Left"
+                   Margin="10,6,10,0"
+                   Foreground="{StaticResource CfgTexto2Brush}"
+                   Style="{StaticResource TextBlockStyle}"/>
     </StackPanel>
 </UserControl>

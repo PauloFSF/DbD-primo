@@ -2,27 +2,27 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Style x:Key="ButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="{StaticResource RedBrush}"/>
+        <Setter Property="Background" Value="{StaticResource CfgBotaoBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Foreground" Value="{StaticResource CfgTextoBrush}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
                     <Border x:Name="Border"
-                            CornerRadius="5"
+                            CornerRadius="8"
                             Background="{TemplateBinding Background}">
                         <ContentPresenter VerticalAlignment="Center"
                                           HorizontalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource RedLightBrush}"/>
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource CfgBotaoHoverBrush}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Border"
                                     Property="Background"
-                                    Value="{StaticResource DisabledGrayBackgroundBrush}"/>
-                            <Setter Property="Foreground" Value="{StaticResource WhiteGrayBrush}"/>
+                                    Value="{StaticResource CfgControleBrush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource CfgTextoBrush}"/>
                             <Setter Property="Cursor" Value="Arrow"/>
                             <Setter Property="Opacity" Value="0.8"/>
                         </Trigger>
@@ -33,9 +33,9 @@
     </Style>
 
     <Style x:Key="ButtonBackStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="{StaticResource DarkGrayBrush}"/>
+        <Setter Property="Background" Value="{StaticResource CfgControleBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Foreground" Value="{StaticResource CfgTextoBrush}"/>
         <Setter Property="ToolTipService.InitialShowDelay" Value="300"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -47,13 +47,13 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource DarkLightGrayBrush}"/>
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource CfgLinhaBrush}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Border"
                                  Property="Background"
-                                 Value="{StaticResource DisabledGrayBackgroundBrush}"/>
-                            <Setter Property="Foreground" Value="{StaticResource WhiteGrayBrush}"/>
+                                 Value="{StaticResource CfgControleBrush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource CfgTextoBrush}"/>
                             <Setter Property="Cursor" Value="Arrow"/>
                             <Setter Property="Opacity" Value="0.8"/>
                         </Trigger>
@@ -64,21 +64,21 @@
     </Style>
 
     <Style x:Key="ButtonMinStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="{StaticResource DarkestGrayBrush}"/>
+        <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
                     <Border Width="30"
                             Background="{TemplateBinding Background}">
                         <TextBlock Text="━"
-                                   Foreground="White"
+                                   Foreground="{StaticResource CfgTextoBrush}"
                                    FontSize="18"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="{StaticResource DarkGrayBrush}"/>
+                            <Setter Property="Background" Value="{StaticResource CfgControleBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -87,21 +87,21 @@
     </Style>
 
     <Style x:Key="ButtonCloseStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="{DynamicResource DarkestGrayBrush}"/>
+        <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
                     <Border Width="30"
                             Background="{TemplateBinding Background}">
                         <TextBlock Text="✕"
-                                   Foreground="White"
+                                   Foreground="{StaticResource CfgTextoBrush}"
                                    FontSize="18"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource RedBrush}"/>
+                            <Setter Property="Background" Value="{DynamicResource CfgVermelhoBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -110,9 +110,9 @@
     </Style>
 
     <Style x:Key="LinkButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="{StaticResource DarkestGrayBrush}"/>
+        <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Foreground" Value="{StaticResource CfgTextoBrush}"/>
         <Setter Property="FontSize" Value="16"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -130,7 +130,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="{StaticResource DarkGrayBrush}"/>
+                            <Setter Property="Background" Value="{StaticResource CfgControleBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

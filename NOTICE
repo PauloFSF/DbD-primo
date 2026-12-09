@@ -1,0 +1,42 @@
+Overlay Primo
+Copyright 2026 os autores do Overlay Primo
+
+Este produto e baseado no dbd-overlay de H4RDC0RN
+(https://github.com/H4RDC0RN/dbd-overlay), licenciado sob a Apache License 2.0.
+O texto da licenca esta no arquivo LICENSE.
+
+Mudancas feitas sobre o original (resumo):
+- nome, icone, paleta de cores e fontes proprios;
+- interface em portugues do Brasil;
+- atualizador automatico, CmdHelper e teste de conexao removidos: o app nao acessa a rede;
+- idiomas do OCR (por e eng) vao junto do app, sem download;
+- instancia unica por Mutex, sem encerrar outros processos;
+- log com limite de tamanho;
+- seletor de pasta do Windows Forms no lugar do Microsoft.WindowsAPICodePack.
+
+Fontes embutidas, sob a SIL Open Font License 1.1 (textos em Licencas\):
+- Space Grotesk, Copyright 2020 The Space Grotesk Project Authors
+- Inter, Copyright 2016 The Inter Project Authors
+- Oswald, Copyright 2016 The Oswald Project Authors (Oswald-Bold.ttf e a instancia
+  estatica de peso 700 gerada da Oswald[wght].ttf original, sem outra mudanca)
+- Barlow Condensed, Copyright 2017 The Barlow Project Authors
+- Poppins, Copyright 2020 The Poppins Project Authors (Poppins-SemiBold.ttf e
+  Poppins-Bold.ttf, sem mudanca)
+
+Icones do estilo BR (pasta Icones, SVG sem mudanca):
+- Icones Font Awesome Free 6.7.2, Fonticons, Inc., CC BY 4.0,
+  https://fontawesome.com/license/free (texto em Licencas\CC-BY-4.0-FontAwesomeFree.txt)
+- Material Icons, Google, Apache License 2.0 (texto em Licencas\Apache-2.0-MaterialIcons.txt)
+
+Dados de idioma do Tesseract (Tessdata\por.traineddata e eng.traineddata),
+do repositorio oficial tesseract-ocr/tessdata, sob a Apache License 2.0.
+
+Retratos dos killers (pasta DBDOverlay\Retratos, 45 imagens PNG):
+NAO sao deste projeto e NAO estao sob a Apache License 2.0, que cobre so o codigo.
+(c)2026 and BEHAVIOUR and other related trademarks and logos belong to
+Behaviour Interactive Inc. All rights reserved. Os 20 personagens licenciados
+pertencem aos respectivos donos e licenciadores. Origem (wiki do jogo no wiki.gg)
+e SHA-256 de cada imagem em Retratos\CREDITOS_RETRATOS.md e CREDITOS_RETRATOS.csv.
+
+Projeto de fa, nao oficial, sem afiliacao, autorizacao ou patrocinio da
+Behaviour Interactive. Gratuito: sem venda e sem pedido de doacao.

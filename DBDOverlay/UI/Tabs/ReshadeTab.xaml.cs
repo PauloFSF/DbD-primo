@@ -4,7 +4,6 @@ using DBDOverlay.Properties;
 using DBDOverlay.UI.Styles;
 using DBDOverlay.UI.Windows;
 using DBDOverlay.UI.Windows.Overlays;
-using Microsoft.WindowsAPICodePack.Dialogs;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -12,7 +11,7 @@ namespace DBDOverlay.UI.Tabs
 {
     public partial class ReshadeTabView : UserControl
     {
-        private readonly string reshadeFolderPlaceholder = "Select Reshade folder with filters (.ini files)";
+        private readonly string reshadeFolderPlaceholder = "Escolha a pasta do ReShade com os filtros (.ini)";
 
         public ReshadeTabView()
         {
@@ -24,14 +23,17 @@ namespace DBDOverlay.UI.Tabs
 
         private void OpenFolder_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new CommonOpenFileDialog
+            using (var dialog = new System.Windows.Forms.FolderBrowserDialog
             {
-                IsFolderPicker = true,
-                Title = "Select ReShade folder"
-            };
-            if (dialog.ShowDialog() == CommonFileDialogResult.Ok)
+                Description = "Escolher a pasta do ReShade",
+                ShowNewFolderButton = false,
+                SelectedPath = Settings.Default.ReshadeFiltersPath
+            })
             {
-                HandleNewReshadeFolder(dialog.FileName + @"\");
+                if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+                {
+                    HandleNewReshadeFolder(dialog.SelectedPath.TrimEnd('\\') + @"\");
+                }
             }
         }
 
@@ -108,13 +110,13 @@ namespace DBDOverlay.UI.Tabs
             if (folderPath.Equals(string.Empty))
             {
                 ReShadePathTextBox.Text = reshadeFolderPlaceholder;
-                ReShadePathTextBox.Foreground = Palette.LightGrayBrush;
+                ReShadePathTextBox.Foreground = Palette.Texto2Brush;
                 ReShadePathTextBox.BorderThickness = new Thickness(0, 0, 0, 1);
             }
             else
             {
                 ReShadePathTextBox.Text = folderPath;
-                ReShadePathTextBox.Foreground = Palette.WhiteBrush;
+                ReShadePathTextBox.Foreground = Palette.TextoBrush;
                 ReShadePathTextBox.BorderThickness = new Thickness(0, 0, 0, 0);
             }
         }
@@ -124,14 +126,14 @@ namespace DBDOverlay.UI.Tabs
             var filters = ReshadeManager.Instance.Filters;
             if (filters != null && filters.Count > 0)
             {
-                FiltersStatusLabel.Content = $"{filters.Count} filter(s) found ✓";
-                FiltersStatusLabel.Foreground = Palette.WhiteBrush;
+                FiltersStatusLabel.Content = $"{filters.Count} filtro(s) encontrado(s) ✓";
+                FiltersStatusLabel.Foreground = Palette.OkBrush;
                 AssignFiltersButton.IsEnabled = true;
             }
             else
             {
-                FiltersStatusLabel.Content = $"No filters found ✕";
-                FiltersStatusLabel.Foreground = Palette.RedLightBrush;
+                FiltersStatusLabel.Content = "Nenhum filtro encontrado ✕";
+                FiltersStatusLabel.Foreground = Palette.AlertaBrush;
                 AssignFiltersButton.IsEnabled = false;
             }
         }

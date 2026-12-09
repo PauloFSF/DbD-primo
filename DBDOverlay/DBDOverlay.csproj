@@ -7,7 +7,16 @@
     <UseWPF>true</UseWPF>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <UseWindowsForms>True</UseWindowsForms>
-    <ApplicationIcon>Images\App\icon.ico</ApplicationIcon>
+    <ApplicationIcon>Images\App\icone.ico</ApplicationIcon>
+    <!-- nome do exe: OverlayPrimo.exe. O namespace e os recursos continuam DBDOverlay (RootNamespace = nome do projeto) -->
+    <AssemblyName>OverlayPrimo</AssemblyName>
+    <RootNamespace>DBDOverlay</RootNamespace>
+    <Product>Overlay Primo</Product>
+    <AssemblyTitle>Overlay Primo</AssemblyTitle>
+    <Description>Overlay Primo, baseado no dbd-overlay de H4RDC0RN (Apache-2.0)</Description>
+    <Company>Overlay Primo</Company>
+    <!-- .resx com imagem: o MSBuild do SDK pede isto (o Visual Studio do autor nao pedia) -->
+    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <AssemblyVersion>1.3.8</AssemblyVersion>
     <FileVersion>1.3.8</FileVersion>
@@ -21,7 +30,6 @@
     <None Remove="Images\App\download.png" />
     <None Remove="Images\App\link.png" />
     <None Remove="Images\App\loading.png" />
-    <None Remove="Images\App\logo.png" />
     <None Remove="Images\App\minimize.png" />
     <None Remove="Images\App\open-folder.png" />
     <None Remove="Images\App\refresh.jpg" />
@@ -138,8 +146,8 @@
 
   <ItemGroup>
     <PackageReference Include="log4net" Version="3.3.1" />
-    <PackageReference Include="Microsoft.WindowsAPICodePack.Shell" Version="1.1.0" />
     <PackageReference Include="System.Drawing.Common" Version="9.0.1" />
+    <PackageReference Include="System.Resources.Extensions" Version="8.0.0" />
     <PackageReference Include="Tesseract" Version="5.2.0" />
   </ItemGroup>
 
@@ -151,7 +159,7 @@
     <Resource Include="Images\App\download.png" />
     <Resource Include="Images\App\link.png" />
     <Resource Include="Images\App\loading.png" />
-    <Resource Include="Images\App\logo.png" />
+    <Resource Include="Images\App\icone_256.png" />
     <Resource Include="Images\App\open-folder.png" />
     <Resource Include="Images\App\refresh.png" />
     <Resource Include="Images\Maps\AUTOHAVEN_WRECKERS\AZAROVS_RESTING_PLACE.png" />
@@ -216,7 +224,33 @@
     <Resource Include="Images\SurvivorStates\hooked3.png" />
     <Resource Include="Images\SurvivorStates\sacrificed.png" />
     <Resource Include="Images\SurvivorStates\sacrificed2.png" />
-    <Content Include="Images\App\icon.ico" />
+  </ItemGroup>
+
+  <!-- Fontes OFL 1.1 embutidas no exe (licencas em Licencas\) -->
+  <ItemGroup>
+    <Resource Include="Fonts\*.ttf" />
+  </ItemGroup>
+
+  <!-- Icones do estilo BR (3h-3a), SVG inteiros como vieram: Font Awesome Free 6.7.2 (CC BY 4.0) e Material Icons (Apache 2.0).
+       Licencas em Licencas\ (CC-BY-4.0-FontAwesomeFree.txt, Apache-2.0-MaterialIcons.txt); credito no NOTICE e na aba Sobre -->
+  <ItemGroup>
+    <Resource Include="Icones\*.svg" />
+  </ItemGroup>
+
+  <!-- Idiomas do OCR vao junto do app: nada se baixa (100% offline) -->
+  <ItemGroup>
+    <None Include="Tessdata\por.traineddata" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Tessdata\eng.traineddata" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Licencas\*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\LICENSE" Link="Licencas\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\NOTICE" Link="Licencas\NOTICE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- Retratos dos killers (45 PNG 512x512) vao ao lado do exe, como o Tessdata; nao entram no exe.
+       As imagens nao sao do projeto nem estao sob a Apache-2.0: origem e direitos em Retratos\CREDITOS_RETRATOS.md -->
+  <ItemGroup>
+    <None Include="Retratos\*.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Retratos\CREDITOS_RETRATOS.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Retratos\CREDITOS_RETRATOS.csv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
@@ -262,10 +296,6 @@
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Reference Include="System.Net.Http" />
   </ItemGroup>
 
 </Project>

@@ -123,59 +123,14 @@ namespace DBDOverlay.Core.ImageProcessing
         public void HandleSurvivors(bool is2v8Mode = false, bool saveImages = false)
         {
             var watch = Stopwatch.StartNew();
-            int survCount = is2v8Mode ? 8 : 4;
             var initBitmap = CreateFromScreenArea(is2v8Mode ? RectType.Survivors2v8 : RectType.Survivors, false);
             if (saveImages) UpdatinghooksImage?.Invoke(this, new UpdateImageEventArgs(initBitmap, hooksThreshold));
             var bitmap = initBitmap.PreProcess(threshold: hooksThreshold, imageName: saveImages ? "survivors_area" : null);
 
-            var width = bitmap.Width;
-            var height = bitmap.Height / survCount;
-            var statusRectMulti = GetRectMultiplier(is2v8Mode ? RectType.State2v8 : RectType.State);
-            var srcRect = GetRect(statusRectMulti, width, height);
-            var destRect = GetRect(new RectMultiplier(0, 0, statusRectMulti.Width, statusRectMulti.Height), width, height);
-
-            for (int i = 0; i < survCount; i++)
+            var amostras = AnalisarArea(bitmap, is2v8Mode, saveImages);
+            for (int i = 0; i < amostras.Count; i++)
             {
-                var piece = new Bitmap(destRect.Width, destRect.Height);
-                using (Graphics graphics = Graphics.FromImage(piece))
-                {
-                    graphics.DrawImage(bitmap, destRect, srcRect, GraphicsUnit.Pixel);
-                }
-
-                var hookComparison = is2v8Mode
-                    ? Math.Max(Math.Max(Math.Max(Math.Max(piece.Compare(SurvivorStates.Hooked2v8_0),
-                      piece.Compare(SurvivorStates.Hooked2v8_1)), piece.Compare(SurvivorStates.Hooked2v8_2)),
-                      piece.Compare(SurvivorStates.Hooked2v8_3)), piece.Compare(SurvivorStates.Hooked2v8_4))
-                    : Math.Max(Math.Max(piece.Compare(SurvivorStates.Hooked), piece.Compare(SurvivorStates.Hooked2)), piece.Compare(SurvivorStates.Hooked3));
-
-                if (saveImages)
-                {
-                    piece.Save(FileSystem.GetImagePath($"survivor_{i}"), ImageFormat.Png);
-                    Logger.Info($"--- Survivor {i} 'Hooked' image similarity = {hookComparison * 100} %");
-                }
-                KillerOverlayController.Instance.HookedCheck(i, hookComparison);
-                
-                var escapedComparison = is2v8Mode
-                    ? Math.Max(Math.Max(Math.Max(piece.Compare(SurvivorStates.Escaped_2v8_0), piece.Compare(SurvivorStates.Escaped_2v8_1)),
-                      piece.Compare(SurvivorStates.Escaped_2v8_2)), piece.Compare(SurvivorStates.Escaped_2v8_3))
-                    : piece.Compare(SurvivorStates.Escaped);
-
-                var sacrificedComparison = is2v8Mode
-                    ? Math.Max(Math.Max(Math.Max(piece.Compare(SurvivorStates.Sacrificed_2v8_0), piece.Compare(SurvivorStates.Sacrificed_2v8_1)),
-                      piece.Compare(SurvivorStates.Sacrificed_2v8_2)), piece.Compare(SurvivorStates.Sacrificed_2v8_3))
-                    : Math.Max(piece.Compare(SurvivorStates.Sacrificed), piece.Compare(SurvivorStates.Sacrificed2));
-
-                var refreshStates = new Dictionary<string, double>
-                    {
-                        { "Sacrificed", sacrificedComparison },
-                        { "Escaped", escapedComparison },
-                        { "Dead", piece.Compare(SurvivorStates.Dead) }
-                    };
-
-                KillerOverlayController.Instance.RefreshedCheck(i, refreshStates);
-                KillerOverlayController.Instance.UnhookedCheck(i, hookComparison);
-                srcRect.Y += height;
-                piece.Dispose();
+                KillerOverlayController.Instance.Amostra(i, amostras[i].Gancho, amostras[i].Finais);
             }
             bitmap.Dispose();
             watch.Stop();
@@ -184,56 +139,73 @@ namespace DBDOverlay.Core.ImageProcessing
             if (delay > 0) Thread.Sleep(delay);
         }
 
-        public void HandleSurvivorsSmart(bool saveImages = false)
+        public sealed class AmostraIcone
         {
-            var watch = Stopwatch.StartNew();
-            int survCount = 4;
-            //var bitmap = new Bitmap(@"D:\survivorsSS.png");
-            var bitmap = CreateFromScreenArea(RectType.Survivors, false).PreProcess(threshold: hooksThreshold, imageName: saveImages ? "survivors_area" : null);
-            if (saveImages) bitmap.Save(FileSystem.GetImagePath($"survivors_area"), ImageFormat.Png);
+            public double Gancho;
+            public Dictionary<string, double> Finais;
+        }
 
+        // Corta a area dos sobreviventes (ja em preto e branco) em N fatias, tira o quadradinho do icone de cada uma
+        // e compara com os moldes. O pedaco e redimensionado pro tamanho do molde antes de comparar: o original
+        // comparava pixel a pixel com tamanhos diferentes fora de 1920x1080 (e com a HUD do jogo abaixo de 100%),
+        // e a comparacao cortava a lista mais longa calada.
+        // As chaves "Sacrificed", "Escaped", "Dead" sao nomes de molde, nao texto de tela: nao traduzir.
+        public List<AmostraIcone> AnalisarArea(Bitmap bitmap, bool is2v8Mode, bool saveImages = false)
+        {
+            int survCount = is2v8Mode ? 8 : 4;
             var width = bitmap.Width;
             var height = bitmap.Height / survCount;
-            var rect = new Rectangle(0, 0, width, height);
-            var hooked = SurvivorStates.Hooked;
-            //var hookedHuge = new Bitmap(@"D:\survivorhuge.png");
+            var statusRectMulti = GetRectMultiplier(is2v8Mode ? RectType.State2v8 : RectType.State);
+            var srcRect = GetRect(statusRectMulti, width, height);
+            var molde = is2v8Mode ? SurvivorStates.Hooked2v8_0 : SurvivorStates.Hooked;
+            var destRect = new Rectangle(0, 0, molde.Width, molde.Height);
+            // em 1920x1080 com HUD 100% o pedaco ja tem o tamanho do molde: comparacao do original, sem mudar nada
+            bool redimensiona = srcRect.Width != destRect.Width || srcRect.Height != destRect.Height;
+            var lista = new List<AmostraIcone>();
 
             for (int i = 0; i < survCount; i++)
             {
-                var piece = new Bitmap(rect.Width, rect.Height);
-                using (Graphics graphics = Graphics.FromImage(piece))
+                using (var piece = new Bitmap(destRect.Width, destRect.Height))
                 {
-                    graphics.DrawImage(bitmap, 0, 0, rect, GraphicsUnit.Pixel);
-                }
-
-                //var statusRectMulti = GetRectMultiplier(RectType.State);
-                //var srcRect = GetRect(statusRectMulti, width, height);
-                //if (!srcRect.Width.Equals(hookedHuge.Width)) hookedHuge = hookedHuge.Resize(srcRect.Width, srcRect.Height).ToBlackWhite(400);
-                //hookedHuge.Save(FileSystem.GetImagePath($"survivorOPA"), ImageFormat.Png);
-
-                var hookComparison = piece.Find(hooked);
-                if (saveImages)
-                {
-                    piece.Save(FileSystem.GetImagePath($"survivor_{i}"), ImageFormat.Png);
-                    Logger.Info($"--- Survivor {i} 'Hooked' image similarity = {hookComparison * 100} %");
-                }
-                KillerOverlayController.Instance.HookedCheck(i, hookComparison);
-                KillerOverlayController.Instance.UnhookedCheck(i, hookComparison);
-
-                var refreshStates = new Dictionary<string, double>
+                    using (Graphics graphics = Graphics.FromImage(piece))
                     {
-                        { "Sacrificed", piece.Find(SurvivorStates.Sacrificed) },
-                        { "Escaped", piece.Find(SurvivorStates.Escaped) },
-                        { "Dead", piece.Find(SurvivorStates.Dead) }
-                    };
+                        graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBilinear;
+                        graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;
+                        graphics.DrawImage(bitmap, destRect, srcRect, GraphicsUnit.Pixel);
+                    }
 
-                KillerOverlayController.Instance.RefreshedCheck(i, refreshStates);
-                rect.Y += height;
-                piece.Dispose();
+                    var hookComparison = is2v8Mode
+                        ? new[] { SurvivorStates.Hooked2v8_0, SurvivorStates.Hooked2v8_1, SurvivorStates.Hooked2v8_2, SurvivorStates.Hooked2v8_3, SurvivorStates.Hooked2v8_4 }.Max(m => Nota(piece, m, redimensiona))
+                        : new[] { SurvivorStates.Hooked, SurvivorStates.Hooked2, SurvivorStates.Hooked3 }.Max(m => Nota(piece, m, redimensiona));
+
+                    if (saveImages)
+                    {
+                        piece.Save(FileSystem.GetImagePath($"survivor_{i}"), ImageFormat.Png);
+                        Logger.Info($"--- Survivor {i} 'Hooked' image similarity = {hookComparison * 100} %");
+                    }
+
+                    var escapedComparison = is2v8Mode
+                        ? new[] { SurvivorStates.Escaped_2v8_0, SurvivorStates.Escaped_2v8_1, SurvivorStates.Escaped_2v8_2, SurvivorStates.Escaped_2v8_3 }.Max(m => Nota(piece, m, redimensiona))
+                        : Nota(piece, SurvivorStates.Escaped, redimensiona);
+
+                    var sacrificedComparison = is2v8Mode
+                        ? new[] { SurvivorStates.Sacrificed_2v8_0, SurvivorStates.Sacrificed_2v8_1, SurvivorStates.Sacrificed_2v8_2, SurvivorStates.Sacrificed_2v8_3 }.Max(m => Nota(piece, m, redimensiona))
+                        : Math.Max(Nota(piece, SurvivorStates.Sacrificed, redimensiona), Nota(piece, SurvivorStates.Sacrificed2, redimensiona));
+
+                    lista.Add(new AmostraIcone
+                    {
+                        Gancho = hookComparison,
+                        Finais = new Dictionary<string, double>
+                        {
+                            { "Sacrificed", sacrificedComparison },
+                            { "Escaped", escapedComparison },
+                            { "Dead", Nota(piece, SurvivorStates.Dead, redimensiona) }
+                        }
+                    });
+                }
+                srcRect.Y += height;
             }
-            bitmap.Dispose();
-            watch.Stop();
-            //Logger.Info($"SMART {watch.ElapsedMilliseconds} ms");
+            return lista;
         }
 
         public Rectangle GetRect(RectType rectType, int w = 0, int h = 0)
@@ -296,12 +268,22 @@ namespace DBDOverlay.Core.ImageProcessing
                 case RectType.Manual: return new RectMultiplier(0.34, 0.8, 0.32, 0.08);
                 case RectType.Auto: return new RectMultiplier(0.04, 0.81, 0.56, 0.05);
                 case RectType.Gear: return new RectMultiplier(0.0472, 0.918, 0.0228, 0.0394);
-                case RectType.Survivors: return new RectMultiplier(0.04, 0.38, 0.055, 0.326);
-                case RectType.Survivors2v8: return new RectMultiplier(0.048, 0.186, 0.03, 0.524);
+                case RectType.Survivors: return NaEscalaDaHud(new RectMultiplier(0.04, 0.38, 0.055, 0.326));
+                case RectType.Survivors2v8: return NaEscalaDaHud(new RectMultiplier(0.048, 0.186, 0.03, 0.524));
                 case RectType.State: return new RectMultiplier(0.32, 0.25, 0.31, 0.5);
                 case RectType.State2v8: return new RectMultiplier(0.134, 0.236, 0.64, 0.522);
                 default: return null;
             }
+        }
+
+        private static double Nota(Bitmap piece, Bitmap molde, bool redimensiona)
+            => redimensiona ? piece.CompararComFolga(molde, 2) : piece.Compare(molde);
+
+        // Multiplicadores sao fracoes da tela (altura da tela = 1). Escala da HUD do jogo: Partida.cs, EscalaHud.
+        private static RectMultiplier NaEscalaDaHud(RectMultiplier r)
+        {
+            var v = EscalaHud.Aplicar(r.X, r.Y, r.Width, r.Height, 1.0, Settings.Default.EscalaHud);
+            return new RectMultiplier(v[0], v[1], v[2], v[3]);
         }
 
         private void RecognizeText(Bitmap bitmap, bool log = true)

@@ -7,7 +7,7 @@
              xmlns:custom="clr-namespace:DBDOverlay.Core.CustomItems"
              mc:Ignorable="d" 
              d:DesignHeight="400" d:DesignWidth="500"
-             Background="{DynamicResource DarkestGrayBrush}">
+             Background="Transparent">
 
     <StackPanel>
         <Grid>
@@ -18,14 +18,15 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="45"/>
                 <RowDefinition Height="45"/>
+                <RowDefinition Height="45"/>
             </Grid.RowDefinitions>
 
             <TextBlock Grid.Row="0" 
-                       Text="Map overlay"
+                       Text="Mapa na tela"
                        Style="{StaticResource TextBlockStyle}"/>
 
             <TextBlock Grid.Row="1" 
-                       Text="Auto mode"
+                       Text="Modo automático"
                        Style="{StaticResource TextBlockStyle}"/>
 
             <custom:CustomToggleButton x:Name="OpenCloseToggleButton"
@@ -43,12 +44,24 @@
                                 Style="{StaticResource ToggleButtonStyle}"
                                 Checked="AutoMode_Checked"
                                 Unchecked="AutoMode_Unchecked"/>
+
+            <TextBlock Grid.Row="2"
+                       Text="Grade numérica"
+                       Style="{StaticResource TextBlockStyle}"/>
+
+            <custom:CustomToggleButton x:Name="GradeToggleButton"
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                HorizontalAlignment="Center"
+                                Style="{StaticResource ToggleButtonStyle}"
+                                Checked="Grade_Checked"
+                                Unchecked="Grade_Unchecked"/>
         </Grid>
 
-        <TextBlock Text="Overlay Settings"
-                   Foreground="White"
-                   FontSize="22"
-                   HorizontalAlignment="Center"
+        <TextBlock Text="Ajustes do mapa"
+                   Foreground="{StaticResource CfgTextoBrush}"
+                   FontSize="20" FontFamily="{StaticResource CfgFonteTitulo}" FontWeight="Bold"
+                   HorizontalAlignment="Left"
                    VerticalAlignment="Center"
                    Margin="0,20,0,10"/>
 
@@ -65,22 +78,22 @@
             </Grid.RowDefinitions>
 
             <TextBlock Grid.Row="0" 
-                       Text="Reposition / resize"
+                       Text="Mover / redimensionar"
                        FontSize="16"
                        Style="{StaticResource TextBlockStyle}"/>
 
             <TextBlock Grid.Row="1" 
-                       Text="Align ratio"
+                       Text="Acertar proporção"
                        FontSize="16"
                        Style="{StaticResource TextBlockStyle}"/>
 
             <TextBlock Grid.Row="2" 
-                       Text="Reset"
+                       Text="Restaurar"
                        FontSize="16"
                        Style="{StaticResource TextBlockStyle}"/>
 
             <TextBlock Grid.Row="3" 
-                       Text="Opacity"
+                       Text="Opacidade"
                        FontSize="16"
                        Style="{StaticResource TextBlockStyle}"/>
 
@@ -151,26 +164,26 @@
                         HorizontalAlignment="Center">
                 <Button x:Name="ResetPositionButton"
                         Style="{StaticResource ButtonStyle}"
-                        Content="Position"
+                        Content="Posição"
                         FontSize="14"
-                        Foreground="White"
+                        Foreground="{StaticResource CfgTextoBrush}"
                         Width="60"
                         Height="30"
                         Click="ResetPosition_Click"/>
                 <Button x:Name="ResetSizeButton"
                         Style="{StaticResource ButtonStyle}"
-                        Content="Size"
+                        Content="Tamanho"
                         FontSize="14"
-                        Foreground="White"
+                        Foreground="{StaticResource CfgTextoBrush}"
                         Width="60"
                         Height="30"
                         Margin="20,0,20,0"
                         Click="ResetSize_Click"/>
                 <Button x:Name="ResetAllButton"
                         Style="{StaticResource ButtonStyle}"
-                        Content="All"
+                        Content="Tudo"
                         FontSize="14"
-                        Foreground="White"
+                        Foreground="{StaticResource CfgTextoBrush}"
                         Width="60"
                         Height="30"
                         Click="ResetAll_Click"/>
@@ -200,7 +213,7 @@
                          TextAlignment="Center"
                          Style="{StaticResource TextBoxInputStyle}"/>
                 <Label Content="%"
-                       Foreground="White"
+                       Foreground="{StaticResource CfgTextoBrush}"
                        FontSize="20"
                        Margin="0,0,0,3"  
                        VerticalAlignment="Center"/>

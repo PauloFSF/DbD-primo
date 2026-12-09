@@ -20,7 +20,7 @@ namespace DBDOverlay.Core.Extensions
         public static void IncrementHooks(this Label label)
         {
             label.Content = label.Content.ToString().Increment();
-            label.GetBorder().Background = label.Content.ToString().ToInt() == 2 ? Palette.RedLightBrush : Palette.DarkestGrayBrush;
+            label.GetBorder().Background = label.Content.ToString().ToInt() == 2 ? Palette.AlertaBrush : Palette.NoiteBrush;
         }
     }
 }

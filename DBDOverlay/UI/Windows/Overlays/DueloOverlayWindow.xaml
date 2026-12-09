@@ -1,0 +1,66 @@
+<Window x:Class="DBDOverlay.UI.Windows.Overlays.DueloOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:utils="clr-namespace:DBDOverlay.Core.Utils"
+        Title="{x:Static utils:NomeApp.JanelaX1}" Width="480" Height="160"
+        MouseLeftButtonDown="OverlayMouseDown"
+        MouseLeftButtonUp="OverlayMouseUp"
+        Cursor="Hand"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="Transparent">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="10"/>
+    </WindowChrome.WindowChrome>
+
+    <!-- X1 local (etapa 3d). Visual da Maria: paleta "Latao na noite" (Palette.xaml), Space Grotesk nos numeros
+         (tabulares), Inter nos nomes. Textos provisorios, a revisar pela Maria. O conteudo tem 480 px de largura
+         e escala com a janela (arrastar a borda no modo mover). -->
+    <Border x:Name="Moldura" BorderBrush="{StaticResource LataoBrush}" BorderThickness="0">
+        <Viewbox Stretch="Uniform" VerticalAlignment="Top" HorizontalAlignment="Center">
+            <StackPanel x:Name="Conteudo" Width="480" TextElement.FontFamily="{StaticResource FonteInterface}">
+                <Grid Height="84">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="112"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border x:Name="Placa1" Grid.Column="0" CornerRadius="8" BorderThickness="2" Margin="0,0,6,0">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="Nome1" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                       MaxWidth="160" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="Tempo1" FontFamily="{StaticResource FonteTitulo}" FontWeight="Bold" FontSize="30"
+                                       Typography.NumeralAlignment="Tabular" HorizontalAlignment="Center" Margin="0,-2,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="Centro" Grid.Column="1" CornerRadius="8" BorderThickness="2">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="Placar" FontFamily="{StaticResource FonteTitulo}" FontWeight="Bold" FontSize="28"
+                                       Typography.NumeralAlignment="Tabular" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="Diferenca" FontSize="13" Typography.NumeralAlignment="Tabular"
+                                       HorizontalAlignment="Center" Margin="0,-2,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="Placa2" Grid.Column="2" CornerRadius="8" BorderThickness="2" Margin="6,0,0,0">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="Nome2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                       MaxWidth="160" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="Tempo2" FontFamily="{StaticResource FonteTitulo}" FontWeight="Bold" FontSize="30"
+                                       Typography.NumeralAlignment="Tabular" HorizontalAlignment="Center" Margin="0,-2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border x:Name="HistoricoCaixa" CornerRadius="8" BorderThickness="2" Margin="0,6,0,0" Padding="10,4,10,4">
+                    <StackPanel x:Name="HistoricoLinhas"/>
+                </Border>
+            </StackPanel>
+        </Viewbox>
+    </Border>
+</Window>

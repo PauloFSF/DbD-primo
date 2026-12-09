@@ -20,6 +20,7 @@ namespace DBDOverlay.UI.Tabs
         public KillerOverlayTabView()
         {
             InitializeComponent();
+            GanchosRaiz.Children.Insert(0, Core.Utils.EscalaOverlay.Controle(Core.Utils.EscalaOverlay.Ganchos, "Tamanho dos ganchos e timer")); // 3h-7b
             KillerOverlayController.Overlay.HideHooks();
             KillerOverlayController.Overlay.HideTimer();
 
@@ -33,6 +34,36 @@ namespace DBDOverlay.UI.Tabs
             ImageReader.Instance.UpdatinghooksImage += UpdateHooksImage;
 
             SetSliderValue(Settings.Default.HooksThreshold);
+
+            ZerarFimToggleButton.IsChecked = Settings.Default.ZerarNoFimDaPartida;
+            var escalaAtual = EscalaHud.Valida(Settings.Default.EscalaHud);
+            for (int pct = EscalaHud.Minima; pct <= EscalaHud.Maxima; pct += 5)
+            {
+                EscalaHudComboBox.Items.Add(new ComboBoxItem { Content = $"{pct}%", Tag = pct });
+                if (pct == escalaAtual) EscalaHudComboBox.SelectedIndex = EscalaHudComboBox.Items.Count - 1;
+            }
+        }
+
+        private void ZerarFim_Checked(object sender, RoutedEventArgs e) => MudarZerarFim(true);
+
+        private void ZerarFim_Unchecked(object sender, RoutedEventArgs e) => MudarZerarFim(false);
+
+        private void MudarZerarFim(bool ligado)
+        {
+            if (Settings.Default.ZerarNoFimDaPartida == ligado) return;
+            Settings.Default.ZerarNoFimDaPartida = ligado;
+            Settings.Default.Save();
+        }
+
+        private void EscalaHud_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!(EscalaHudComboBox.SelectedItem is ComboBoxItem item) || !(item.Tag is int nova)) return;
+            var antiga = EscalaHud.Valida(Settings.Default.EscalaHud);
+            if (nova == antiga) return;
+            Settings.Default.EscalaHud = nova;
+            Settings.Default.Save();
+            KillerOverlayController.Overlay.AplicarEscalaHud(antiga, nova);
+            KillerOverlayController.Instance.SetTimers();
         }
 
         private void Hooks_Checked(object sender, RoutedEventArgs e)

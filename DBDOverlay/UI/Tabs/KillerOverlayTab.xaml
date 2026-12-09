@@ -7,9 +7,9 @@
              xmlns:custom="clr-namespace:DBDOverlay.Core.CustomItems"
              mc:Ignorable="d" 
              d:DesignHeight="400" d:DesignWidth="500"
-             Background="{DynamicResource DarkestGrayBrush}">
+             Background="Transparent">
 
-    <StackPanel>
+    <StackPanel x:Name="GanchosRaiz">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="0.4*"/>
@@ -20,22 +20,24 @@
                 <RowDefinition Height="45"/>
                 <RowDefinition Height="45"/>
                 <RowDefinition Height="45"/>
+                <RowDefinition Height="45"/>
+                <RowDefinition Height="45"/>
             </Grid.RowDefinitions>
 
             <TextBlock Grid.Row="0" 
-                       Text="Hooks"
+                       Text="Ganchos"
                        Style="{StaticResource TextBlockStyle}"/>
 
             <TextBlock Grid.Row="1" 
-                       Text="Post unhook timer"
+                       Text="Timer pós-resgate"
                        Style="{StaticResource TextBlockStyle}"/>
 
             <TextBlock Grid.Row="2" 
-                       Text="2v8 mode"
+                       Text="Modo 2v8"
                        Style="{StaticResource TextBlockStyle}"/>
 
             <TextBlock Grid.Row="3" 
-                       Text="Side panel"
+                       Text="Painel lateral"
                        Style="{StaticResource TextBlockStyle}"/>
 
             <custom:CustomToggleButton x:Name="HooksToggleButton"
@@ -69,23 +71,52 @@
                             Style="{StaticResource ToggleButtonStyle}"
                             Checked="SidePanel_Checked"
                             Unchecked="SidePanel_Unchecked"/>
+
+            <!-- 3d: ajuda do "Zerar no fim da partida" reescrita (zerar na hora), PROVISORIA pra Maria -->
+            <!-- 3c: textos provisorios, a revisar pela Maria (design	extos_ptbr.md) -->
+            <TextBlock Grid.Row="4"
+                       Text="Zerar no fim da partida"
+                       ToolTip="A contagem de cada sobrevivente já zera na hora em que ele é sacrificado, morre ou escapa. Ligado, o painel inteiro volta ao começo quando todos terminam, ou quando o modo automático reconhece o mapa da partida seguinte"
+                       Style="{StaticResource TextBlockStyle}"/>
+
+            <custom:CustomToggleButton x:Name="ZerarFimToggleButton"
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            HorizontalAlignment="Center"
+                            Style="{StaticResource ToggleButtonStyle}"
+                            Checked="ZerarFim_Checked"
+                            Unchecked="ZerarFim_Unchecked"/>
+
+            <TextBlock Grid.Row="5"
+                       Text="Escala da HUD do jogo"
+                       ToolTip="A mesma porcentagem da opção de escala da HUD nas configurações do jogo"
+                       Style="{StaticResource TextBlockStyle}"/>
+
+            <ComboBox x:Name="EscalaHudComboBox"
+                      Grid.Row="5"
+                      Grid.Column="1"
+                      Width="90"
+                      Height="30"
+                      HorizontalAlignment="Center"
+                      Style="{StaticResource ComboBoxFlatStyle}"
+                      SelectionChanged="EscalaHud_SelectionChanged"/>
         </Grid>
 
         <Button x:Name="ResetButton"
                 Style="{StaticResource ButtonStyle}"
-                Content="Reset values"
+                Content="Zerar contagem"
                 FontSize="14"
-                Foreground="White"
+                Foreground="{StaticResource CfgTextoBrush}"
                 HorizontalAlignment="Center"
                 Width="90"
                 Height="30"
                 Click="Reset_Click"
                 Margin="0,5,0,0"/>
 
-        <TextBlock Text="Overlay Configuration"
-                   Foreground="White"
-                   FontSize="22"
-                   HorizontalAlignment="Center"
+        <TextBlock Text="Ajustes do overlay"
+                   Foreground="{StaticResource CfgTextoBrush}"
+                   FontSize="20" FontFamily="{StaticResource CfgFonteTitulo}" FontWeight="Bold"
+                   HorizontalAlignment="Left"
                    VerticalAlignment="Center"
                    Margin="0,20,0,10"/>
         <!--<Grid>
@@ -95,8 +126,8 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel>
-                <TextBlock Text="Preview"
-                           Foreground="White"
+                <TextBlock Text="Prévia"
+                           Foreground="{StaticResource CfgTextoBrush}"
                            FontSize="16"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"/>
@@ -122,17 +153,17 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" 
-                           Text="Select area"
+                           Text="Escolher área"
                            FontSize="16"
                            Style="{StaticResource TextBlockStyle}"/>
 
                 <TextBlock Grid.Row="1" 
-                           Text="Threshold"
+                           Text="Sensibilidade"
                            FontSize="16"
                            Style="{StaticResource TextBlockStyle}"/>
 
                 <TextBlock Grid.Row="2" 
-                           Text="Calibration"
+                           Text="Calibragem"
                            FontSize="16"
                            Style="{StaticResource TextBlockStyle}"/>
 
@@ -170,9 +201,9 @@
 
                     <Button x:Name="ResetPosSizeButton"
                             Style="{StaticResource ButtonStyle}"
-                            Content="Reset"
+                            Content="Restaurar"
                             FontSize="14"
-                            Foreground="White"
+                            Foreground="{StaticResource CfgTextoBrush}"
                             Width="60"
                             Height="30"
                             Margin="25,0,0,0"
@@ -202,14 +233,14 @@
                              TextAlignment="Center"
                              Style="{StaticResource TextBoxInputStyle}"/>
                     <Label Content="%"
-                           Foreground="White"
+                           Foreground="{StaticResource CfgTextoBrush}"
                            FontSize="18"
                            VerticalAlignment="Center"/>
                     <Button x:Name="ResetThresholdButton"
                             Style="{StaticResource ButtonStyle}"
-                            Content="Reset"
+                            Content="Restaurar"
                             FontSize="14"
-                            Foreground="White"
+                            Foreground="{StaticResource CfgTextoBrush}"
                             Width="40"
                             Height="30"
                             Margin="5,0,0,0"
@@ -228,7 +259,7 @@
 
         <StackPanel Orientation="Horizontal"
                     HorizontalAlignment="Center">
-            <TextBlock Text="Threshold"
+            <TextBlock Text="Sensibilidade"
                        FontSize="16"
                        Margin="0,0,20,0"
                        Style="{StaticResource TextBlockStyle}"/>
@@ -251,14 +282,14 @@
                      TextAlignment="Center"
                      Style="{StaticResource TextBoxInputStyle}"/>
             <Label Content="%"
-                   Foreground="White"
+                   Foreground="{StaticResource CfgTextoBrush}"
                    FontSize="18"
                    VerticalAlignment="Center"/>
             <Button x:Name="ResetThresholdButton"
                     Style="{StaticResource ButtonStyle}"
-                    Content="Reset"
+                    Content="Restaurar"
                     FontSize="14"
-                    Foreground="White"
+                    Foreground="{StaticResource CfgTextoBrush}"
                     Width="60"
                     Height="30"
                     Margin="20,0,0,0"

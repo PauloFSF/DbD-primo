@@ -1,4 +1,5 @@
 ﻿using DBDOverlay.Core.Utils;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -104,6 +105,40 @@ namespace DBDOverlay.Core.Extensions
             //var equality = equals / (double)current.Where(x => x).ToList().Count;
             var equality = equals / (double)current.Count;
             return equality.Round(2);
+        }
+
+        // Comparacao pra icone que precisou ser redimensionado (outra resolucao ou HUD do jogo fora de 100%):
+        // o Compare acima conta pixel igual na mesma posicao, e a borda que anda 1 px na reamostragem derruba a nota.
+        // Aqui so os pixels brancos contam, com folga de "raio" px: cobertura = brancos de um que tem branco do outro
+        // por perto; a nota e a menor das duas coberturas (pedaco vazio da 0, icone com traco a mais ou a menos cai).
+        public static double CompararComFolga(this Bitmap bitmap, Bitmap molde, int raio = 1, int thresholdValue = 400)
+        {
+            if (bitmap.Width != molde.Width || bitmap.Height != molde.Height) return 0;
+            var a = bitmap.ToHashList(thresholdValue);
+            var b = molde.ToHashList(thresholdValue);
+            int w = bitmap.Width, h = bitmap.Height;
+            double ca = Cobertura(a, b, w, h, raio), cb = Cobertura(b, a, w, h, raio);
+            return Math.Min(ca, cb).Round(2);
+        }
+
+        private static double Cobertura(List<bool> de, List<bool> em, int w, int h, int raio)
+        {
+            int brancos = 0, achados = 0;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    if (!de[x + y * w]) continue;
+                    brancos++;
+                    bool achou = false;
+                    for (int dy = -raio; dy <= raio && !achou; dy++)
+                        for (int dx = -raio; dx <= raio && !achou; dx++)
+                        {
+                            int xx = x + dx, yy = y + dy;
+                            if (xx >= 0 && yy >= 0 && xx < w && yy < h && em[xx + yy * w]) achou = true;
+                        }
+                    if (achou) achados++;
+                }
+            return brancos == 0 ? 0 : achados / (double)brancos;
         }
 
         public static double Find(this Bitmap bitmap, Bitmap bitmapToFind, int thresholdValue = 400)

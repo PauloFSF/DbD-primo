@@ -1,0 +1,54 @@
+<Window x:Class="DBDOverlay.UI.Windows.Overlays.StreakOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:utils="clr-namespace:DBDOverlay.Core.Utils"
+        Title="{x:Static utils:NomeApp.JanelaStreak}" Width="320" Height="150"
+        MouseLeftButtonDown="OverlayMouseDown"
+        MouseLeftButtonUp="OverlayMouseUp"
+        Cursor="Hand"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="Transparent">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="10"/>
+    </WindowChrome.WindowChrome>
+
+    <!-- Streak e retrato do killer (etapa 3f). Visual da Maria: paleta "Latao na noite" (Palette.xaml), Space Grotesk nos
+         numeros (tabulares), Inter nos textos. Textos PROVISORIOS, a revisar pela Maria. Os 45 retratos vem na pasta Retratos; o
+         retrato e lido dela (ou a escolhida); faltou o arquivo, aparece o cartao neutro com o nome esperado. -->
+    <Border x:Name="Moldura" BorderBrush="{StaticResource LataoBrush}" BorderThickness="0">
+      <Grid>
+        <Viewbox x:Name="PrimoVista" Stretch="Uniform" VerticalAlignment="Top" HorizontalAlignment="Center">
+            <StackPanel x:Name="Conteudo" Orientation="Horizontal" Height="150" TextElement.FontFamily="{StaticResource FonteInterface}">
+
+                <Border x:Name="RetratoCaixa" Width="150" Height="150" CornerRadius="8" BorderThickness="2" ClipToBounds="True">
+                    <Grid>
+                        <Image x:Name="RetratoImagem" Stretch="Uniform" Margin="4" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <StackPanel x:Name="Cartao" VerticalAlignment="Center" Margin="8,0">
+                            <TextBlock x:Name="CartaoTitulo" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"/>
+                            <TextBlock x:Name="CartaoKiller" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0"/>
+                            <TextBlock x:Name="CartaoArquivo" FontSize="11" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="StreakCaixa" Width="160" Height="150" CornerRadius="8" BorderThickness="2" Margin="8,0,0,0">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="StreakRotulo" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="StreakNumero" FontFamily="{StaticResource FonteTitulo}" FontWeight="Bold" FontSize="64"
+                                   Typography.NumeralAlignment="Tabular" HorizontalAlignment="Center" Margin="0,-6,0,-4"/>
+                        <TextBlock x:Name="RecordeTexto" FontSize="14" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Viewbox>
+        <!-- 3h-3a: estilo BR. O cartao (Classico ou Lateral) e o ranking sao montados em CartaoBR.cs e postos aqui -->
+        <Viewbox x:Name="BRVista" Stretch="Uniform" VerticalAlignment="Top" HorizontalAlignment="Right" Visibility="Collapsed">
+            <ContentControl x:Name="BRHost"/>
+        </Viewbox>
+      </Grid>
+    </Border>
+</Window>

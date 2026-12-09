@@ -4,15 +4,22 @@
     <Style x:Key="HooksLabelStyle" TargetType="{x:Type Label}">
         <Setter Property="HorizontalAlignment" Value="Left"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Foreground" Value="{DynamicResource OvTextoBrush}"/>
         <Setter Property="FontSize" Value="20"/>
+        <!-- Visual da Maria (design\LEIAME.md secao 2): Space Grotesk Bold, algarismos tabulares (o numero nao pula enquanto conta) -->
+        <!-- 3h-3a: a fonte vem do estilo do overlay (Primo = Space Grotesk, BR = Oswald) -->
+        <Setter Property="FontFamily" Value="{DynamicResource FonteOverlayNumero}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Label}">
                     <Border x:Name="LabelBorder"
-                            Background="{DynamicResource DarkestGrayBrush}"
-                            CornerRadius="5"
-                            Padding="5,0,5,0">
+                            Background="{DynamicResource PainelBrush}"
+                            BorderBrush="{DynamicResource OvPlaquinhaBordaBrush}"
+                            BorderThickness="{DynamicResource OvPlaquinhaBorda}"
+                            CornerRadius="6"
+                            Padding="7,1,7,1">
                         <ContentPresenter HorizontalAlignment="Left"
                                           VerticalAlignment="Center"/>
                     </Border>
@@ -24,15 +31,22 @@
     <Style x:Key="TimerLabelStyle" TargetType="{x:Type Label}">
         <Setter Property="HorizontalAlignment" Value="Right"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Foreground" Value="{DynamicResource OvTextoBrush}"/>
         <Setter Property="FontSize" Value="16"/>
+        <!-- Visual da Maria (design\LEIAME.md secao 2): Space Grotesk Bold, algarismos tabulares (o numero nao pula enquanto conta) -->
+        <!-- 3h-3a: a fonte vem do estilo do overlay (Primo = Space Grotesk, BR = Oswald) -->
+        <Setter Property="FontFamily" Value="{DynamicResource FonteOverlayNumero}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Label}">
                     <Border x:Name="LabelBorder"
-                            Background="{DynamicResource DarkestGrayBrush}"
-                            CornerRadius="5"
-                            Padding="3,0,3,0">
+                            Background="{DynamicResource PainelBrush}"
+                            BorderBrush="{DynamicResource OvPlaquinhaBordaBrush}"
+                            BorderThickness="{DynamicResource OvPlaquinhaBorda}"
+                            CornerRadius="6"
+                            Padding="4,1,4,1">
                         <ContentPresenter HorizontalAlignment="Left"
                                           VerticalAlignment="Center"/>
                     </Border>

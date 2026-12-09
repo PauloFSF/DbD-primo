@@ -1,108 +1,130 @@
 ﻿<Window x:Class="DBDOverlay.UI.Windows.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:utils="clr-namespace:DBDOverlay.Core.Utils"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:DBDOverlay.UI.Windows"
         mc:Ignorable="d"
-        Title="DBD Overlay" Height="400" Width="650"
+        Title="{x:Static utils:NomeApp.JanelaPrincipal}" Height="580" Width="940"
         MouseLeftButtonDown="WindowMouseDown"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         Background="Transparent"
-        AllowsTransparency="True">
-    
-    <Border Background="{DynamicResource DarkestGrayBrush}"
-            CornerRadius="10">
+        AllowsTransparency="True"
+        FontFamily="{StaticResource CfgFonte}"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <!-- 3h-3b: janela de configuracao no estilo BR (previa B_d): 940x580, raio 14, #0B0809, borda 1 #2B2023, brilho vermelho
+         no topo; barra lateral de 232 px #151012 com linha 1 px #2B2023; conteudo com margem 30/38/22/22 -->
+    <Border CornerRadius="14" BorderThickness="1" BorderBrush="{StaticResource CfgDivisorBrush}" Background="{StaticResource CfgFundoBrush}">
         <Grid Name="MainGrid"
               Focusable="True">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="160"/>
+                <ColumnDefinition Width="232"/>
                 <ColumnDefinition/>
             </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="30"/>
-                <RowDefinition/>
-            </Grid.RowDefinitions>
 
-            <TextBlock Text="DBD OVERLAY"
-                       VerticalAlignment="Center"
-                       HorizontalAlignment="Left"
-                       Foreground="White"
-                       FontSize="15"
-                       Margin="10,5,5,5"/>
+            <!-- brilho vermelho radial no topo do conteudo (#B3121F a 17%) -->
+            <Border Grid.Column="1" Height="260" VerticalAlignment="Top" CornerRadius="0,13,0,0" IsHitTestVisible="False">
+                <Border.Background>
+                    <RadialGradientBrush Center="0.35,0" GradientOrigin="0.35,0" RadiusX="0.75" RadiusY="1">
+                        <GradientStop Color="#2BB3121F" Offset="0"/>
+                        <GradientStop Color="#00B3121F" Offset="1"/>
+                    </RadialGradientBrush>
+                </Border.Background>
+            </Border>
+
+            <!-- barra lateral -->
+            <Border x:Name="MenuBorder" Grid.Column="0" Background="{StaticResource CfgBarraBrush}" CornerRadius="13,0,0,13"
+                    BorderBrush="{StaticResource CfgDivisorBrush}" BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,26,16,24">
+                        <Border Width="40" Height="40" CornerRadius="10" Background="{StaticResource CfgSelecionadoBrush}"
+                                BorderBrush="{StaticResource CfgLinhaBrush}" BorderThickness="1">
+                            <Image Source="pack://application:,,,/Images/App/icone_256.png" Width="30" Height="30"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Static utils:NomeApp.Nome}" FontFamily="{StaticResource CfgFonteTitulo}" FontWeight="Bold"
+                                       FontSize="21" Foreground="{StaticResource CfgTextoBrush}"/>
+                            <TextBlock Text="overlay do killer" FontSize="12" Foreground="{StaticResource CfgTexto2Brush}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="22,0,16,18">
+                        <TextBlock x:Name="VersaoTextBlock" FontSize="11" Foreground="{StaticResource CfgTexto2Brush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel>
+                        <RadioButton x:Name="MapOverlayTab"
+                                     Content="Mapa"
+                                     Style="{StaticResource MenuButtonStyle}"
+                                     Checked="MapOverlayTab_Selected"/>
+
+                        <RadioButton x:Name="KillerOverlayTab"
+                                     Content="Ganchos e timer (beta)"
+                                     Style="{StaticResource MenuButtonStyle}"
+                                     Checked="KillerOverlayTab_Selected"/>
+
+                        <RadioButton x:Name="DueloTab"
+                                     Content="X1"
+                                     Style="{StaticResource MenuButtonStyle}"
+                                     Checked="DueloTab_Selected"/>
+
+                        <RadioButton x:Name="StreakTab"
+                                     Content="Streak e retrato"
+                                     Style="{StaticResource MenuButtonStyle}"
+                                     Checked="StreakTab_Selected"/>
+
+                        <RadioButton x:Name="ReshadeTab"
+                                     Content="ReShade"
+                                     Style="{StaticResource MenuButtonStyle}"
+                                     Checked="ReshadeTab_Selected"/>
+
+                        <RadioButton x:Name="SettingsTab"
+                                     Content="Configurações"
+                                     Style="{StaticResource MenuButtonStyle}"
+                                     Checked="SettingsTab_Selected"/>
+
+                        <RadioButton x:Name="AboutTab"
+                                     Content="Sobre"
+                                     Style="{StaticResource MenuButtonStyle}"
+                                     Checked="AboutTab_Selected"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- conteudo: titulo da pagina (Oswald Bold 32 osso) + subtitulo (13 cinza), e a aba -->
+            <Grid Grid.Column="1" Margin="30,30,22,22">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition/>
+                </Grid.RowDefinitions>
+                <StackPanel Margin="0,0,60,16">
+                    <TextBlock x:Name="PaginaTitulo" FontFamily="{StaticResource CfgFonteTitulo}" FontWeight="Bold" FontSize="32"
+                               Foreground="{StaticResource CfgTextoBrush}"/>
+                    <TextBlock x:Name="PaginaSubtitulo" FontSize="13" Foreground="{StaticResource CfgTexto2Brush}" TextWrapping="Wrap"/>
+                </StackPanel>
+                <Border x:Name="Moldura" Grid.Row="1">
+                    <ContentControl x:Name="ViewContent"/>
+                </Border>
+            </Grid>
 
             <StackPanel Grid.Column="1"
                         HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="0,8,10,0"
                         Orientation="Horizontal">
-                <Button x:Name="Min" 
+                <Button x:Name="Min"
                         Click="MinButtonClick"
                         Style="{StaticResource ButtonMinStyle}"/>
 
                 <Button x:Name="Exit"
                         Click="ExitButtonClick"
                         Style="{StaticResource ButtonCloseStyle}"/>
-
             </StackPanel>
-
-            <StackPanel Grid.Row="1">
-                <RadioButton x:Name="MapOverlayTab"
-                             Content="Map Overlay"
-                             Height="50"
-                             Foreground="White"
-                             FontSize="14"
-                             Style="{StaticResource MenuButtonStyle}"
-                             Checked="MapOverlayTab_Selected"/>
-
-                <RadioButton x:Name="KillerOverlayTab"
-                             Content="Killer Overlay (beta)"
-                             Height="50"
-                             Foreground="White"
-                             FontSize="14"
-                             Style="{StaticResource MenuButtonStyle}"
-                             Checked="KillerOverlayTab_Selected"/>
-
-                <RadioButton x:Name="ReshadeTab"
-                             Content="ReShade Integration"
-                             Height="50"
-                             Foreground="White"
-                             FontSize="14"
-                             Style="{StaticResource MenuButtonStyle}"
-                             Checked="ReshadeTab_Selected"/>
-
-                <RadioButton x:Name="SettingsTab"
-                             Content="Settings"
-                             Height="50"
-                             Foreground="White"
-                             FontSize="14"
-                             Style="{StaticResource MenuButtonStyle}"
-                             Checked="SettingsTab_Selected"/>
-
-                <RadioButton x:Name="AboutTab" 
-                             Content="About"
-                             Height="50"
-                             Foreground="White"
-                             FontSize="14"
-                             Style="{StaticResource MenuButtonStyle}"
-                             Checked="AboutTab_Selected"/>
-            </StackPanel>
-            
-            <Border x:Name="MenuBorder"
-                    Grid.Row="1"
-                    Grid.Column="1"
-                    Background="{DynamicResource DarkGrayBrush}"
-                    Height="{Binding RelativeSource={RelativeSource FindAncestor, 
-                             AncestorType={x:Type Grid}}, Path=ActualHeight}"
-                    Width="2"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Center"
-                    CornerRadius="1"
-                    Margin="0,0,0,5"/>
-            
-            <ContentControl x:Name="ViewContent"
-                            Grid.Row="1"
-                            Grid.Column="1"
-                            Margin="5"/>
         </Grid>
     </Border>
 </Window>

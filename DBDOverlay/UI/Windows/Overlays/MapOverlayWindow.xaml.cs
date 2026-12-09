@@ -42,7 +42,8 @@ namespace DBDOverlay.UI.Windows.Overlays
 
         private void SetOverlaySettings()
         {
-            CurrentRect = Settings.Default.MapOverlayRect.ToRect();
+            // 3h-8c: formato errado ou fora de toda tela -> padrao (antes, formato errado derrubava o app)
+            CurrentRect = Core.Utils.PosicaoSalva.Ler(Settings.Default.MapOverlayRect, "mapa", out var salvo) ? salvo : DefaultRect;
             Height = CurrentRect.Height;
             Width = CurrentRect.Width;
             MinHeight = Height / 2;
@@ -50,7 +51,7 @@ namespace DBDOverlay.UI.Windows.Overlays
             MaxHeight = Height * 3;
             MaxWidth = Width * 3;
 
-            Opacity = Settings.Default.MapOverlayOpacity / 100.0;
+            Opacity = Core.Utils.EscalaOverlay.Opacidade(Settings.Default.MapOverlayOpacity / 100.0); // 3h-7b
             Left = CurrentRect.X;
             Top = CurrentRect.Y;
         }
@@ -100,10 +101,25 @@ namespace DBDOverlay.UI.Windows.Overlays
             AddImageMapOverlay(mapInfo);
         }
 
+        public void AtualizarGrade()
+        {
+            Mapa.GradeLigada = Settings.Default.MostrarGradeMapa;
+        }
+
         private void AddImageMapOverlay(MapInfo mapInfo)
         {
-            var resObject = MapImages.ResourceManager.GetObject(mapInfo.ResourceName);
-            ImageBrush.ImageSource = resObject == null ? MapImages.NotReady.ToBitmapImage() : ((Bitmap)resObject).ToBitmapImage();
+            var recurso = mapInfo.ResourceName;
+            var analise = default(AnaliseMapa);
+            System.Windows.Media.ImageSource fonte;
+            var bruto = MapImages.ResourceManager.GetObject(recurso) as Bitmap;
+            // Cartão de espera (Empty/NotReady, ou mapa sem imagem, que mostra o NotReady) fica sem grade
+            bool cartao = bruto == null || recurso == MapNamesContainer.Empty || recurso == MapNamesContainer.NotReady;
+            using (var imagem = bruto ?? MapImages.NotReady)
+            {
+                if (!cartao) analise = AnaliseMapa.ObterDoCache(recurso, imagem);
+                fonte = imagem.ToBitmapImage();
+            }
+            Mapa.Definir(fonte, analise, Settings.Default.MostrarGradeMapa);
         }
     }
 }

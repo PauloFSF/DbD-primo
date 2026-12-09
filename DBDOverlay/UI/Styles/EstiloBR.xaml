@@ -1,0 +1,19 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Estilo "BR" dos overlays (etapa 3h-3a), desenho nosso pela especificacao da Maria (design\estilos_3h\ARTE_3h.md,
+         secao 5, B b): osso sobre quase-preto, borda 1 px, Oswald Bold (OFL). MESMAS chaves do EstiloPrimo.xaml.
+         Cores do cartao e do ranking (aco, prata, ouro) em PaletaBR.cs. -->
+    <sys:String x:Key="EstiloNome">BR</sys:String>
+    <SolidColorBrush x:Key="OvPlaquinhaBrush" Color="#0B0809"/>
+    <SolidColorBrush x:Key="OvPlaquinhaBordaBrush" Color="#3D2E32"/>
+    <Thickness x:Key="OvPlaquinhaBorda">1</Thickness>
+    <SolidColorBrush x:Key="OvTextoBrush" Color="#F0E7DC"/>
+    <SolidColorBrush x:Key="OvTexto2Brush" Color="#A99D97"/>
+    <SolidColorBrush x:Key="OvAlertaBrush" Color="#B3121F"/>
+    <SolidColorBrush x:Key="OvDestaqueBrush" Color="#7A9CC6"/>
+    <SolidColorBrush x:Key="OvDestaqueTextoBrush" Color="#0B0809"/>
+    <FontFamily x:Key="FonteOverlayNumero">pack://application:,,,/Fonts/#Oswald</FontFamily>
+
+</ResourceDictionary>

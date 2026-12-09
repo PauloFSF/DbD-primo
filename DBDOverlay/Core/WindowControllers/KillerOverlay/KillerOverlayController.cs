@@ -3,36 +3,29 @@ using DBDOverlay.Core.Utils;
 using DBDOverlay.Properties;
 using DBDOverlay.UI.Styles;
 using DBDOverlay.UI.Windows.Overlays;
+using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
-using System.Threading;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
 using Application = System.Windows.Application;
 
 namespace DBDOverlay.Core.WindowControllers.KillerOverlay
 {
+    // Liga a leitura da tela (amostras) a logica da Partida e pinta as plaquinhas.
+    // A contagem e o timer moram em Partida.cs; aqui so tem tela.
     public class KillerOverlayController
     {
         public bool CanBeMoved { get; set; } = false;
-        public List<Survivor> Survivors = new List<Survivor>();
         private static KillerOverlayController instance;
         private static KillerOverlayWindow killerOverlay;
         private static KillerOverlayWindow killerOverlayWindow;
 
-        private int survivorsCount;
-        private int maxTimer;
-        private int unhookEndurance;
-
-        private readonly int survivorsCountDefault = 4;
-        private readonly int survivorsCount2v8 = 8;
-        private readonly int unhookAnimationDelay = 1500;
-        private readonly int maxTimerDefault = 60000;
-        private readonly int unhookEnduranceDefault = 15000;
-        private readonly int unhookEndurance2v8 = 10000;
-        private readonly double threshold = 0.9;
-
-        private readonly string defaultTimerValue;
+        private readonly Partida partida;
+        private readonly Stopwatch relogio = Stopwatch.StartNew();
+        private readonly DispatcherTimer pintor;
         private readonly char delimiter;
 
         public static KillerOverlayController Instance
@@ -48,202 +41,135 @@ namespace DBDOverlay.Core.WindowControllers.KillerOverlay
         {
             get
             {
-                if (killerOverlay == null) killerOverlay = new KillerOverlayWindow();
+                if (killerOverlay == null) killerOverlay = Core.Utils.GuardaFechar.Ligar(new KillerOverlayWindow()); // 3h-8c
                 return killerOverlay;
             }
         }
+
+        // 3h-6: o exportador do OBS pergunta sem criar a janela
+        public static bool OverlayCriado => killerOverlay != null;
 
         public static KillerOverlayWindow Window
         {
             get
             {
-                if (killerOverlayWindow == null) killerOverlayWindow = new KillerOverlayWindow(false);
+                if (killerOverlayWindow == null) killerOverlayWindow = Core.Utils.GuardaFechar.Ligar(new KillerOverlayWindow(false)); // 3h-8c
                 return killerOverlayWindow;
             }
         }
 
+        public long Agora => relogio.ElapsedMilliseconds;
+
         public KillerOverlayController()
         {
             delimiter = 0.1.ToString().ReplaceRegex(@"\d", string.Empty).FirstOrDefault();
-            defaultTimerValue = $"0{delimiter}0";
-            survivorsCount = survivorsCountDefault;
-            maxTimer = maxTimerDefault;
-            unhookEndurance = unhookEnduranceDefault;
-            SetSurvivors();
+            var is2v8 = Settings.Default.Is2v8Mode;
+            partida = new Partida(is2v8 ? 8 : 4, RegrasPartida.Padrao(is2v8));
+            pintor = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(100) };
+            pintor.Tick += (s, e) => Pintar();
+            pintor.Start();
         }
 
-        public void HookedCheck(int index, double similarity)
+        // Chamado pelo ImageReader (thread de fundo), uma vez por sobrevivente por leitura.
+        public void Amostra(int index, double hookSimilarity, Dictionary<string, double> terminalStates)
         {
-            if (!Survivors[index].State.Equals(SurvivorState.Hooked) && similarity > threshold)
+            if (index >= partida.Quantidade) return;
+            var melhor = terminalStates.OrderByDescending(x => x.Value).FirstOrDefault();
+            var eventos = partida.Amostra(index, hookSimilarity, melhor.Key, melhor.Value, Agora);
+            foreach (var ev in eventos)
             {
-                Logger.Info($"--- Survivor {index} is hooked. 'Hooked' image similarity = {similarity * 100} %");
-                Application.Current.Dispatcher.Invoke(() =>
-                {
-                    Survivors[index].State = SurvivorState.Hooked;
-                    Survivors[index].Hooks++;
-                    HandleAction(KillerOverlayAction.IncrementHooks, index);
-                });
+                Logger.Info($"--- Survivor {index}: {ev} (hook {hookSimilarity * 100} %, {melhor.Key} {melhor.Value * 100} %)");
             }
         }
 
-        public void UnhookedCheck(int index, double similarity)
+        // Comeco de partida visto por outro caminho (mapa novo reconhecido no modo automatico).
+        public void NovaPartidaDetectada()
         {
-            if (Survivors[index].State.Equals(SurvivorState.Hooked) && similarity < threshold)
-            {
-                Logger.Info($"--- Survivor {index} is unhooked. 'Hooked' image similarity = {similarity * 100} %");
-                Survivors[index].State = SurvivorState.Unhooked;
-                RunTimer(index);
-            }
+            if (!Settings.Default.ZerarNoFimDaPartida || !partida.AlgumaCoisaMarcada()) return;
+            Logger.Info("--- New match detected by the map reader: overlay reset");
+            partida.Zerar();
+            Pintar();
         }
 
-        public void RefreshedCheck(int index, Dictionary<string, double> refreshStates)
-        {
-            var max = refreshStates.Values.Max();
-            var pair = refreshStates.FirstOrDefault(x => x.Value.Equals(max));
-
-            if ((Survivors[index].State.Equals(SurvivorState.Hooked) || Survivors[index].State.Equals(SurvivorState.Unhooked)) && pair.Value > threshold)
-            {
-                Logger.Info($"--- Survivor {index} is {pair.Key.ToLower()}. '{pair.Key}' image similarity = {pair.Value * 100} %");
-                Application.Current.Dispatcher.Invoke(() =>
-                {
-                    HandleAction(KillerOverlayAction.ResetHooks, index);
-                    Survivors[index] = new Survivor();
-                    HandleAction(KillerOverlayAction.SetTimerValue, index, defaultTimerValue);
-                    HandleAction(KillerOverlayAction.SetDefaultTimer, index);
-                });
-            }
-        }
-
-        public void SetTimers()
-        {
-            for (int i = 0; i < survivorsCount; i++)
-            {
-                HandleAction(KillerOverlayAction.SetDefaultTimerConditional, i);
-            }
-        }
+        public void SetTimers() => Pintar();
 
         public void ResetSurvivors()
         {
-            var is2v8Mode = Settings.Default.Is2v8Mode;
-            maxTimer = is2v8Mode ? unhookEndurance2v8 : maxTimerDefault;
-            survivorsCount = is2v8Mode ? survivorsCount2v8 : survivorsCountDefault;
-            unhookEndurance = is2v8Mode ? unhookEndurance2v8 : unhookEnduranceDefault;
-            Survivors.Clear();
-            SetSurvivors();
-            for (int i = 0; i < survivorsCount; i++)
-            {
-                HandleAction(KillerOverlayAction.ResetHooks, i);
-            }
-            SetTimers();
-            ResizeLabels();
+            var is2v8 = Settings.Default.Is2v8Mode;
+            partida.Reconfigurar(is2v8 ? 8 : 4, RegrasPartida.Padrao(is2v8));
+            Pintar();
         }
 
-        private void SetSurvivors()
+        private void Pintar()
         {
-            for (int i = 1; i <= survivorsCount; i++)
+            if (partida.Tique(Agora, Settings.Default.ZerarNoFimDaPartida))
             {
-                Survivors.Add(new Survivor());
+                Logger.Info("--- Match end (all survivors finished): overlay reset");
+            }
+            if (Settings.Default.IsHookMode || Settings.Default.IsPostUnhookTimerMode)
+                if (killerOverlay != null) PintarJanela(killerOverlay);
+            if (Settings.Default.IsSidePanelMode)
+                if (killerOverlayWindow != null) PintarJanela(killerOverlayWindow);
+        }
+
+        private void PintarJanela(KillerOverlayWindow janela)
+        {
+            var agora = Agora;
+            var escala = EscalaHud.Valida(Settings.Default.EscalaHud);
+            var is2v8 = Settings.Default.Is2v8Mode;
+            for (int i = 0; i < partida.Quantidade; i++)
+            {
+                var s = partida.Ler(i);
+                var t = partida.Timer(i, agora);
+                AplicarVisual(janela, i, s.Ganchos, t, escala, is2v8, delimiter);
             }
         }
 
-        private void ResizeLabels()
+        // 3h-3a: cores do estilo do overlay (Palette.Ov*; Primo = as de antes, BR = EstiloBR.xaml). Visual da Maria (design\LEIAME.md, secao 2): gancho 0 apagado, 1 branco, 2+ vermelho;
+        // timer latao so na janela de resistencia. Tambem usado pelo modo de teste --teste-hud.
+        public static void AplicarVisual(KillerOverlayWindow janela, int i, int ganchos, VisualTimer t, int escala, bool is2v8, char delimitador)
         {
-            for (int i = 0; i < survivorsCount; i++)
-            {
-                HandleAction(KillerOverlayAction.ResizeLabels, i);
-            }
+            var k = EscalaHud.Valida(escala) / 100.0;
+            var gancho = janela.GetHooksLabel((SurvivorNumber)(i + 1));
+            var timer = janela.GetTimerLabel((SurvivorNumber)(i + 1));
+            if (gancho == null || timer == null) return;
+
+            Definir(gancho, ganchos.ToString(),
+                ganchos >= 2 ? Palette.OvAlertaBrush : Palette.OvPlaquinhaBrush,
+                ganchos == 0 ? Palette.OvTexto2Brush : Palette.OvTextoBrush,
+                (is2v8 ? 16 : 20) * k);
+
+            var texto = t.Fase == FaseTimer.Resistencia || t.Fase == FaseTimer.Contando
+                ? t.Segundos.ToString("0.0").Replace('.', delimitador).Replace(',', delimitador)
+                : $"0{delimitador}0";
+            bool latao = t.Fase == FaseTimer.Resistencia;
+            Definir(timer, texto, latao ? Palette.OvDestaqueBrush : Palette.OvPlaquinhaBrush, latao ? Palette.OvDestaqueTextoBrush : Palette.OvTextoBrush,
+                (is2v8 ? 12 : 16) * k);
         }
 
-        private void RunTimer(int index)
+        private static void Definir(Label label, string texto, SolidColorBrush fundo, SolidColorBrush frente, double tamanho)
         {
-            var worker = new BackgroundWorker();
-            worker.DoWork += (s, e) =>
-            {
-                Thread.Sleep(unhookAnimationDelay);
-                var watch = Stopwatch.StartNew();
+            if (!Equals(label.Content as string, texto)) label.Content = texto;
+            if (label.Foreground != frente) label.Foreground = frente;
+            if (Math.Abs(label.FontSize - tamanho) > 0.01) label.FontSize = tamanho;
+            label.ApplyTemplate();
+            var borda = label.GetBorder();
+            if (borda != null && borda.Background != fundo) borda.Background = fundo;
+        }
 
-                Application.Current.Dispatcher.Invoke(() =>
+        // noite a 88% (LEIAME secao 2)
+        private static SolidColorBrush plaquinha;
+        public static SolidColorBrush PlaquinhaBrush
+        {
+            get
+            {
+                if (plaquinha == null)
                 {
-                    HandleAction(KillerOverlayAction.SetEnduranceTimer, index);
-                });
-
-                while (Survivors[index].State.Equals(SurvivorState.Unhooked) && watch.ElapsedMilliseconds <= maxTimer)
-                {
-                    Application.Current.Dispatcher.Invoke(() =>
-                    {
-                        var elapsedTime = watch.ElapsedMilliseconds;
-                        var time = (elapsedTime / 1000.0).Round(1).ToString();
-                        var newTimerValue = time.IsInt() ? $"{time}{delimiter}0" : time;
-                        HandleAction(KillerOverlayAction.SetTimerValue, index, newTimerValue);
-
-                        if (elapsedTime > unhookEndurance - 100)
-                        {
-                            HandleAction(KillerOverlayAction.SetDefaultTimer, index);
-                        }
-                    });
+                    var c = Palette.NoiteBrush.Color;
+                    plaquinha = new SolidColorBrush(Color.FromArgb(224, c.R, c.G, c.B));
+                    plaquinha.Freeze();
                 }
-                watch.Stop();
-
-                Application.Current.Dispatcher.Invoke(() =>
-                {
-                    HandleAction(KillerOverlayAction.SetTimerValue, index, defaultTimerValue);
-                });
-            };
-            worker.RunWorkerAsync();
-        }
-
-        private void HandleAction(KillerOverlayAction actionType, int survivorIndex, string argument = null)
-        {
-            if (Settings.Default.IsHookMode || Settings.Default.IsPostUnhookTimerMode) ActionFactory(Overlay, actionType, survivorIndex, argument);
-            if (Settings.Default.IsSidePanelMode) ActionFactory(Window, actionType, survivorIndex, argument);
-        }
-
-        private void ActionFactory(KillerOverlayWindow killerWindow, KillerOverlayAction actionType, int index, string argument = null)
-        {
-            switch (actionType)
-            {
-                case KillerOverlayAction.IncrementHooks:
-                    killerWindow.GetHooksLabel((SurvivorNumber)(index + 1)).IncrementHooks();
-                    break;
-                case KillerOverlayAction.SetTimerValue:
-                    killerWindow.GetTimerLabel((SurvivorNumber)(index + 1)).Content = argument;
-                    break;
-                case KillerOverlayAction.SetEnduranceTimer:
-                    killerWindow.GetTimerLabel((SurvivorNumber)(index + 1)).UpdateColors(Palette.DarkYellowBrush, Palette.DarkestGrayBrush);
-                    break;
-                case KillerOverlayAction.SetDefaultTimer:
-                    killerWindow.GetTimerLabel((SurvivorNumber)(index + 1)).UpdateColors(Palette.DarkestGrayBrush, Palette.WhiteBrush);
-                    break;
-                case KillerOverlayAction.SetDefaultTimerConditional:
-                    {
-                        var textBlock = killerWindow.GetTimerLabel((SurvivorNumber)(index + 1));
-                        textBlock.Content = defaultTimerValue;
-                        if (textBlock.GetBorder() != null)
-                        {
-                            textBlock.UpdateColors(Palette.DarkestGrayBrush, Palette.WhiteBrush);
-                        }
-                        break;
-                    }
-                case KillerOverlayAction.ResetHooks:
-                    {
-                        var textBlock = killerWindow.GetHooksLabel((SurvivorNumber)(index + 1));
-                        textBlock.Content = "0";
-                        var labelBorder = textBlock.GetBorder();
-                        if (labelBorder != null)
-                        {
-                            labelBorder.Background = Palette.DarkestGrayBrush;
-                        }
-                        break;
-                    }
-                case KillerOverlayAction.ResizeLabels:
-                    {
-                        var is2v8Mode = Settings.Default.Is2v8Mode;
-                        killerWindow.GetHooksLabel((SurvivorNumber)(index + 1)).FontSize = is2v8Mode ? 16 : 20;
-                        killerWindow.GetTimerLabel((SurvivorNumber)(index + 1)).FontSize = is2v8Mode ? 12 : 16;
-                        break;
-                    }
-                default:
-                    break;
+                return plaquinha;
             }
         }
     }

@@ -1,4 +1,8 @@
 ﻿using DBDOverlay.Core.Hotkeys;
+using DBDOverlay.Core.Utils;
+using DBDOverlay.Core.WindowControllers.DueloX1;
+using DBDOverlay.Core.WindowControllers.Fila;
+using DBDOverlay.Core.WindowControllers.Streak;
 using DBDOverlay.Core.WindowControllers.KillerOverlay;
 using DBDOverlay.Core.WindowControllers.MapOverlay;
 using DBDOverlay.Properties;
@@ -18,6 +22,9 @@ namespace DBDOverlay.Core.Windows
     {
         public event EventHandler<EventArgs> MapOverlayMoveModeOff;
         public event EventHandler<EventArgs> KillerOverlayMoveModeOff;
+        public event EventHandler<EventArgs> DueloOverlayMoveModeOff;
+        public event EventHandler<EventArgs> StreakOverlayMoveModeOff;
+        public event EventHandler<EventArgs> FilaOverlayMoveModeOff;
         public bool IsMonitoringActive { get; private set; } = false;
 
         private readonly WinEventDelegate winEventDelegate;
@@ -29,10 +36,8 @@ namespace DBDOverlay.Core.Windows
         private const uint EVENT_SYSTEM_FOREGROUND = 3;
 
         private readonly string[] dbdProcessNames = { "DeadByDaylight-Win64-Shipping", "DeadByDaylight-EGS-Shipping" };
-        private readonly string appProcessName = "DBDOverlay";
-        private readonly string appWindowName = "DBD Overlay";
-        private readonly string mapOverlayWindowName = "Map overlay";
-        private readonly string killerOverlayWindowName = "Killer Overlay";
+        // Janelas do app, pelo título (NomeApp é a fonte única; os XAML leem de lá)
+        private readonly string[] appWindowNames = { NomeApp.JanelaPrincipal, NomeApp.JanelaMapa, NomeApp.JanelaGanchos, NomeApp.JanelaX1, NomeApp.JanelaStreak, NomeApp.JanelaFila };
 
         public WindowsServices()
         {
@@ -80,13 +85,14 @@ namespace DBDOverlay.Core.Windows
         {
             HandleMapOverlayMoveMode();
             HandleKillerOverlayMoveMode();
+            HandleDueloOverlayMoveMode();
+            HandleStreakOverlayMoveMode();
+            if (FilaController.Instance.CanBeMoved && !IsAppWindow()) FilaOverlayMoveModeOff?.Invoke(this, new RoutedEventArgs());
         }
 
         public bool IsAppWindow()
         {
-            return GetActiveWindowTitle().Equals(appWindowName)
-                || GetActiveWindowTitle().Equals(mapOverlayWindowName)
-                || GetActiveWindowTitle().Equals(killerOverlayWindowName);
+            return appWindowNames.Contains(GetActiveWindowTitle());
         }
 
         public int SetWindowExTransparent(Window window)
@@ -103,13 +109,6 @@ namespace DBDOverlay.Core.Windows
             SetWindowLong(hwnd, GWL_EXSTYLE, extendedStyle);
         }
 
-        public void CloseRedundantProcesses()
-        {
-            var processes = Process.GetProcessesByName(appProcessName).OrderBy(x => x.StartTime).ToList();
-            processes.RemoveAt(processes.Count - 1);
-            processes.ForEach(x => x.Kill());
-        }
-
         public void StartMonitoring(int interval = 200)
         {
             IsMonitoringActive = true;
@@ -119,16 +118,26 @@ namespace DBDOverlay.Core.Windows
             {
                 while (IsMonitoringActive)
                 {
-                    var currentState = IsDBDActive();
-
-                    if (currentState != lastState)
+                    // 3h-8c (achado 5): um erro numa volta nao mata o vigia. Antes, o processo da frente fechando no meio da
+                    // leitura soltava excecao, a Task morria calada e os atalhos ficavam presos (ligados fora do jogo, ou parados)
+                    try
                     {
-                        lastState = currentState;
-
-                        _ = Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                        var leitura = LerDBDAtivo();
+                        // leitura null = nao deu pra saber nesta volta: fica como estava e tenta de novo na proxima
+                        if (leitura.HasValue && leitura.Value != lastState)
                         {
-                            HandleActiveWindow(currentState);
-                        }));
+                            var currentState = leitura.Value;
+                            lastState = currentState;
+
+                            _ = Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                            {
+                                HandleActiveWindow(currentState);
+                            }));
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Erros.WarnLimitado("vigia:" + ex.GetType().Name, "Vigia do primeiro plano: erro numa volta (" + ex.GetType().Name + ": " + ex.Message + "); segue vigiando");
                     }
                     await Task.Delay(interval);
                 }
@@ -142,7 +151,9 @@ namespace DBDOverlay.Core.Windows
 
         public void CheckActiveWindow()
         {
-            bool isActive = IsDBDActive();
+            var leitura = LerDBDAtivo();
+            if (!leitura.HasValue) return; // nao deu pra saber agora; o vigia acerta na proxima volta
+            bool isActive = leitura.Value;
 
             _ = Application.Current.Dispatcher.BeginInvoke(new Action(() =>
             {
@@ -150,22 +161,39 @@ namespace DBDOverlay.Core.Windows
             }));
         }
 
-        private bool IsDBDActive()
+        // 3h-8c (achado 5): o processo da janela da frente pode fechar entre o GetForegroundWindow e o ProcessName
+        // (ArgumentException, InvalidOperationException) ou negar acesso (Win32Exception). Isso devolve null (nao deu pra
+        // saber), com Warn limitado, em vez de soltar a excecao.
+        private bool? LerDBDAtivo()
         {
-            string processName = null;
-
-            var handle = GetForegroundWindow();
-            if (handle != 0)
+            uint pid = 0;
+            try
             {
-                GetWindowThreadProcessId(handle, out uint pid);
-                if (pid != 0)
+                pid = PidDaFrente();
+                if (pid == 0) return false;
+                using (var process = Process.GetProcessById((int)pid))
                 {
-                    var process = Process.GetProcessById((int)pid);
-                    processName = process.ProcessName;
+                    var processName = process.ProcessName;
+                    return dbdProcessNames.Contains(processName) || ModoTeste.EhJogoDeTeste(processName);
                 }
             }
+            catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is System.ComponentModel.Win32Exception)
+            {
+                Erros.WarnLimitado("vigia-processo:" + ex.GetType().Name, "Vigia do primeiro plano: o processo da frente (pid " + pid + ") nao pode ser lido ("
+                    + ex.GetType().Name + ": " + ex.Message + "); fica como estava e segue vigiando");
+                return null;
+            }
+        }
 
-            return dbdProcessNames.Contains(processName);
+        // Pid da janela da frente. So no teste (--diag-primeiro-plano) vem de um arquivo, pra reproduzir o processo que fecha
+        private uint PidDaFrente()
+        {
+            var deTeste = ModoTeste.PidDaFrenteDeTeste();
+            if (deTeste.HasValue) return deTeste.Value;
+            var handle = GetForegroundWindow();
+            if (handle == 0) return 0;
+            GetWindowThreadProcessId(handle, out uint pid);
+            return pid;
         }
 
         private void HandleActiveWindow(bool isActive)
@@ -184,6 +212,9 @@ namespace DBDOverlay.Core.Windows
         {
             KillerOverlayController.Overlay.SetOverlayVisible(isVisible);
             MapOverlayController.Overlay.SetOverlayVisible(isVisible);
+            if (DueloController.OverlayCriado) DueloController.Overlay.SetOverlayVisible(isVisible);
+            if (StreakController.OverlayCriado) StreakController.Overlay.SetOverlayVisible(isVisible);
+            if (FilaController.OverlayCriado) FilaController.Overlay.SetOverlayVisible(isVisible);
         }
 
         private void HandleMapOverlayMoveMode()
@@ -199,6 +230,22 @@ namespace DBDOverlay.Core.Windows
             if (KillerOverlayController.Instance.CanBeMoved && !IsAppWindow())
             {
                 KillerOverlayMoveModeOff?.Invoke(this, new RoutedEventArgs());
+            }
+        }
+
+        private void HandleDueloOverlayMoveMode()
+        {
+            if (DueloController.Instance.CanBeMoved && !IsAppWindow())
+            {
+                DueloOverlayMoveModeOff?.Invoke(this, new RoutedEventArgs());
+            }
+        }
+
+        private void HandleStreakOverlayMoveMode()
+        {
+            if (StreakController.Instance.CanBeMoved && !IsAppWindow())
+            {
+                StreakOverlayMoveModeOff?.Invoke(this, new RoutedEventArgs());
             }
         }
 
