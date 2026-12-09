@@ -85,7 +85,7 @@ namespace DBDOverlay.UI.Tabs
         {
             if (MapOverlayController.Overlay == null) return;
 
-            MapOverlayController.Overlay.Opacity = Core.Utils.EscalaOverlay.Opacidade(OpacitySlider.Value / 100); // 3h-7b
+            MapOverlayController.Overlay.Opacity = Core.Utils.EscalaOverlay.Opacidade(MapOverlayController.Overlay, OpacitySlider.Value / 100); // 3h-7b
             Settings.Default.MapOverlayOpacity = (int)OpacitySlider.Value;
             Settings.Default.Save();
         }

@@ -72,13 +72,33 @@ namespace DBDOverlay.Core.Utils
 
         public static double Opacidade(double normal) => Oculto ? 0 : normal;
 
+        // 3h-9c (item 4a): o overlay com o Mover ligado aparece na tela mesmo oculto, senao nao da pra ver nem arrastar.
+        // Desligada a chave, nada muda (Opacidade devolve 'normal'). Quem chama ReaplicarTodas sao os 5 controllers, quando
+        // o CanBeMoved muda.
+        public static double Opacidade(Window w, double normal) => Oculto && !EmMovimento(w) && !(w is MapOverlayWindow && MapaSempreNaTela) ? 0 : normal;
+
+        // 3h-9c (item 4b, escolha "A"): o mapa nao vai pro OBS, entao com a chave ligada ele FICA na tela do jogador (antes
+        // sumia de todo lugar). false = a regra antiga, da 3h-7b (o teste usa pro par negativo).
+        public static bool MapaSempreNaTela = true;
+
+        public static bool EmMovimento(Window w) =>
+            (w is StreakOverlayWindow && StreakController.Instance.CanBeMoved) || (w is FilaOverlayWindow && FilaController.Instance.CanBeMoved)
+            || (w is KillerOverlayWindow && KillerOverlayController.Instance.CanBeMoved) || (w is DueloOverlayWindow && DueloController.Instance.CanBeMoved)
+            || (w is MapOverlayWindow && Core.WindowControllers.MapOverlay.MapOverlayController.Instance.CanBeMoved);
+
+        public static void ReaplicarTodas()
+        {
+            if (Application.Current == null || !Application.Current.Dispatcher.CheckAccess()) return;
+            foreach (Window w in Application.Current.Windows) Aplicar(w);
+        }
+
         public static bool EhOverlay(Window w) =>
             w is StreakOverlayWindow || w is FilaOverlayWindow || w is KillerOverlayWindow || w is DueloOverlayWindow || w is MapOverlayWindow;
 
         public static void Aplicar(Window w)
         {
             if (!EhOverlay(w)) return;
-            w.Opacity = Opacidade(w is MapOverlayWindow ? Settings.Default.MapOverlayOpacity / 100.0 : 1);
+            w.Opacity = Opacidade(w, w is MapOverlayWindow ? Settings.Default.MapOverlayOpacity / 100.0 : 1);
         }
 
         public static void DefinirOculto(bool sim)
@@ -137,9 +157,10 @@ namespace DBDOverlay.Core.Utils
         {
             var cb = new CheckBox
             {
-                Content = "Ocultar na minha tela (o OBS continua mostrando)", Foreground = Claro, FontSize = 14, Margin = new Thickness(10, 8, 10, 8),
+                // 3h-9c (item 4c): texto provisorio, mais facil de achar (a revisao do texto e de quem cuida do design)
+                Content = "Só no OBS: some da minha tela, a live continua mostrando", Foreground = Claro, FontSize = 14, Margin = new Thickness(10, 8, 10, 8),
                 IsChecked = Oculto, Name = "OcultarNaMinhaTelaCheckBox",
-                ToolTip = "Esconde todos os overlays na sua tela. Os PNGs do OBS continuam sendo gravados, entao a live continua mostrando.",
+                ToolTip = "Esconde os overlays na sua tela. As imagens do OBS continuam sendo gravadas, então a live continua mostrando. O overlay com \"Mover\" ligado aparece, pra você posicionar. O mapa não vai pro OBS, então ele continua na sua tela.",
             };
             cb.Checked += (s, e) => DefinirOculto(true);
             cb.Unchecked += (s, e) => DefinirOculto(false);

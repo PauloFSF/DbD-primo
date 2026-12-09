@@ -15,7 +15,9 @@ namespace DBDOverlay.Core.WindowControllers.DueloX1
         private readonly Stopwatch relogio = Stopwatch.StartNew();
 
         public Duelo Duelo { get; }
-        public bool CanBeMoved { get; set; }
+        private bool canBeMoved;
+        // 3h-9c: com "Ocultar na minha tela" ligado, o overlay em Mover aparece; mudou, reaplica a opacidade
+        public bool CanBeMoved { get => canBeMoved; set { if (canBeMoved == value) return; canBeMoved = value; global::DBDOverlay.Core.Utils.EscalaOverlay.ReaplicarTodas(); } }
         public event EventHandler Mudou;
 
         public static DueloController Instance

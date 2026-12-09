@@ -8,7 +8,9 @@ namespace DBDOverlay.Core.WindowControllers.MapOverlay
 {
     public class MapOverlayController
     {
-        public bool CanBeMoved { get; set; } = false;
+        private bool canBeMoved;
+        // 3h-9c: com "Ocultar na minha tela" ligado, o overlay em Mover aparece; mudou, reaplica a opacidade
+        public bool CanBeMoved { get => canBeMoved; set { if (canBeMoved == value) return; canBeMoved = value; global::DBDOverlay.Core.Utils.EscalaOverlay.ReaplicarTodas(); } }
         private string realm = string.Empty;
         private string name = string.Empty;
         private readonly int suffixLength = 2;

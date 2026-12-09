@@ -61,6 +61,9 @@ namespace DBDOverlay.UI.Tabs
             LayoutComboBox.SelectedIndex = layouts.Values.ToList().IndexOf(EstiloOverlay.NormalizarLayout(s.LayoutCartao));
             TamanhoSlider.Value = Math.Round(CartaoCompacto.EscalaDe(s.CompactoTamanho) * 100);
             TamanhoTextBlock.Text = $"{TamanhoSlider.Value:0}%";
+            TextoSlider.Value = PartesCartao.Limitar(s.StreakTextoTamanho); TextoTextBlock.Text = $"{TextoSlider.Value:0}%"; // 3h-9b
+            FotoSlider.Value = PartesCartao.Limitar(s.StreakFotoTamanho); FotoTextBlock.Text = $"{FotoSlider.Value:0}%";
+            MontarCoresPB();
             // o combo escondido so espelha a configuracao (os testes 3f/3g leem a lista); quem escolhe e a grade
             KillerComboBox.ItemsSource = new[] { "-Nenhum-" }.Concat(Killers.Todos.Select(k => k.NaLista)).ToList();
             KillerComboBox.SelectedIndex = Killers.Indice(s.RetratoKiller) + 1;
@@ -270,6 +273,74 @@ namespace DBDOverlay.UI.Tabs
             Core.Utils.EscalaOverlay.Definir(Core.Utils.EscalaOverlay.Streak, (int)Math.Round(TamanhoSlider.Value)); // 3h-7b: todos os layouts do streak
         }
 
+        // 3h-9b (itens 3 e 7): tamanho do texto e da foto do cartao, separados do tamanho do cartao; a janela vai pro tamanho novo
+        private void Texto_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (TextoTextBlock != null) TextoTextBlock.Text = $"{TextoSlider.Value:0}%";
+            if (carregando) return;
+            DefinirParte(true, (int)Math.Round(TextoSlider.Value));
+        }
+
+        private void Foto_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (FotoTextBlock != null) FotoTextBlock.Text = $"{FotoSlider.Value:0}%";
+            if (carregando) return;
+            DefinirParte(false, (int)Math.Round(FotoSlider.Value));
+        }
+
+        public static void DefinirParte(bool texto, int porcento)
+        {
+            var s = Settings.Default;
+            var p = PartesCartao.Limitar(porcento);
+            if ((texto ? s.StreakTextoTamanho : s.StreakFotoTamanho) == p) return;
+            if (texto) s.StreakTextoTamanho = p; else s.StreakFotoTamanho = p;
+            s.Save();
+            if (StreakController.OverlayCriado) StreakController.Overlay.TrocarArranjo();
+        }
+
+        // 3h-9b (item 8): cor do P. BEST: 8 prontas, #RRGGBB livre e "Padrao" (a cor de sempre do layout)
+        private void MontarCoresPB()
+        {
+            CorPBPainel.Children.Clear();
+            for (int i = 0; i < PartesCartao.Cores.Length; i++)
+            {
+                var hex = PartesCartao.Cores[i];
+                var b = new Button { Width = 22, Height = 22, Margin = new Thickness(0, 0, 4, 0), Tag = hex, ToolTip = PartesCartao.Nomes[i] + " " + hex, Cursor = System.Windows.Input.Cursors.Hand,
+                    Background = new SolidColorBrush(PartesCartao.LerCor(hex).Value), BorderThickness = new Thickness(1), BorderBrush = Brushes.Black };
+                b.Template = CorTemplate();
+                b.Click += (o, e) => DefinirCorPB(hex);
+                CorPBPainel.Children.Add(b);
+            }
+            CorPBTextBox.Text = PartesCartao.LerCor(Settings.Default.StreakCorPBest) is Color c ? PartesCartao.Hex(c) : "";
+        }
+
+        private static ControlTemplate CorTemplate()
+        {
+            var t = new ControlTemplate(typeof(Button));
+            var f = new FrameworkElementFactory(typeof(Border));
+            f.SetBinding(Border.BackgroundProperty, new System.Windows.Data.Binding("Background") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+            f.SetBinding(Border.BorderBrushProperty, new System.Windows.Data.Binding("BorderBrush") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+            f.SetValue(Border.BorderThicknessProperty, new Thickness(1));
+            f.SetValue(Border.CornerRadiusProperty, new CornerRadius(4));
+            t.VisualTree = f;
+            return t;
+        }
+
+        // texto vazio ou "Padrao" = a cor do layout; cor invalida nao muda nada (a caixa volta pra cor salva)
+        public void DefinirCorPB(string texto)
+        {
+            var c = PartesCartao.LerCor(texto);
+            if (c == null && !string.IsNullOrWhiteSpace(texto)) { CorPBTextBox.Text = PartesCartao.LerCor(Settings.Default.StreakCorPBest) is Color v ? PartesCartao.Hex(v) : ""; return; }
+            Settings.Default.StreakCorPBest = c.HasValue ? PartesCartao.Hex(c.Value) : "";
+            Settings.Default.Save();
+            CorPBTextBox.Text = c.HasValue ? PartesCartao.Hex(c.Value) : "";
+            if (StreakController.OverlayCriado) StreakController.Overlay.PintarAgora();
+        }
+
+        private void CorPBPadrao_Click(object sender, RoutedEventArgs e) => DefinirCorPB("");
+        private void CorPB_Gravar(object sender, RoutedEventArgs e) => DefinirCorPB(CorPBTextBox.Text);
+        private void CorPB_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) DefinirCorPB(CorPBTextBox.Text); }
+
         // 3h-4a: WR do killer escolhido; so digitos. Vazio apaga (a etiqueta WR some do Compacto)
         private void WR_PreviewTextInput(object sender, TextCompositionEventArgs e) => e.Handled = !e.Text.All(char.IsDigit);
 
@@ -327,6 +398,7 @@ namespace DBDOverlay.UI.Tabs
             o.MostrarMoldura(true);
             StreakController.Instance.CanBeMoved = true;
             WindowsServices.Instance.RevertWindowExTransparent(o, o.DefaultStyle);
+            o.MoverRanking(true); // 3h-9b: o ranking aparece e se arrasta separado
         }
 
         private void Mover_Unchecked(object sender, RoutedEventArgs e)
@@ -336,6 +408,7 @@ namespace DBDOverlay.UI.Tabs
             o.MostrarMoldura(false);
             o.DefaultStyle = WindowsServices.Instance.SetWindowExTransparent(o);
             StreakController.Instance.CanBeMoved = false;
+            o.MoverRanking(false); // 3h-9b
         }
 
         private void Restaurar_Click(object sender, RoutedEventArgs e) => StreakController.Overlay.ResetBounds();

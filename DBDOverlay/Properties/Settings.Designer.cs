@@ -769,6 +769,42 @@ namespace DBDOverlay.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string JanelaPrincipalRect {
+            get {
+                return ((string)(this["JanelaPrincipalRect"]));
+            }
+            set {
+                this["JanelaPrincipalRect"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool JanelaPrincipalMaximizada {
+            get {
+                return ((bool)(this["JanelaPrincipalMaximizada"]));
+            }
+            set {
+                this["JanelaPrincipalMaximizada"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool AtalhosForaDoJogo {
+            get {
+                return ((bool)(this["AtalhosForaDoJogo"]));
+            }
+            set {
+                this["AtalhosForaDoJogo"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
         public bool StreakOverlayAberto {
             get {
@@ -920,6 +956,54 @@ namespace DBDOverlay.Properties {
             }
             set {
                 this["CompactoTamanho"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("100")]
+        public int StreakTextoTamanho {
+            get {
+                return ((int)(this["StreakTextoTamanho"]));
+            }
+            set {
+                this["StreakTextoTamanho"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("100")]
+        public int StreakFotoTamanho {
+            get {
+                return ((int)(this["StreakFotoTamanho"]));
+            }
+            set {
+                this["StreakFotoTamanho"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string StreakCorPBest {
+            get {
+                return ((string)(this["StreakCorPBest"]));
+            }
+            set {
+                this["StreakCorPBest"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string StreakRankingPos {
+            get {
+                return ((string)(this["StreakRankingPos"]));
+            }
+            set {
+                this["StreakRankingPos"] = value;
             }
         }
         

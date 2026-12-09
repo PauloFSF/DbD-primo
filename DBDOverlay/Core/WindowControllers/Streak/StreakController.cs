@@ -20,7 +20,9 @@ namespace DBDOverlay.Core.WindowControllers.Streak
         public System.Collections.Generic.Dictionary<string, int> RecordesKiller { get; }
         // 3h-4a: WR digitado por killer (Compacto), guardado em WRPorKiller no mesmo formato do recorde
         public System.Collections.Generic.Dictionary<string, int> WRKiller { get; }
-        public bool CanBeMoved { get; set; }
+        private bool canBeMoved;
+        // 3h-9c: com "Ocultar na minha tela" ligado, o overlay em Mover aparece; mudou, reaplica a opacidade
+        public bool CanBeMoved { get => canBeMoved; set { if (canBeMoved == value) return; canBeMoved = value; global::DBDOverlay.Core.Utils.EscalaOverlay.ReaplicarTodas(); } }
         public event EventHandler Mudou;
 
         public static StreakController Instance

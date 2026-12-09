@@ -6,7 +6,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:DBDOverlay.UI.Windows"
         mc:Ignorable="d"
-        Title="{x:Static utils:NomeApp.JanelaPrincipal}" Height="580" Width="940"
+        Title="{x:Static utils:NomeApp.JanelaPrincipal}" Height="580" Width="940" MinHeight="580" MinWidth="940"
         MouseLeftButtonDown="WindowMouseDown"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
@@ -120,6 +120,11 @@
                 <Button x:Name="Min"
                         Click="MinButtonClick"
                         Style="{StaticResource ButtonMinStyle}"/>
+
+                <!-- 3h-9a (item 5): maximizar / restaurar -->
+                <Button x:Name="Max"
+                        Click="MaxButtonClick"
+                        Style="{StaticResource ButtonMaxStyle}"/>
 
                 <Button x:Name="Exit"
                         Click="ExitButtonClick"

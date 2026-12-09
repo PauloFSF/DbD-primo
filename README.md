@@ -11,6 +11,14 @@ Overlay em portugues pro Dead by Daylight: mostra o mapa da partida na tela, con
 3. Abra `OverlayPrimo.exe` (Windows 10 ou 11; o .NET Framework 4.8 ja vem no Windows).
 4. No jogo, use o modo de tela **Tela cheia em janela** (Windowed Fullscreen), pra o overlay ficar por cima.
 
+### Opcoes que ajudam
+
+- **Streak e retrato:** *Tamanho do texto* e *Tamanho da foto* (50% a 200%) e *Cor do P. BEST* (8 cores prontas ou uma cor sua; a letra se ajusta pra continuar legivel).
+- **Ranking no lugar que voce quiser:** ligue *Mover o overlay* e arraste o ranking; ele guarda o lugar dele, separado do cartao.
+- **Configuracoes:**
+  - *So no OBS*: some da sua tela e a live continua mostrando. O mapa continua na sua tela.
+  - *Atalhos funcionam fora do jogo (Alt+Tab)*: vem desligado.
+
 ## E seguro?
 
 Sim. O codigo inteiro esta aqui, aberto, e qualquer pessoa pode ler e compilar.
@@ -22,6 +30,16 @@ Sim. O codigo inteiro esta aqui, aberto, e qualquer pessoa pode ler e compilar.
 - **ReShade e opcional.** So se voce apontar a pasta de filtros do ReShade, o programa troca o arquivo de filtro (`.ini`) conforme o mapa, dentro dessa pasta. Sem isso, ele nao toca no ReShade.
 - **O aviso azul do Windows** ("O Windows protegeu o computador") aparece porque o programa nao tem assinatura digital, um certificado pago. E comum em projeto gratuito e pequeno. Pra abrir, clique em "Mais informacoes" e depois em "Executar assim mesmo".
 - O unico link que o programa abre e o do projeto original, na aba Sobre, e so quando voce clica.
+
+## Como desinstalar
+
+O programa nao instala nada. Pra tirar ele do PC:
+
+1. Abra o programa, va na aba **Configuracoes** e clique em **Desinstalar** (no fim da pagina). Ele pergunta antes; se voce cancelar, nada muda.
+2. Confirmando, ele apaga so os dados que ele mesmo criou: as configuracoes (`%LOCALAPPDATA%\Overlay_Primo`) e as imagens que ele grava pro OBS (`%LOCALAPPDATA%\OverlayPrimo\obs`). Depois ele fecha e abre a pasta onde ele esta.
+3. Apague essa pasta. O programa nao se apaga sozinho.
+
+O seu OBS nao e mexido. Se voce importou a cena do Overlay Primo no OBS, tire as fontes dela no proprio OBS.
 
 ## Licenca e creditos
 

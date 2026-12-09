@@ -61,7 +61,8 @@ namespace DBDOverlay.UI.Windows.Overlays
         // "The Judgment" (nome em ingles, como a previa aprovada); sem killer escolhido, um aviso curto
         public static string NomeDe(Killer k) => k == null ? "Sem killer" : k.NomeExibido;
 
-        public CartaoCompacto(string layout, int atual, int pb, int? wr, Killer k, string arquivo, BitmapSource img, bool contador, bool retrato, double escala)
+        public CartaoCompacto(string layout, int atual, int pb, int? wr, Killer k, string arquivo, BitmapSource img, bool contador, bool retrato, double escala,
+                              double texto = 1, double foto = 1, Color? corPB = null)
         {
             this.layout = layout == EstiloOverlay.CompactoBR ? EstiloOverlay.CompactoBR : EstiloOverlay.CompactoFiel;
             Normalizar(ref contador, ref retrato);
@@ -75,10 +76,11 @@ namespace DBDOverlay.UI.Windows.Overlays
             MinWidth = PadEsq + Caixa / 2 + NevoaRaio; MinHeight = PadTopo + Caixa / 2 + NevoaRaio;
             // 3h-7b: "Nome do streak" (o "4K" do video), em cima do titulo; vazio = a linha some
             var nomeStreak = (DBDOverlay.Properties.Settings.Default.NomeDoStreak ?? "").Trim();
-            NomeStreakTexto = new TextBlock { Text = nomeStreak, FontFamily = layout == EstiloOverlay.CompactoBR ? Oswald : Poppins, FontSize = NomeStreakPx, FontWeight = FontWeights.SemiBold,
+            NomeStreakTexto = new TextBlock { Text = nomeStreak, FontFamily = layout == EstiloOverlay.CompactoBR ? Oswald : Poppins, FontSize = NomeStreakPx * texto, FontWeight = FontWeights.SemiBold,
                 Foreground = new SolidColorBrush(Color.FromRgb(0xD2, 0xD2, 0xD2)), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(NomeStreakX, NomeStreakTopo, 0, 0), Visibility = nomeStreak.Length > 0 ? Visibility.Visible : Visibility.Collapsed, Tag = "nome_streak" };
-            Children.Add(PecasBR.SombraAtras(NomeStreakTexto, Sombra(2, 0.8))); // 3h-8b: sombra atras, letra nitida
+            var sombraNomeStreak = PecasBR.SombraAtras(NomeStreakTexto, Sombra(2, 0.8));
+            Children.Add(sombraNomeStreak); // 3h-8b: sombra atras, letra nitida
             Children.Add(NomeStreakTexto);
             if (escala != 1) LayoutTransform = new ScaleTransform(escala, escala); // no cartao inteiro: a margem (padding do CSS) escala junto
             Raiz = linha;
@@ -108,6 +110,7 @@ namespace DBDOverlay.UI.Windows.Overlays
             RetratoParte = art;
             art.Visibility = retrato ? Visibility.Visible : Visibility.Collapsed;
             EstadoRetrato = retrato ? PecasBR.EstadoDe(k, arquivo, img) : "oculto";
+            PartesCartao.Escalar(art, foto); // 3h-9b: a foto e a nevoa dela crescem juntas
             linha.Children.Add(art);
 
             // ---------- texto: titulo (nome + numero na mesma linha de base) e a linha de estatistica ----------
@@ -122,7 +125,9 @@ namespace DBDOverlay.UI.Windows.Overlays
             info.Children.Add(Titulo);
 
             var linhas = new Grid { Height = LinhaAltura, Margin = new Thickness(0, MargemTitulo, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
-            LinhaPB = Estatistica(RotuloPB, pb, Fiel ? AmareloPB : Sangue, corTexto, true, fonte, corTexto, out var epb, out var vpb);
+            // 3h-9b (item 8): cor do P. BEST escolhida; a letra troca entre a clara do layout e a escura pelo contraste (WCAG >= 4,5)
+            var letraPB = corPB.HasValue ? PartesCartao.Letra(corPB.Value, corTexto, QuasePreto) : corTexto;
+            LinhaPB = Estatistica(RotuloPB, pb, corPB ?? (Fiel ? AmareloPB : Sangue), letraPB, letraPB != QuasePreto && letraPB != Colors.Black, fonte, corTexto, out var epb, out var vpb);
             EtiquetaPB = epb; RecordeNumero = vpb;
             linhas.Children.Add(LinhaPB);
             if (wr.HasValue)
@@ -134,6 +139,7 @@ namespace DBDOverlay.UI.Windows.Overlays
             PlacarParte = linhas;
             linhas.Visibility = contador ? Visibility.Visible : Visibility.Collapsed;
             info.Children.Add(linhas);
+            if (texto != 1 || foto != 1) AjustarPartes(info, sombraNomeStreak, retrato, texto, foto);
 
             Perks = PecasBR.LugarPerks(38); // o Compacto nao tem perks; o lugar existe escondido, como nos outros layouts
             MostrarNoTempo(relogio.Elapsed.TotalSeconds);
@@ -145,6 +151,21 @@ namespace DBDOverlay.UI.Windows.Overlays
                 Loaded += (s, e) => { MostrarNoTempo(relogio.Elapsed.TotalSeconds); relogioTimer.Start(); };
                 Unloaded += (s, e) => relogioTimer.Stop();
             }
+        }
+
+        // 3h-9b: texto (nome, numero, P. BEST/WR) em 'texto', foto em 'foto'. O nome do streak acompanha o titulo e o cartao
+        // tem tamanho minimo pra a nevoa (que cresce com a foto) sumir antes da borda, como no 100%
+        private void AjustarPartes(StackPanel info, TextBlock sombraNomeStreak, bool retrato, double texto, double foto)
+        {
+            PartesCartao.Escalar(info, texto);
+            info.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            double infoH = info.DesiredSize.Height, caixa = retrato ? Caixa * foto : 0, linhaH = Math.Max(caixa, infoH);
+            double topoTitulo = PadTopo + (linhaH - infoH) / 2 + MargemInfo, esqTitulo = PadEsq + (retrato ? caixa + VaoRetrato : 0);
+            // no 100% o nome do streak fica 11 a esquerda e 28 acima do titulo (196,56 com o titulo em 207,84)
+            var m = new Thickness(Math.Max(0, esqTitulo - (PadEsq + Caixa + VaoRetrato - NomeStreakX) * texto), Math.Max(0, topoTitulo - (PadTopo + MargemInfo - NomeStreakTopo) * texto), 0, 0);
+            NomeStreakTexto.Margin = m; sombraNomeStreak.Margin = m;
+            MinWidth = PadEsq + Caixa * foto / 2 + NevoaRaio * foto;
+            MinHeight = PadTopo + Math.Max(Caixa * foto, linhaH) / 2 + NevoaRaio * foto;
         }
 
         // ---------- animacao da linha (CSS de referencia: 0-5% entra subindo 8 px, fica ate 45%, sai ate 50% subindo mais 8) ----------

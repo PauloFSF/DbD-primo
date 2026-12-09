@@ -77,6 +77,7 @@ namespace DBDOverlay.UI.Tabs
             CreateScreenshotsComboBox.SelectedIndex = modifiers.Keys.ToList().IndexOf((ModifierKeys)Settings.Default.CreateScreenshotsModifier);
 
             HideOverlaysButton.IsChecked = Settings.Default.IsHidingOverlaysMode;
+            AtalhosForaDoJogoButton.IsChecked = Settings.Default.AtalhosForaDoJogo; // 3h-9a
         }
 
         private void SetKeys()
@@ -152,6 +153,18 @@ namespace DBDOverlay.UI.Tabs
             WindowsServices.Instance.CheckActiveWindow();
         }
 
+        // 3h-9a (item 6): atalhos fora do jogo. A carga da aba marca o botao sem mudar nada (mesmo valor: nao grava)
+        private void AtalhosForaDoJogo_Checked(object sender, RoutedEventArgs e) => MudarAtalhosForaDoJogo(true);
+        private void AtalhosForaDoJogo_Unchecked(object sender, RoutedEventArgs e) => MudarAtalhosForaDoJogo(false);
+        private void MudarAtalhosForaDoJogo(bool sim)
+        {
+            if (Settings.Default.AtalhosForaDoJogo == sim) return;
+            Settings.Default.AtalhosForaDoJogo = sim;
+            Settings.Default.Save();
+            Core.Utils.Logger.Info("Atalhos fora do jogo: " + (sim ? "ligado" : "desligado"));
+            WindowsServices.Instance.AtalhosForaDoJogoMudou();
+        }
+
         private void HideOverlays_Unchecked(object sender, RoutedEventArgs e)
         {
             Settings.Default.IsHidingOverlaysMode = false;
@@ -189,5 +202,8 @@ namespace DBDOverlay.UI.Tabs
             Logger.Info($"Old value '{oldKey}'");
             Logger.Info($"New value '{newKey}'");
         }
+
+        // 3h-9c (item 9)
+        private void Desinstalar_Click(object sender, RoutedEventArgs e) => Core.Utils.Desinstalador.PedirEApagar();
     }
 }

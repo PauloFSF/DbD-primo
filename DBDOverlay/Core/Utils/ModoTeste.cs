@@ -108,6 +108,9 @@ namespace DBDOverlay.Core.Utils
             int m = Array.IndexOf(args, "--diag-rodizio-ms"); // 3h-8c parte 2: sinal de teste do rodizio
             if (m >= 0 && m + 1 < args.Length && int.TryParse(args[m + 1], out var ms) && ms > 0) DiagRodizioMs = ms;
             ModoTeste3h8c2.LerDiag(args);
+            ModoTeste3h9a.LerDiag(args); // 3h-9a
+            ModoTeste3h9b.LerDiag(args); // 3h-9b
+            ModoTeste3h9c.LerDiag(args); // 3h-9c
             // 3h-8c parte 3 (roda o app normal): --diag-primeiro-plano <arquivo> = o vigia le o pid "da frente" desse arquivo
             // (o teste escreve o pid de um processo que ja fechou, ou "erro"); --diag-jogo <nome> = esse processo conta como o
             // jogo; --diag-pasta-obs <pasta> = os PNGs do OBS vao pra essa pasta (o teste nao toca na pasta de verdade)

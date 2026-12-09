@@ -86,6 +86,31 @@
         </Setter>
     </Style>
 
+    <!-- 3h-9a (item 5): maximizar / restaurar (glifo da Segoe MDL2 Assets, do Windows; o codigo troca o glifo) -->
+    <Style x:Key="ButtonMaxStyle" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Content" Value="&#xE922;"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border Width="30"
+                            Background="{TemplateBinding Background}">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          TextElement.FontFamily="Segoe MDL2 Assets"
+                                          TextElement.FontSize="12"
+                                          TextElement.Foreground="{StaticResource CfgTextoBrush}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="{StaticResource CfgControleBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="ButtonCloseStyle" TargetType="{x:Type Button}">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Template">

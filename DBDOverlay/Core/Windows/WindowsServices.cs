@@ -113,6 +113,8 @@ namespace DBDOverlay.Core.Windows
         {
             IsMonitoringActive = true;
             bool lastState = false;
+            bool lastProprio = false; // 3h-9a: a janela da frente e do proprio Overlay Primo
+            if (Settings.Default.AtalhosForaDoJogo) HotKeysController.RegisterAllHotKeys(); // 3h-9a: sem esperar o jogo vir pra frente
 
             Task.Run(async () =>
             {
@@ -123,15 +125,16 @@ namespace DBDOverlay.Core.Windows
                     try
                     {
                         var leitura = LerDBDAtivo();
+                        bool proprio = ProprioNaFrente();
                         // leitura null = nao deu pra saber nesta volta: fica como estava e tenta de novo na proxima
-                        if (leitura.HasValue && leitura.Value != lastState)
+                        if (leitura.HasValue && (leitura.Value != lastState || proprio != lastProprio))
                         {
                             var currentState = leitura.Value;
-                            lastState = currentState;
+                            lastState = currentState; lastProprio = proprio;
 
                             _ = Application.Current.Dispatcher.BeginInvoke(new Action(() =>
                             {
-                                HandleActiveWindow(currentState);
+                                HandleActiveWindow(currentState, proprio);
                             }));
                         }
                     }
@@ -144,6 +147,12 @@ namespace DBDOverlay.Core.Windows
             });
         }
 
+        // 3h-9a (item 6): a opcao mudou na aba: liga os atalhos na hora, ou volta a seguir o jogo (solta se ele nao esta na frente)
+        public void AtalhosForaDoJogoMudou()
+        {
+            CheckActiveWindow();
+        }
+
         public void StopMonitoring()
         {
             IsMonitoringActive = false;
@@ -154,10 +163,11 @@ namespace DBDOverlay.Core.Windows
             var leitura = LerDBDAtivo();
             if (!leitura.HasValue) return; // nao deu pra saber agora; o vigia acerta na proxima volta
             bool isActive = leitura.Value;
+            bool proprio = ProprioNaFrente();
 
             _ = Application.Current.Dispatcher.BeginInvoke(new Action(() =>
             {
-                HandleActiveWindow(isActive);
+                HandleActiveWindow(isActive, proprio);
             }));
         }
 
@@ -196,15 +206,26 @@ namespace DBDOverlay.Core.Windows
             return pid;
         }
 
-        private void HandleActiveWindow(bool isActive)
+        // 3h-9a: a janela da frente e deste processo (a principal, uma caixinha)? Erro = nao (fica a regra do jogo)
+        private bool ProprioNaFrente()
         {
-            HandleHotkeys(isActive);
+            try { return PidDaFrente() == (uint)Process.GetCurrentProcess().Id; }
+            catch (Exception) { return false; }
+        }
+
+        private void HandleActiveWindow(bool isActive, bool proprio = false)
+        {
+            // 3h-9a (item 6): com a opcao ligada, fora do jogo os atalhos ficam presos, menos com o proprio app na frente
+            // (la a aba precisa da tecla pra trocar um atalho)
+            HandleHotkeys(isActive || (Settings.Default.AtalhosForaDoJogo && !proprio));
             SetOverlaysVisible(!Settings.Default.IsHidingOverlaysMode || isActive);
         }
 
-        private void HandleHotkeys(bool isDBDActive)
+        // 3h-9a (item 6): de fabrica os atalhos so valem com o jogo na frente (o vigia solta todos no Alt+Tab, pra F7/F8 sem
+        // modificador nao sumirem dos outros programas). Com a opcao "atalhos fora do jogo", quem decide e o HandleActiveWindow
+        private void HandleHotkeys(bool ligados)
         {
-            if (isDBDActive) HotKeysController.RegisterAllHotKeys();
+            if (ligados) HotKeysController.RegisterAllHotKeys();
             else HotKeysController.UnregisterAllHotKeys();
         }
 

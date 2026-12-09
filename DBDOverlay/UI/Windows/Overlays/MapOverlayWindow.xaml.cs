@@ -51,7 +51,7 @@ namespace DBDOverlay.UI.Windows.Overlays
             MaxHeight = Height * 3;
             MaxWidth = Width * 3;
 
-            Opacity = Core.Utils.EscalaOverlay.Opacidade(Settings.Default.MapOverlayOpacity / 100.0); // 3h-7b
+            Opacity = Core.Utils.EscalaOverlay.Opacidade(this, Settings.Default.MapOverlayOpacity / 100.0); // 3h-7b
             Left = CurrentRect.X;
             Top = CurrentRect.Y;
         }

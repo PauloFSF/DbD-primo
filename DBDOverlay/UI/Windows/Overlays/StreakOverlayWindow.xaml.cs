@@ -19,6 +19,36 @@ using Size = System.Windows.Size;
 
 namespace DBDOverlay.UI.Windows.Overlays
 {
+    // 3h-9b (item 2): o ranking no "Mover o overlay": janela propria com moldura, arrasta e grava StreakRankingPos ao soltar
+    public sealed class RankingMoverWindow : Window
+    {
+        public RankingMoverWindow()
+        {
+            Title = Core.Utils.NomeApp.JanelaStreak + " (ranking)";
+            WindowStyle = WindowStyle.None; AllowsTransparency = true; ResizeMode = ResizeMode.NoResize;
+            ShowInTaskbar = false; Topmost = true; ShowActivated = false; Cursor = Cursors.Hand;
+            // quase transparente (e nao Transparent): o retangulo todo pega o clique, nao so o painel
+            Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(1, 0, 0, 0));
+            MouseLeftButtonDown += (s, e) => { Cursor = Cursors.SizeAll; DragMove(); };
+            MouseLeftButtonUp += (s, e) => { Cursor = Cursors.Hand; Salvar(); };
+        }
+
+        public void Mostrar(RankingBR r, Rect lugar)
+        {
+            Content = new System.Windows.Controls.Border { BorderBrush = Palette.LataoBrush, BorderThickness = new Thickness(2),
+                Child = new System.Windows.Controls.Viewbox { Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Top, Child = r } };
+            Width = lugar.Width; Height = lugar.Height; Left = lugar.X; Top = lugar.Y;
+            if (!IsVisible) Show();
+        }
+
+        // o mesmo formato do cartao (x,y,largura,altura); a largura e a altura gravadas nao mandam (vem da escala)
+        public void Salvar()
+        {
+            Settings.Default.StreakRankingPos = $"{Left.Round()},{Top.Round()},{Width.Round()},{Height.Round()}";
+            Settings.Default.Save();
+        }
+    }
+
     public partial class StreakOverlayWindow : Window
     {
         public const int LarguraPadrao = 320, AlturaPadrao = 150;
@@ -37,7 +67,7 @@ namespace DBDOverlay.UI.Windows.Overlays
             this.aoVivo = aoVivo;
             if (!aoVivo) return;
             SetBounds();
-            StreakController.Instance.Mudou += (s, e) => PintarAgora();
+            StreakController.Instance.Mudou += (s, e) => StreakMudou(); // 3h-9a (item 1)
             EstiloOverlay.Mudou += (s, e) => { TrocarArranjo(); };
             Core.WindowControllers.Streak.Killers.IdiomaDosNomesMudou += (s, e) => { TrocarArranjo(); PintarAgora(); }; // 3h-3b
             rodizio = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(Core.Utils.ModoTeste.DiagRodizioMs ?? 1000) }; // 3h-8c: o teste acelera
@@ -69,6 +99,7 @@ namespace DBDOverlay.UI.Windows.Overlays
         {
             if (!Settings.Default.StreakOverlayAberto) return;
             Visibility = isVisible ? Visibility.Visible : Visibility.Hidden;
+            if (rankingMover != null) rankingMover.Visibility = Visibility; // 3h-9b
         }
 
         public void MostrarMoldura(bool sim) => Moldura.BorderThickness = new Thickness(sim ? 2 : 0);
@@ -107,16 +138,20 @@ namespace DBDOverlay.UI.Windows.Overlays
             return r;
         }
 
-        public static CartaoBRBase CriarCartao(string layout, StreakLogica s, Killer killer, string arquivo, BitmapSource img, bool contador, bool retrato, int pb, int? wr, double escala)
+        // 3h-9b: texto/foto/corPB null = os da configuracao (aba Streak); 1 = 100%
+        public static CartaoBRBase CriarCartao(string layout, StreakLogica s, Killer killer, string arquivo, BitmapSource img, bool contador, bool retrato, int pb, int? wr, double escala,
+                                               double? texto = null, double? foto = null, string corPB = null)
         {
             layout = EstiloOverlay.NormalizarLayout(layout);
+            double tx = texto ?? PartesCartao.Texto, ft = foto ?? PartesCartao.Foto;
+            var cor = PartesCartao.LerCor(corPB ?? Settings.Default.StreakCorPBest);
             // 3h-7b: escala = a do usuario (1 = 100%); o cartao sai em px de 1080p x fator da peca x Tela (DIP por px de 1080p)
             var total = escala * Core.Utils.EscalaOverlay.Tela;
-            if (EstiloOverlay.EhCompacto(layout)) return new CartaoCompacto(layout, s.Atual, pb, wr, killer, arquivo, img, contador, retrato, total * CartaoCompacto.FatorPeca);
+            if (EstiloOverlay.EhCompacto(layout)) return new CartaoCompacto(layout, s.Atual, pb, wr, killer, arquivo, img, contador, retrato, total * CartaoCompacto.FatorPeca, tx, ft, cor);
             CartaoBRBase c;
             double f;
-            if (layout == EstiloOverlay.Lateral) { c = new CartaoBRLateral(s.Atual, s.Recorde, killer, arquivo, img, contador, retrato); f = CartaoBRLateral.FatorPeca; }
-            else { c = new CartaoBRClassico(s.Atual, s.Recorde, killer, arquivo, img, contador, retrato); f = CartaoBRClassico.FatorPeca; }
+            if (layout == EstiloOverlay.Lateral) { c = new CartaoBRLateral(s.Atual, s.Recorde, killer, arquivo, img, contador, retrato, tx, ft); f = CartaoBRLateral.FatorPeca; }
+            else { c = new CartaoBRClassico(s.Atual, s.Recorde, killer, arquivo, img, contador, retrato, tx, ft); f = CartaoBRClassico.FatorPeca; }
             c.LayoutTransform = new ScaleTransform(total * f, total * f);
             return c;
         }
@@ -148,11 +183,19 @@ namespace DBDOverlay.UI.Windows.Overlays
 
         // Compacto: a largura do nome mais longo (The Skull Merchant) com streak e valores de 3 digitos, pra nenhum killer
         // passar da janela (a Viewbox encolheria o cartao calada); a altura nao muda com o nome
-        public static Size TamanhoPadraoCartao(string layout, double escala)
+        public static Size TamanhoPadraoCartao(string layout, double escala, double? texto = null, double? foto = null)
         {
             var nenhum = new StreakLogica(888, 888);
             var k = EstiloOverlay.EhCompacto(EstiloOverlay.NormalizarLayout(layout)) ? Killers.PorSlug(MaisLongo) : null;
-            return TamanhoNatural(CriarCartao(layout, nenhum, k, null, null, true, true, 888, 888, escala));
+            var t = TamanhoNatural(CriarCartao(layout, nenhum, k, null, null, true, true, 888, 888, escala, texto, foto));
+            if ((texto ?? PartesCartao.Texto) == 1 && (foto ?? PartesCartao.Foto) == 1) return t; // 100%: o tamanho de sempre
+            // 3h-9b: com texto/foto mudados, o nome entra na largura em todo layout; vale o mais largo dos nomes longos
+            foreach (var slug in new[] { MaisLongo, OutroLongo })
+            {
+                var o = TamanhoNatural(CriarCartao(layout, nenhum, Killers.PorSlug(slug), null, null, true, true, 888, 888, escala, texto, foto));
+                t = new Size(Math.Max(t.Width, o.Width), Math.Max(t.Height, o.Height));
+            }
+            return t;
         }
 
         // Trocou o estilo ou o layout: a janela vai pro tamanho padrao do arranjo novo, presa pelo canto de cima a direita
@@ -190,6 +233,7 @@ namespace DBDOverlay.UI.Windows.Overlays
             eraCompacto = agoraCompacto; entradaLeft = Left; entradaTop = Top;
             SaveBounds();
             PintarAgora();
+            if (rankingMover != null) MoverRanking(true); // 3h-9b: o ranking do modo mover acompanha estilo, layout e escala
         }
 
         // Rodizio cartao -> ranking (so no estilo BR, com a opcao ligada, com pelo menos 1 recorde e fora do modo mover).
@@ -202,12 +246,13 @@ namespace DBDOverlay.UI.Windows.Overlays
         private bool ultimoCompacto; // 3h-8c: o ultimo cartao mostrado era o Compacto (lado da ancora do ranking)
         private int segundos;
 
-        public const string MaisLongo = "the-skull-merchant";
+        public const string MaisLongo = "the-skull-merchant", OutroLongo = "the-judgment";
 
         public static bool RodizioPode(bool ehBR, bool opcao, int recordes, bool movendo) => ehBR && opcao && recordes > 0 && !movendo;
 
         private void PassoRodizio()
         {
+            Passos++;
             var c = StreakController.Instance;
             bool pode = RodizioPode(EstiloOverlay.EhBR, Settings.Default.RankingRodizio, Recordes.Top(c.RecordesKiller).Count, c.CanBeMoved);
             if (!pode) { if (mostrandoRanking) VoltarCartao(); segundos = 0; return; }
@@ -216,26 +261,77 @@ namespace DBDOverlay.UI.Windows.Overlays
             else if (mostrandoRanking && segundos >= SegundosRanking) VoltarCartao();
         }
 
-        private void MostrarRanking()
+        internal void MostrarRanking()
         {
             segundos = 0; mostrandoRanking = true;
-            var escala = Core.Utils.EscalaOverlay.Tela * Core.Utils.EscalaOverlay.Fator(Core.Utils.EscalaOverlay.Streak) * RankingBR.FatorPeca; // 3h-7b
             var c = StreakController.Instance;
             var cartao = new Rect(Left, Top, Width, Height);
             var r = PintarRanking(Recordes.Top(c.RecordesKiller), k => Killers.ProcurarRetrato(c.PastaRetratos, k));
-            var t = TamanhoNatural(r);
-            // 3h-8c: preso pelo canto do arranjo (Compacto: esquerda; os outros: direita) e inteiro dentro da tela do cartao
-            double w = (t.Width * escala).Round(), h = (t.Height * escala).Round();
-            var lugar = Core.Utils.PosicaoSalva.DentroDaTela(new Rect(ultimoCompacto ? cartao.Left : cartao.Right - w, cartao.Top, w, h), cartao);
-            Width = w; Height = h; Left = lugar.X.Round(); Top = lugar.Y.Round();
+            var t = TamanhoRanking(r);
+            var lugar = LugarRanking(t.Width, t.Height, cartao);
+            Width = t.Width; Height = t.Height; Left = lugar.X.Round(); Top = lugar.Y.Round();
         }
 
-        private void VoltarCartao()
+        // Tamanho do ranking na tela (3h-7b: a escala do streak)
+        public static Size TamanhoRanking(RankingBR r)
+        {
+            var escala = Core.Utils.EscalaOverlay.Tela * Core.Utils.EscalaOverlay.Fator(Core.Utils.EscalaOverlay.Streak) * RankingBR.FatorPeca;
+            var t = TamanhoNatural(r);
+            return new Size((t.Width * escala).Round(), (t.Height * escala).Round());
+        }
+
+        // 3h-9b (item 2): o ranking tem lugar proprio (StreakRankingPos, gravado pelo "Mover o overlay"), inteiro dentro da tela.
+        // Sem lugar salvo (ou salvo fora de toda tela): 3h-8c, preso pelo canto do arranjo (Compacto: esquerda; os outros:
+        // direita) e inteiro dentro da tela do cartao
+        public Rect LugarRanking(double w, double h, Rect cartao)
+        {
+            if (Core.Utils.PosicaoSalva.Ler(Settings.Default.StreakRankingPos, "ranking", out var salvo))
+            {
+                var r = new Rect(salvo.X, salvo.Y, w, h);
+                return Core.Utils.PosicaoSalva.DentroDaTela(r, r);
+            }
+            return Core.Utils.PosicaoSalva.DentroDaTela(new Rect(ultimoCompacto ? cartao.Left : cartao.Right - w, cartao.Top, w, h), cartao);
+        }
+
+        // 3h-9b (item 2): no "Mover o overlay" o ranking aparece numa janela propria, que se arrasta sozinha e grava o lugar dele.
+        // So no estilo BR com o rodizio ligado (senao o ranking nunca aparece). Fora do modo mover o ranking continua nesta
+        // janela (o rodizio e o PNG do OBS nao mudam): ele so vai pro lugar dele quando aparece.
+        private RankingMoverWindow rankingMover;
+        public RankingMoverWindow RankingMover => rankingMover; // o teste le
+
+        public void MoverRanking(bool sim)
+        {
+            if (!sim || !aoVivo || !EstiloOverlay.EhBR || !Settings.Default.RankingRodizio)
+            {
+                if (rankingMover != null) { rankingMover.Close(); rankingMover = null; }
+                return;
+            }
+            var c = StreakController.Instance;
+            var r = new RankingBR(Recordes.Top(c.RecordesKiller), k => Killers.ProcurarRetrato(c.PastaRetratos, k));
+            var t = TamanhoRanking(r);
+            var cartao = new Rect(CurrentRect.X, CurrentRect.Y, CurrentRect.Width, CurrentRect.Height);
+            ultimoCompacto = EstiloOverlay.EhCompacto(EstiloOverlay.NormalizarLayout(Settings.Default.LayoutCartao));
+            var lugar = LugarRanking(t.Width, t.Height, cartao);
+            if (rankingMover == null) rankingMover = new RankingMoverWindow { Owner = this };
+            rankingMover.Mostrar(r, new Rect(lugar.X.Round(), lugar.Y.Round(), t.Width, t.Height));
+        }
+
+        internal void VoltarCartao()
         {
             segundos = 0; mostrandoRanking = false;
             RetanguloDoCartao();
             PintarAgora();
         }
+
+        // 3h-9a (item 1): qualquer mudanca do streak (killer, venci, perdi, set, zerar) com o ranking na tela volta pro cartao
+        // NA HORA; e a contagem dos 30 s do cartao recomeca, pra a mudanca ficar na tela antes do proximo ranking
+        private void StreakMudou()
+        {
+            if (mostrandoRanking) VoltarCartao();
+            else { segundos = 0; PintarAgora(); }
+        }
+        public int Segundos => segundos; // o teste le
+        public int Passos { get; private set; } // passos do rodizio desde que abriu (o teste conta)
 
         private void RetanguloDoCartao() { Width = CurrentRect.Width; Height = CurrentRect.Height; Left = CurrentRect.X; Top = CurrentRect.Y; }
 
@@ -325,8 +421,10 @@ namespace DBDOverlay.UI.Windows.Overlays
 
         public void ResetBounds()
         {
+            Settings.Default.StreakRankingPos = ""; // 3h-9b: "Restaurar" volta o ranking pro canto do cartao tambem
             SetDefaultBounds();
             SaveBounds();
+            if (rankingMover != null) MoverRanking(true);
         }
 
         private void SetBounds()

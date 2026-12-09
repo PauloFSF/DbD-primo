@@ -258,7 +258,58 @@ namespace DBDOverlay.UI.Windows.Overlays
     }
 
     // Base dos dois cartoes: o que o overlay e o teste leem
-    public abstract class CartaoBRBase : Grid
+    // 3h-9b (itens 3, 7 e 8): tamanho do texto e da foto do cartao, separados do tamanho do cartao, e a cor do P. BEST.
+    // 100% = nada muda (o cartao nem ganha transformacao). Texto e foto crescem por LayoutTransform na PARTE (nao no cartao
+    // todo), entao o painel em volta abre espaco: nada fica cortado nem por cima.
+    public static class PartesCartao
+    {
+        public const int Min = 50, Max = 200, Padrao = 100;
+        public static int Limitar(int p) => Math.Max(Min, Math.Min(Max, p));
+        public static double Texto => Limitar(DBDOverlay.Properties.Settings.Default.StreakTextoTamanho) / 100.0;
+        public static double Foto => Limitar(DBDOverlay.Properties.Settings.Default.StreakFotoTamanho) / 100.0;
+
+        // 8 cores prontas pro P. BEST (nomes provisorios, a Maria revisa)
+        public static readonly string[] Nomes = { "Amarelo", "Vermelho", "Laranja", "Verde", "Ciano", "Azul", "Roxo", "Rosa" };
+        public static readonly string[] Cores = { "#EABD54", "#B3121F", "#E8731A", "#2E9E4F", "#1BA6B8", "#2F6FE0", "#7E4BD0", "#D9437F" };
+
+        // "#RRGGBB" (o # e opcional, espacos fora); qualquer outra coisa: null (= a cor padrao do layout)
+        public static Color? LerCor(string texto)
+        {
+            var t = (texto ?? "").Trim().TrimStart('#');
+            if (t.Length != 6 || !Regex.IsMatch(t, "^[0-9A-Fa-f]{6}$")) return null;
+            return Color.FromRgb(Convert.ToByte(t.Substring(0, 2), 16), Convert.ToByte(t.Substring(2, 2), 16), Convert.ToByte(t.Substring(4, 2), 16));
+        }
+
+        public static string Hex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
+
+        // WCAG 2.x: luminancia relativa e contraste (1 a 21)
+        public static double Luminancia(Color c)
+        {
+            double L(byte v) { var s = v / 255.0; return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4); }
+            return 0.2126 * L(c.R) + 0.7152 * L(c.G) + 0.0722 * L(c.B);
+        }
+
+        public static double Contraste(Color a, Color b)
+        {
+            double la = Luminancia(a), lb = Luminancia(b);
+            return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
+        }
+
+        public const double ContrasteMin = 4.5;
+
+        // A letra do selo sobre 'fundo': a clara ou a escura do layout, a de MAIS contraste; se nem ela chega a 4,5, branco ou
+        // preto puro (o par que mais contrasta com qualquer cor)
+        public static Color Letra(Color fundo, Color clara, Color escura)
+        {
+            var melhor = Contraste(fundo, clara) >= Contraste(fundo, escura) ? clara : escura;
+            if (Contraste(fundo, melhor) >= ContrasteMin) return melhor;
+            return Contraste(fundo, Colors.White) >= Contraste(fundo, Colors.Black) ? Colors.White : Colors.Black;
+        }
+
+        public static void Escalar(FrameworkElement e, double k) { if (k != 1) e.LayoutTransform = new ScaleTransform(k, k); }
+    }
+
+    public abstract class CartaoBRBase : Grid
     {
         public string EstadoRetrato { get; protected set; } = "oculto";
         public FrameworkElement RetratoParte { get; protected set; }
@@ -281,7 +332,7 @@ namespace DBDOverlay.UI.Windows.Overlays
         public override string Layout => EstiloOverlay.Classico;
         public const double FatorPeca = 1.5603; // 3h-7b: px do desenho -> px de 1080p (caixa 116 -> 181 da referencia)
 
-        public CartaoBRClassico(int atual, int recorde, Killer k, string arquivo, BitmapSource img, bool contador, bool retrato)
+        public CartaoBRClassico(int atual, int recorde, Killer k, string arquivo, BitmapSource img, bool contador, bool retrato, double texto = 1, double foto = 1)
         {
             Normalizar(ref contador, ref retrato);
             var linha = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(20) };
@@ -308,13 +359,30 @@ namespace DBDOverlay.UI.Windows.Overlays
             mold.Children.Add(nomeFundo);
             NomeTexto = PecasBR.Texto(PecasBR.NomeCurto(k), 16.5, FontWeights.Bold, Colors.White);
             NomeTexto.VerticalAlignment = VerticalAlignment.Bottom; NomeTexto.Margin = new Thickness(0, 0, 0, 29);
-            NomeTexto.MaxWidth = 104; NomeTexto.TextTrimming = TextTrimming.CharacterEllipsis;
+            NomeTexto.MaxWidth = 104; NomeTexto.TextTrimming = TextTrimming.CharacterEllipsis;
+            {
+                // 3h-9b: o nome mora dentro do circulo (que cresce com a foto) mas segue o tamanho do TEXTO; nunca passa da faixa de 104
+                bool cem = texto == 1 && foto == 1;
+                if (!cem) NomeTexto.FontSize = 16.5 * texto / foto;
+                var livre = new TextBlock { Text = NomeTexto.Text, FontFamily = NomeTexto.FontFamily, FontSize = NomeTexto.FontSize, FontWeight = NomeTexto.FontWeight };
+                livre.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); // sem o MaxWidth (com ele a medida nunca passa de 104)
+                // 3h-9c: a 100% so encolhe o nome que hoje sai cortado (passa dos 104 do MaxWidth, onde a reticencia aparece);
+                // o resto fica igual ao de antes, pixel por pixel
+                if (livre.DesiredSize.Width > (cem ? 104 : 103)) NomeTexto.FontSize *= 103 / livre.DesiredSize.Width;
+            }
             mold.Children.Add(PecasBR.SombraAtras(NomeTexto, PecasBR.Brilho(PaletaBR.Destaque, 10, 1))); // 3h-8b: brilho atras, letra nitida
             mold.Children.Add(NomeTexto);
             var faisca = new Ellipse { Width = 7, Height = 7, Fill = Brushes.White, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(134, 36, 0, 0), Effect = PecasBR.Brilho(Colors.White, 12, 1) };
             mold.Children.Add(faisca);
-            col.Children.Add(mold);
+            if (foto != 1)
+            {
+                // 3h-9b: a foto cresce com o halo e o arco; a margem negativa (o halo passa do circulo) e a borda acompanham
+                PartesCartao.Escalar(mold, foto);
+                mold.Margin = new Thickness(-18 * foto);
+                linha.Margin = new Thickness(20 + 18 * Math.Max(0, foto - 1));
+            }
+            col.Children.Add(mold);
             Perks = PecasBR.LugarPerks(38);
             col.Children.Add(Perks);
             RetratoParte = col;
@@ -329,8 +397,9 @@ namespace DBDOverlay.UI.Windows.Overlays
             rc.Margin = new Thickness(16, 0, 0, 0);
             placar.Children.Add(rc);
             SequenciaNumero = sn; RecordeNumero = rn;
-            PlacarParte = placar;
-            placar.Visibility = contador ? Visibility.Visible : Visibility.Collapsed;
+            PlacarParte = placar;
+            PartesCartao.Escalar(placar, texto); // 3h-9b
+            placar.Visibility = contador ? Visibility.Visible : Visibility.Collapsed;
             linha.Children.Add(placar);
         }
 
@@ -379,7 +448,7 @@ namespace DBDOverlay.UI.Windows.Overlays
         public override string Layout => EstiloOverlay.Lateral;
         public const double FatorPeca = 1.85; // 3h-7b: px do desenho -> px de 1080p (barra 54 -> 100 da referencia)
 
-        public CartaoBRLateral(int atual, int recorde, Killer k, string arquivo, BitmapSource img, bool contador, bool retrato)
+        public CartaoBRLateral(int atual, int recorde, Killer k, string arquivo, BitmapSource img, bool contador, bool retrato, double texto = 1, double foto = 1)
         {
             Normalizar(ref contador, ref retrato);
             var col = new StackPanel { Margin = new Thickness(16) };
@@ -400,6 +469,7 @@ namespace DBDOverlay.UI.Windows.Overlays
             nomeComSombra.Children.Add(PecasBR.SombraAtras(NomeTexto, PecasBR.Brilho(Colors.Black, 6, 0.9)));
             nomeComSombra.Children.Add(NomeTexto);
             cab.Children.Add(nomeComSombra);
+            PartesCartao.Escalar(comBrilho, foto); PartesCartao.Escalar(nomeComSombra, texto); // 3h-9b
             RetratoParte = cab;
             cab.Visibility = retrato ? Visibility.Visible : Visibility.Collapsed;
             col.Children.Add(cab);
@@ -411,8 +481,9 @@ namespace DBDOverlay.UI.Windows.Overlays
             r2.Margin = new Thickness(0, 11, 0, 0);
             placar.Children.Add(r2);
             SequenciaNumero = sn; RecordeNumero = rn;
-            PlacarParte = placar;
-            placar.Visibility = contador ? Visibility.Visible : Visibility.Collapsed;
+            PlacarParte = placar;
+            PartesCartao.Escalar(placar, texto); // 3h-9b
+            placar.Visibility = contador ? Visibility.Visible : Visibility.Collapsed;
             col.Children.Add(placar);
 
             Perks = PecasBR.LugarPerks(38);

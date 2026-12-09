@@ -8,8 +8,12 @@ using DBDOverlay.Core.Windows;
 using DBDOverlay.Properties;
 using DBDOverlay.UI.Tabs;
 using System;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Input;
 using Application = System.Windows.Application;
 using Logger = DBDOverlay.Core.Utils.Logger;
@@ -30,6 +34,12 @@ namespace DBDOverlay.UI.Windows
         public MainWindow()
         {
             InitializeComponent();
+            Core.Utils.Rodinha.Ligar(); // 3h-9a (item 5): rolagem de dentro no fim passa a rodinha pra pagina
+            RestaurarJanela();          // 3h-9a (item 5): tamanho e estado da ultima vez, dentro da tela
+            SourceInitialized += (s, e) => HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(Gancho);
+            Loaded += (s, e) => { retInicial = TextoJanela(); maxInicial = WindowState == WindowState.Maximized; };
+            StateChanged += (s, e) => GlifoMax();
+            GlifoMax();
 
             mapOverlayTab = new MapOverlayTabView();
             killerOverlayTab = new KillerOverlayTabView();
@@ -107,6 +117,103 @@ namespace DBDOverlay.UI.Windows
         private void MinButtonClick(object sender, RoutedEventArgs e)
         {
             WindowState = WindowState.Minimized;
+        }
+
+        // ---------- 3h-9a (item 5): janela redimensionavel pela borda, maximizar, tamanho guardado ----------
+        private void MaxButtonClick(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        }
+
+        private void GlifoMax() => Max.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
+
+        // Tamanho e estado salvos: formato errado ou fora de toda tela = o padrao (940x580 no meio); menor que o minimo sobe
+        // pro minimo; maior que a tela desce pra tela; e a janela inteira cai dentro da tela (PosicaoSalva.DentroDaTela)
+        private void RestaurarJanela()
+        {
+            var s = Settings.Default;
+            if (Core.Utils.PosicaoSalva.Ler(s.JanelaPrincipalRect, "janela principal", out var r))
+            {
+                double w = Math.Max(MinWidth, r.Width), h = Math.Max(MinHeight, r.Height);
+                var de = new Rect(r.X, r.Y, r.Width, r.Height);
+                Rect? tela = null; double area = -1;
+                foreach (var t in Core.Utils.PosicaoSalva.Telas())
+                {
+                    var i = Rect.Intersect(de, t); var a = i.IsEmpty ? 0 : i.Width * i.Height;
+                    if (a > area) { area = a; tela = t; }
+                }
+                if (tela.HasValue) { w = Math.Max(MinWidth, Math.Min(w, tela.Value.Width)); h = Math.Max(MinHeight, Math.Min(h, tela.Value.Height)); }
+                var d = Core.Utils.PosicaoSalva.DentroDaTela(new Rect(r.X, r.Y, w, h), de);
+                WindowStartupLocation = WindowStartupLocation.Manual;
+                Left = d.X; Top = d.Y; Width = w; Height = h;
+            }
+            if (s.JanelaPrincipalMaximizada) WindowState = WindowState.Maximized;
+        }
+
+        private string retInicial; private bool maxInicial;
+        private string TextoJanela()
+        {
+            var b = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
+            return b.IsEmpty ? null : $"{Math.Round(b.X)},{Math.Round(b.Y)},{Math.Round(b.Width)},{Math.Round(b.Height)}";
+        }
+
+        // Guarda so se mudou desde que abriu (abrir e fechar sem mexer nao grava a configuracao)
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            base.OnClosing(e);
+            if (e.Cancel) return;
+            try
+            {
+                var texto = TextoJanela();
+                bool max = WindowState == WindowState.Maximized;
+                if (texto == null || (texto == retInicial && max == maxInicial)) return;
+                Settings.Default.JanelaPrincipalRect = texto;
+                Settings.Default.JanelaPrincipalMaximizada = max;
+                Settings.Default.Save();
+                Logger.Info("Janela principal guardada: " + texto + (max ? " (maximizada)" : ""));
+            }
+            catch (Exception ex) { Logger.Warn("Janela principal: nao deu pra guardar o tamanho (" + ex.GetType().Name + ": " + ex.Message + ")"); }
+        }
+
+        private const int WM_GETMINMAXINFO = 0x24, WM_NCHITTEST = 0x84, BordaDip = 6;
+        [StructLayout(LayoutKind.Sequential)] private struct Ponto { public int X, Y; }
+        [StructLayout(LayoutKind.Sequential)] private struct MinMax { public Ponto Reservado, MaxSize, MaxPosition, MinTrack, MaxTrack; }
+        [StructLayout(LayoutKind.Sequential)] private struct Ret { public int Left, Top, Right, Bottom; }
+        [StructLayout(LayoutKind.Sequential)] private class InfoMonitor { public int Tamanho = Marshal.SizeOf(typeof(InfoMonitor)); public Ret Monitor, Trabalho; public int Flags; }
+        [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hwnd, int flags);
+        [DllImport("user32.dll")] private static extern bool GetMonitorInfo(IntPtr monitor, [In, Out] InfoMonitor info);
+        [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out Ret r);
+
+        private IntPtr Gancho(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg == WM_GETMINMAXINFO)
+            {
+                // Sem moldura do Windows, maximizar cobria a barra de tarefas: o maximo e a area de trabalho do monitor.
+                // O minimo (940x580 em DIP) vai junto, em px, porque este gancho responde a mensagem inteira
+                var mm = (MinMax)Marshal.PtrToStructure(lParam, typeof(MinMax));
+                var mon = MonitorFromWindow(hwnd, 2); var info = new InfoMonitor();
+                if (mon != IntPtr.Zero && GetMonitorInfo(mon, info))
+                {
+                    mm.MaxPosition.X = info.Trabalho.Left - info.Monitor.Left; mm.MaxPosition.Y = info.Trabalho.Top - info.Monitor.Top;
+                    mm.MaxSize.X = info.Trabalho.Right - info.Trabalho.Left; mm.MaxSize.Y = info.Trabalho.Bottom - info.Trabalho.Top;
+                }
+                var k = VisualTreeHelper.GetDpi(this);
+                mm.MinTrack.X = (int)Math.Ceiling(MinWidth * k.DpiScaleX); mm.MinTrack.Y = (int)Math.Ceiling(MinHeight * k.DpiScaleY);
+                Marshal.StructureToPtr(mm, lParam, true);
+                handled = true;
+            }
+            else if (msg == WM_NCHITTEST && WindowState == WindowState.Normal && GetWindowRect(hwnd, out var r))
+            {
+                // Borda de 6 DIP em volta: o Windows redimensiona como numa janela com moldura
+                long lp = lParam.ToInt64();
+                int x = (short)(lp & 0xFFFF), y = (short)((lp >> 16) & 0xFFFF);
+                var k = VisualTreeHelper.GetDpi(this);
+                int b = Math.Max(1, (int)Math.Round(BordaDip * k.DpiScaleX));
+                bool esq = x < r.Left + b, dir = x >= r.Right - b, cima = y < r.Top + b, baixo = y >= r.Bottom - b;
+                int hit = cima && esq ? 13 : cima && dir ? 14 : baixo && esq ? 16 : baixo && dir ? 17 : esq ? 10 : dir ? 11 : cima ? 12 : baixo ? 15 : 0;
+                if (hit != 0) { handled = true; return (IntPtr)hit; }
+            }
+            return IntPtr.Zero;
         }
 
         private void MainWindow_LocationChanged(object sender, EventArgs e)

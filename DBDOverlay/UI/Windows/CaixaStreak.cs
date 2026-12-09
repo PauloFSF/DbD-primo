@@ -119,11 +119,17 @@ namespace DBDOverlay.UI.Windows
             return tb;
         }
 
+        public const double FolgaBotao = 14; // 3h-9d: espaco minimo entre o texto do botao e a borda, de cada lado
+
         private Button Botao(string texto, double largura)
         {
             var b = new Button { Content = texto, Width = largura, Height = 30, FontSize = 14, Margin = new Thickness(8, 0, 0, 0) };
             if (TryFindResource("ButtonStyle") is Style s) b.Style = s;
             if (TryFindResource("CfgTextoBrush") is Brush t) b.Foreground = t;
+            // 3h-9d: largura fixa deixava o texto comprido encostar na borda; mede o texto com a fonte do botao e deixa 14 de cada lado
+            var medida = new TextBlock { Text = texto, FontFamily = b.FontFamily, FontSize = b.FontSize, FontWeight = b.FontWeight, FontStyle = b.FontStyle };
+            medida.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            b.Width = Math.Max(largura, Math.Ceiling(medida.DesiredSize.Width) + 2 * FolgaBotao);
             return b;
         }
 
@@ -165,6 +171,10 @@ namespace DBDOverlay.UI.Windows
         }
 
         public static void AbrirSet() => Mostrar(new CaixaStreak(true, null));
+
+        // 3h-9c: Enter cancela (o botao padrao e o Cancelar, como nas outras perguntas)
+        public static bool ConfirmarDesinstalar() =>
+            Mostrar(new CaixaStreak(false, Core.Utils.Desinstalador.TextoConfirmar(), "Desinstalar", "Apagar e fechar"));
 
         public static bool ConfirmarZerarRecorde() =>
             Mostrar(new CaixaStreak(false, TextoZerarRecorde()));

@@ -18,7 +18,9 @@ namespace DBDOverlay.Core.WindowControllers.KillerOverlay
     // A contagem e o timer moram em Partida.cs; aqui so tem tela.
     public class KillerOverlayController
     {
-        public bool CanBeMoved { get; set; } = false;
+        private bool canBeMoved;
+        // 3h-9c: com "Ocultar na minha tela" ligado, o overlay em Mover aparece; mudou, reaplica a opacidade
+        public bool CanBeMoved { get => canBeMoved; set { if (canBeMoved == value) return; canBeMoved = value; global::DBDOverlay.Core.Utils.EscalaOverlay.ReaplicarTodas(); } }
         private static KillerOverlayController instance;
         private static KillerOverlayWindow killerOverlay;
         private static KillerOverlayWindow killerOverlayWindow;

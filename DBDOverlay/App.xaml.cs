@@ -108,6 +108,8 @@ namespace DBDOverlay
                 return;
             }
             if (ModoTeste3h8c2.Tentar(e.Args)) { Shutdown(0); return; } // 3h-8c parte 2 (achado 6), mesma regra
+            if (ModoTeste3h9b.Tentar(e.Args)) { Shutdown(0); return; } // 3h-9b, mesma regra
+            if (ModoTeste3h9cNomes.Tentar(e.Args)) { Shutdown(0); return; } // 3h-9c (item 3), mesma regra
             ModoTeste.LerDiag(e.Args);
 
             instanciaUnica = new Mutex(true, NomeApp.MutexInstancia, out donoDoMutex);
@@ -227,6 +229,9 @@ namespace DBDOverlay
             ModoTeste.RodarDiag3h8c3(); // 3h-8c parte 3: so com --diag-layout-ida-volta
             ModoTeste.RodarDiagErros(); // 3h-8c: so com --diag-excecao-repetida / --diag-erro-ui
             ModoTeste3h8c2.Rodar(); // 3h-8c parte 2: so com --diag-escala-no-ranking / --diag-layout-no-ranking
+            ModoTeste3h9a.Rodar(); // 3h-9a: so com --diag-mudanca-no-ranking / --diag-rodinha
+            ModoTeste3h9b.Rodar(); // 3h-9b: so com --diag-ranking-3h9b
+            ModoTeste3h9c.Rodar(); // 3h-9c: so com --diag-desinstalar / --diag-mover-oculto
         }
 
         private void HandleSidePanel()

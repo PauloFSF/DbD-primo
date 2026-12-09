@@ -9,6 +9,8 @@
              d:DesignHeight="400" d:DesignWidth="500"
              Background="Transparent">
 
+    <!-- 3h-9a (item 5): a pagina rola quando nao cabe (janela no tamanho minimo) -->
+    <ScrollViewer x:Name="ConfigScroll" VerticalScrollBarVisibility="Auto" Style="{StaticResource ScrollViewerStyle}">
     <StackPanel x:Name="ConfigRaiz">
         <TextBlock Text="Idioma do jogo"
                    Foreground="{StaticResource CfgTextoBrush}"
@@ -258,6 +260,35 @@
                        Style="{StaticResource ToggleButtonStyle}"
                        Checked="HideOverlays_Checked"
                        Unchecked="HideOverlays_Unchecked"/>
+
+            <!-- 3h-9a (item 6): atalhos fora do jogo (Alt+Tab); desligado = como sempre foi, so com o jogo na frente -->
+            <TextBlock Grid.Row="1" Margin="0,12,0,0"
+                       Text="Atalhos funcionam fora do jogo (Alt+Tab)"
+                       ToolTip="Ligado, as teclas dos atalhos ficam com o Overlay Primo o tempo todo e param de funcionar nos outros programas."
+                       Style="{StaticResource TextBlockStyle}"/>
+
+            <custom:CustomToggleButton x:Name="AtalhosForaDoJogoButton"
+                       Grid.Row="1"
+                       Grid.Column="1"
+                       Margin="0,12,0,0"
+                       HorizontalAlignment="Center"
+                       Style="{StaticResource ToggleButtonStyle}"
+                       Checked="AtalhosForaDoJogo_Checked"
+                       Unchecked="AtalhosForaDoJogo_Unchecked"/>
+        </Grid>
+
+        <!-- 3h-9c (item 9): desinstalar = apaga os dados do programa, fecha e abre a pasta dele (o exe nao se apaga sozinho) -->
+        <Grid Margin="0,24,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.48*"/>
+                <ColumnDefinition Width="0.52*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Desinstalar o programa"
+                       ToolTip="Apaga as configurações e as imagens do OBS deste programa, fecha e abre a pasta dele. Depois é só apagar a pasta."
+                       Style="{StaticResource TextBlockStyle}"/>
+            <Button x:Name="DesinstalarButton" Grid.Column="1" Style="{StaticResource ButtonStyle}" Content="Desinstalar" FontSize="14"
+                    Foreground="{StaticResource CfgTextoBrush}" HorizontalAlignment="Center" Width="110" Height="30" Click="Desinstalar_Click"/>
         </Grid>
     </StackPanel>
+    </ScrollViewer>
 </UserControl>

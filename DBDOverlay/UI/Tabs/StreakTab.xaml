@@ -334,6 +334,53 @@
                         </StackPanel>
                     </DockPanel>
                 </Border>
+                <!-- 3h-9b (itens 3, 7 e 8): textos provisorios, a Maria revisa -->
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Slider x:Name="TextoSlider" Width="170" Minimum="50" Maximum="200" SmallChange="1" LargeChange="5" TickFrequency="1"
+                                    IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="Texto_ValueChanged"
+                                    Style="{StaticResource Horizontal_Slider}"/>
+                            <TextBlock x:Name="TextoTextBlock" Width="48" Margin="10,0,0,0" FontSize="14" VerticalAlignment="Center" TextAlignment="Right"
+                                       Foreground="{StaticResource CfgTextoBrush}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Tamanho do texto" Style="{StaticResource CfgRotuloStyle}" ToolTip="Nome, números e etiquetas do cartão, nos 4 layouts. Separado do tamanho do cartão. De 50% a 200%"/>
+                            <TextBlock Text="100% = como sempre foi" Style="{StaticResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Slider x:Name="FotoSlider" Width="170" Minimum="50" Maximum="200" SmallChange="1" LargeChange="5" TickFrequency="1"
+                                    IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="Foto_ValueChanged"
+                                    Style="{StaticResource Horizontal_Slider}"/>
+                            <TextBlock x:Name="FotoTextBlock" Width="48" Margin="10,0,0,0" FontSize="14" VerticalAlignment="Center" TextAlignment="Right"
+                                       Foreground="{StaticResource CfgTextoBrush}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Tamanho da foto" Style="{StaticResource CfgRotuloStyle}" ToolTip="Retrato do killer no cartão, nos 4 layouts. Separado do tamanho do cartão e do texto. De 50% a 200%"/>
+                            <TextBlock Text="100% = como sempre foi" Style="{StaticResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <StackPanel x:Name="CorPBPainel" Orientation="Horizontal" VerticalAlignment="Center"/>
+                            <TextBox x:Name="CorPBTextBox" Width="84" Height="30" Margin="6,0,0,0" FontSize="14" TextAlignment="Center" MaxLength="7"
+                                     VerticalAlignment="Center" Style="{StaticResource TextBoxInputStyle}" LostFocus="CorPB_Gravar" KeyDown="CorPB_KeyDown"
+                                     ToolTip="Cor livre no formato #RRGGBB (Enter grava)"/>
+                            <Button Style="{StaticResource ButtonStyle}" Content="Padrão" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                                    Width="70" Height="30" Margin="6,0,0,0" Click="CorPBPadrao_Click"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Cor do P. BEST" Style="{StaticResource CfgRotuloStyle}" ToolTip="Cor da etiqueta P. BEST do Compacto. A letra fica clara ou escura sozinha, pra continuar legível. Padrão = a cor do layout"/>
+                            <TextBlock Text="Padrão = a cor do layout" Style="{StaticResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
                 <Border Style="{StaticResource CfgLinhaUltimaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
