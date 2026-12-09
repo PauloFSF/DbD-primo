@@ -2,13 +2,38 @@
 
 [![Baixar o Overlay Primo](https://img.shields.io/badge/BAIXAR-Overlay%20Primo%20%28Windows%29-9F1425?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/PauloFSF/DbD-primo/releases/latest/download/OverlayPrimo.zip)
 
-**Como usar:** clique no botao acima, descompacte o zip em qualquer pasta e abra `OverlayPrimo.exe` (precisa do Windows 10 ou 11; o .NET Framework 4.8 ja vem no Windows). Na primeira vez o Windows pode mostrar "O Windows protegeu o computador": clique em "Mais informacoes" e depois em "Executar assim mesmo". No jogo, use o modo de tela **Tela cheia em janela** (Windowed Fullscreen).
+Overlay em portugues pro Dead by Daylight: mostra o mapa da partida na tela, conta o streak de vitorias de killer com o recorde, tem placar de duelo X1 e fila de pedidos, e exporta tudo como imagem pro OBS.
 
-> **Overlay Primo** (fork em portugues do dbd-overlay). Projeto de fa, **nao oficial**, sem afiliacao, autorizacao ou patrocinio da Behaviour Interactive. Gratuito: sem venda e sem pedido de doacao.
->
-> **Licenca:** a Apache-2.0 (`LICENSE`, `NOTICE`) cobre **so o codigo**. Os retratos dos killers em `DBDOverlay/Retratos/` nao sao deste projeto: ©2026 and BEHAVIOUR and other related trademarks and logos belong to Behaviour Interactive Inc. All rights reserved. Os personagens licenciados pertencem aos respectivos donos. Origem e hash de cada imagem em `DBDOverlay/Retratos/CREDITOS_RETRATOS.md`.
+## Como usar
 
-# DBD Overlay
+1. Clique no botao **BAIXAR** acima.
+2. Descompacte o zip em qualquer pasta.
+3. Abra `OverlayPrimo.exe` (Windows 10 ou 11; o .NET Framework 4.8 ja vem no Windows).
+4. No jogo, use o modo de tela **Tela cheia em janela** (Windowed Fullscreen), pra o overlay ficar por cima.
+
+## E seguro?
+
+Sim. O codigo inteiro esta aqui, aberto, e qualquer pessoa pode ler e compilar.
+
+- **Nao usa a internet.** O programa nao envia nem baixa nada. Nao tem atualizador automatico, conta, login nem coleta de dados.
+- **Nao mexe no jogo.** Nao le a memoria do jogo nem injeta nada nele. So tira print de um pedaco da tela e le o texto (OCR, com o Tesseract) pra reconhecer o mapa e os ganchos da partida. Quando voce le o mapa pelo atalho, o ultimo print do nome do mapa fica guardado na pasta `Images` do proprio programa, pra conferencia. Nada sai do seu PC.
+- **Nao grava o que voce digita.** Os atalhos de teclado sao registrados no Windows do jeito padrao (RegisterHotKey): o programa so fica sabendo quando voce aperta os atalhos dele.
+- **Nao precisa de administrador** e nao instala nada: apagar a pasta remove o programa. As configuracoes ficam na sua pasta de usuario do Windows.
+- **ReShade e opcional.** So se voce apontar a pasta de filtros do ReShade, o programa troca o arquivo de filtro (`.ini`) conforme o mapa, dentro dessa pasta. Sem isso, ele nao toca no ReShade.
+- **O aviso azul do Windows** ("O Windows protegeu o computador") aparece porque o programa nao tem assinatura digital, um certificado pago. E comum em projeto gratuito e pequeno. Pra abrir, clique em "Mais informacoes" e depois em "Executar assim mesmo".
+- O unico link que o programa abre e o do projeto original, na aba Sobre, e so quando voce clica.
+
+## Licenca e creditos
+
+Projeto de fa, **nao oficial**, sem afiliacao, autorizacao ou patrocinio da Behaviour Interactive. Gratuito: sem venda e sem pedido de doacao. Baseado no [dbd-overlay](https://github.com/H4RDC0RN/dbd-overlay) de H4RDC0RN.
+
+A Apache-2.0 (`LICENSE`, `NOTICE`) cobre **so o codigo**. Os retratos dos killers em `DBDOverlay/Retratos/` nao sao deste projeto: ©2026 and BEHAVIOUR and other related trademarks and logos belong to Behaviour Interactive Inc. All rights reserved. Os personagens licenciados pertencem aos respectivos donos. Origem e hash de cada imagem em `DBDOverlay/Retratos/CREDITOS_RETRATOS.md`.
+
+---
+
+## Texto do projeto original (em ingles)
+
+### DBD Overlay
 **DBD Overlay** is an application to automatically recognize current map in Dead by Daylight and put corresponding map overlay on top of your screen. Some new features also will be added in near feature.
 ## Features
 - **Auto mode** (set map overlay automatically)

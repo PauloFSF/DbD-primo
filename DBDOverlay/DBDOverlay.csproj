@@ -21,6 +21,10 @@
     <AssemblyVersion>1.3.8</AssemblyVersion>
     <FileVersion>1.3.8</FileVersion>
   </PropertyGroup>
+  <!-- versao publicada no GitHub: dotnet build -c Release -p:Publico=true (tira o codigo de teste que simula tecla) -->
+  <PropertyGroup Condition="'$(Publico)' == 'true'">
+    <DefineConstants>$(DefineConstants);PUBLICO</DefineConstants>
+  </PropertyGroup>
   
   <ItemGroup>
     <None Remove="Images\App\align-horizontal.png" />

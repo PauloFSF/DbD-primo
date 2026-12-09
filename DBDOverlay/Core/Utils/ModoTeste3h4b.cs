@@ -195,6 +195,7 @@ namespace DBDOverlay.Core.Utils
             Mandar(HotKeyType.StreakZerarRecorde, "StreakZerarRecorde");
             L(o, "zerar_tela_ok", $"{c.Streak.Atual} {c.Streak.Recorde}");
 
+#if !PUBLICO   // so nos testes locais: a versao publicada (Publico=true) nao leva tecla simulada
             // tecla de verdade (SendInput), como o usuario aperta com o app minimizado. So se o atalho e nosso agora:
             // registrado, o Windows entrega a combinacao ao app e ela nao chega na janela que estiver na frente.
             if (!Livre(Mod("StreakSet"), Tec("StreakSet")) && Mod("StreakSet") == 4 && Tec("StreakSet") == 117)
@@ -205,6 +206,7 @@ namespace DBDOverlay.Core.Utils
                 L(o, "set_tecla_real_fechou", CaixaStreak.Aberta == null);
             }
             else L(o, "set_tecla_real_abriu", "pulado");
+#endif
 
             HotKeysController.UnregisterAllHotKeys();
             L(o, "livre_depois_de_soltar", Livres());
@@ -273,6 +275,7 @@ namespace DBDOverlay.Core.Utils
         [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
         private const int WM_HOTKEY = 0x0312;
 
+#if !PUBLICO   // so nos testes locais
         [StructLayout(LayoutKind.Sequential)] private struct KEYBDINPUT { public ushort wVk, wScan; public uint dwFlags, time; public IntPtr dwExtraInfo; }
         [StructLayout(LayoutKind.Sequential)] private struct MOUSEINPUT { public int dx, dy; public uint mouseData, dwFlags, time; public IntPtr dwExtraInfo; }
         [StructLayout(LayoutKind.Explicit)] private struct UNIAO { [FieldOffset(0)] public MOUSEINPUT mi; [FieldOffset(0)] public KEYBDINPUT ki; }
@@ -286,6 +289,7 @@ namespace DBDOverlay.Core.Utils
             var seq = new[] { K(mod, false), K(vk, false), K(vk, true), K(mod, true) };
             SendInput((uint)seq.Length, seq, Marshal.SizeOf(typeof(INPUT)));
         }
+#endif
 
         private static bool Livre(uint mod, uint tecla)
         {
