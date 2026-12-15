@@ -17,7 +17,7 @@ Overlay em portugues pro Dead by Daylight: mostra o mapa da partida na tela, con
 - **Streak e retrato:**
   - *Esconder da minha tela*: some da sua tela e a live continua mostrando. O mapa continua na sua tela. (E a mesma opcao *So no OBS* das Configuracoes.)
   - *Tamanho do texto* e *Tamanho da foto* (50% a 200%) e *Cor do BEST* (8 cores prontas ou uma cor sua; a letra se ajusta pra continuar legivel).
-- **Fila de pedidos:** digite parte do nome pra escolher o killer da fila (nao muda o killer do streak) e use **-** e **+** pra contar os jogos feitos.
+- **Fila de pedidos:** clique na foto do killer pra escolher o killer da fila, ou digite parte do nome pra achar mais rapido (nao muda o killer do streak). Use **-** e **+** pra contar os jogos feitos.
 - **Mover o overlay:** da pra encostar na borda e ate sair um pouco da tela; sempre sobra um pedaco pra pegar de volta. O ranking tem lugar proprio, separado do cartao.
 - **Atalhos funcionam fora do jogo (Alt+Tab)** (Configuracoes): vem desligado.
 - **Versao nova:** baixe e descompacte em qualquer pasta. Na primeira vez, ela traz o streak, os recordes, os atalhos e as posicoes da versao que voce ja usava.

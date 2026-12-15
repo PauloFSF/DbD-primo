@@ -147,19 +147,17 @@ namespace DBDOverlay.UI.Tabs
             return new Border { Style = (Style)FindResource("CfgLinhaStyle"), Child = dp };
         }
 
+        // 3h-10d: a mesma grade de retratos do cartao Killer (CriarCartao), na mesma ordem e sem o "Sem killer";
+        // o clique escolhe so o killer da fila (FilaEscolhido), nunca o do streak
         private void MontarListaFila()
         {
             FilaKillersPanel.Children.Clear(); filaKillers.Clear();
-            foreach (var k in Killers.Todos.OrderBy(k => k.NomeExibido, StringComparer.CurrentCultureIgnoreCase))
+            var pasta = StreakController.Instance.PastaRetratos;
+            foreach (var k in Killers.Todos)
             {
-                var b = new Button
-                {
-                    Content = k.NomeExibido, Tag = k.Slug, Name = "FilaKiller", FontSize = 13, Height = 28, Margin = new Thickness(0, 0, 6, 2),
-                    HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 0, 8, 0), BorderThickness = new Thickness(2),
-                    Foreground = (Brush)FindResource("CfgTextoBrush"), ToolTip = k.NaLista,
-                };
-                if (TryFindResource("FilaKillerStyle") is Style st) b.Style = st; // 3h-10c: o molde com borda (a marca aparece)
-                b.Click += (o, e) => EscolherNaFila((string)((Button)o).Tag);
+                var b = CriarCartao(k.Slug, k.NomeExibido, Killers.ProcurarRetrato(pasta, k), Killers.NomesEmIngles ? k.NomePt : k.NomeEn,
+                                    (o, e) => EscolherNaFila((string)((Button)o).Tag));
+                b.Name = "FilaKiller";
                 filaKillers.Add(b); FilaKillersPanel.Children.Add(b);
             }
             BuscarNaFila(false);
@@ -174,7 +172,14 @@ namespace DBDOverlay.UI.Tabs
 
         private void MarcarFila()
         {
-            foreach (var b in filaKillers) b.BorderBrush = (string)b.Tag == FilaEscolhido ? MarcaBrush : SemMarcaBrush;
+            Button marcado = null;
+            foreach (var b in filaKillers)
+            {
+                bool sim = (string)b.Tag == FilaEscolhido;
+                b.BorderBrush = sim ? MarcaBrush : SemMarcaBrush;
+                if (sim) marcado = b;
+            }
+            RolarAte(FilaKillersScroll, FilaKillersPanel, marcado);
             var k = Killers.PorSlug(FilaEscolhido);
             FilaEscolhidoTextBlock.Text = k == null ? "Killer da fila: nenhum (escolha na lista)" : $"Killer da fila: {k.NomeExibido}";
         }
@@ -207,7 +212,7 @@ namespace DBDOverlay.UI.Tabs
             KillerComboBox.SelectedIndex = Killers.Indice(Settings.Default.RetratoKiller) + 1;
             carregando = antes;
             ArquivoTextBlock.Text = TextoArquivo(c.Killer, c.PastaRetratos, c.ArquivoRetrato);
-            if (c.PastaRetratos != pastaDaGrade) MontarGrade();
+            if (c.PastaRetratos != pastaDaGrade) { MontarGrade(); MontarListaFila(); } // 3h-10d: a grade da fila le a mesma pasta
             MarcarGrade();
             if (!WRTextBox.IsKeyboardFocused) WRTextBox.Text = c.WRDe(c.Killer)?.ToString() ?? string.Empty;
             WRTextBox.IsEnabled = c.Killer != null;
@@ -241,6 +246,14 @@ namespace DBDOverlay.UI.Tabs
 
         private void Adicionar(string slug, string nome, string arquivo, string nomeCartao)
         {
+            var b = CriarCartao(slug, nome, arquivo, nomeCartao, Cartao_Click);
+            cartoes.Add(b);
+            GradePanel.Children.Add(b);
+        }
+
+        // 3h-10d: o cartao (retrato + nome embaixo; sem arquivo, o nome no lugar da foto) e o mesmo nas duas grades, a do streak e a da fila
+        private Button CriarCartao(string slug, string nome, string arquivo, string nomeCartao, RoutedEventHandler clique)
+        {
             var miolo = new Grid { Width = RetratoPx, Height = RetratoPx };
             miolo.Background = new RadialGradientBrush(PaletaBR.RetratoCentro, PaletaBR.RetratoBorda);
             var img = arquivo == null ? null : Carregar(arquivo);
@@ -264,9 +277,8 @@ namespace DBDOverlay.UI.Tabs
                 Cursor = System.Windows.Input.Cursors.Hand, ToolTip = slug.Length == 0 ? "Sem killer: o overlay mostra só o streak" : nome + " (" + nomeCartao + ")",
                 Focusable = false,
             };
-            b.Click += Cartao_Click;
-            cartoes.Add(b);
-            GradePanel.Children.Add(b);
+            b.Click += clique;
+            return b;
         }
 
         private static BitmapImage Carregar(string arquivo)
@@ -299,12 +311,17 @@ namespace DBDOverlay.UI.Tabs
             }
             var k = Killers.PorSlug(slug);
             KillerEscolhidoTextBlock.Text = k == null ? "Sem killer escolhido" : $"Escolhido: {k.NaLista}";
-            // rola so a grade (BringIntoView rolaria a aba inteira junto)
-            if (marcado != null && marcado.IsVisible && GradeScroll.IsLoaded)
+            RolarAte(GradeScroll, GradePanel, marcado);
+        }
+
+        // rola so a grade (BringIntoView rolaria a aba inteira junto); 3h-10d: usado pelas duas grades
+        private static void RolarAte(ScrollViewer sv, System.Windows.Controls.Panel grade, Button marcado)
+        {
+            if (marcado != null && marcado.IsVisible && sv.IsLoaded)
             {
-                var y = marcado.TransformToAncestor(GradePanel).Transform(new System.Windows.Point(0, 0)).Y;
-                if (y < GradeScroll.VerticalOffset || y + marcado.ActualHeight > GradeScroll.VerticalOffset + GradeScroll.ViewportHeight)
-                    GradeScroll.ScrollToVerticalOffset(Math.Max(0, y - 4));
+                var y = marcado.TransformToAncestor(grade).Transform(new System.Windows.Point(0, 0)).Y;
+                if (y < sv.VerticalOffset || y + marcado.ActualHeight > sv.VerticalOffset + sv.ViewportHeight)
+                    sv.ScrollToVerticalOffset(Math.Max(0, y - 4));
             }
         }
 

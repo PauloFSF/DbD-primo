@@ -51,6 +51,10 @@ namespace DBDOverlay.Core.Utils
         }
 
         private static string N(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
+        // 3h-10d: a fila virou grade de retratos; o nome da celula e o texto embaixo da foto (o botao antigo tinha o nome no Content).
+        // Botao com texto no Content (a lista antiga) devolve o proprio texto, entao o teste mede o mesmo nas duas formas
+        private static string NomeDaCelula(Button b) =>
+            b.Content is string s ? s : (b.Content as StackPanel)?.Children.OfType<TextBlock>().Select(x => x.Text).FirstOrDefault() ?? "(sem nome)";
 
         // ---------------- sem tela ----------------
         public static bool Tentar(string[] args)
@@ -283,9 +287,9 @@ namespace DBDOverlay.Core.Utils
                             btn.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, btn));
                             L($"fila_clique escolhido={aba.FilaEscolhido} marcado={(btn.BorderBrush == StreakTabView.MarcaBrush ? 1 : 0)} streak_killer={sd.RetratoKiller} texto=\"{aba.FilaEscolhidoTextBlock.Text}\"");
                             Killers.AplicarIdiomaDosNomes(Killers.IdiomaPt);
-                            L($"fila_idioma PT nurse=\"{aba.FilaKillers.First(b => (string)b.Tag == "the-nurse").Content}\" escolhido={aba.FilaEscolhido} texto=\"{aba.FilaEscolhidoTextBlock.Text}\"");
+                            L($"fila_idioma PT nurse=\"{NomeDaCelula(aba.FilaKillers.First(b => (string)b.Tag == "the-nurse"))}\" escolhido={aba.FilaEscolhido} texto=\"{aba.FilaEscolhidoTextBlock.Text}\"");
                             Killers.AplicarIdiomaDosNomes(Killers.IdiomaEn);
-                            L($"fila_idioma EN nurse=\"{aba.FilaKillers.First(b => (string)b.Tag == "the-nurse").Content}\" escolhido={aba.FilaEscolhido}");
+                            L($"fila_idioma EN nurse=\"{NomeDaCelula(aba.FilaKillers.First(b => (string)b.Tag == "the-nurse"))}\" escolhido={aba.FilaEscolhido}");
                             aba.FilaBuscaTextBox.Text = "nur";
                             ((FrameworkElement)aba.FindName("FilaKillersPanel")).BringIntoView(new Rect(0, -200, 10, 330)); mw.UpdateLayout();
                             break;

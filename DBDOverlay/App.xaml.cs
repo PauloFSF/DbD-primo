@@ -239,6 +239,7 @@ namespace DBDOverlay
             ModoTeste3h10a.Rodar(); // 3h-10a: so com --diag-3h10a
             ModoTeste3h10b.Rodar(); // 3h-10b: so com --diag-3h10b
             ModoTeste3h10c.Rodar(); // 3h-10c: so com --diag-3h10c
+            ModoTeste3h10d.Rodar(); // 3h-10d: so com --diag-3h10d
             ModoTeste3h9c.Rodar(); // 3h-9c: so com --diag-desinstalar / --diag-mover-oculto
         }
 

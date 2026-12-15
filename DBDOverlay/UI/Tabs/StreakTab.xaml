@@ -22,25 +22,6 @@
                 <ContentPresenter/>
             </Border>
         </ControlTemplate>
-        <!-- 3h-10c: botao da lista de killers da fila. O ButtonStyle nao desenha borda, entao a moldura vermelha do escolhido
-             (BorderBrush = MarcaBrush, a mesma da grade de retratos) nao aparecia; este molde e o do ButtonStyle com a borda -->
-        <Style x:Key="FilaKillerStyle" TargetType="Button" BasedOn="{StaticResource ButtonStyle}">
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="Border" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="{StaticResource CfgBotaoHoverBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </UserControl.Resources>
     <ScrollViewer x:Name="StreakScroll" VerticalScrollBarVisibility="Auto" Style="{StaticResource ScrollViewerStyle}">
         <StackPanel x:Name="StreakSecoes" Margin="0,0,10,0">
@@ -445,8 +426,9 @@
                     <TextBlock x:Name="FilaBuscaDicaTextBlock" Text="Buscar killer pra fila" FontSize="14" IsHitTestVisible="False" Margin="8,0,0,0"
                                VerticalAlignment="Center" Foreground="{StaticResource CfgTexto2Brush}"/>
                 </Grid>
-                <ScrollViewer x:Name="FilaKillersScroll" Height="128" VerticalScrollBarVisibility="Auto" Style="{StaticResource ScrollViewerStyle}" Margin="0,0,0,8">
-                    <StackPanel x:Name="FilaKillersPanel"/>
+                <!-- 3h-10d: a mesma grade de retratos do cartao Killer (mesma altura e rolagem); a escolha daqui e so da fila -->
+                <ScrollViewer x:Name="FilaKillersScroll" Height="252" VerticalScrollBarVisibility="Auto" Style="{StaticResource ScrollViewerStyle}" Margin="0,0,0,8">
+                    <WrapPanel x:Name="FilaKillersPanel" HorizontalAlignment="Center"/>
                 </ScrollViewer>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                     <TextBlock Text="Quantidade" Style="{StaticResource CfgRotuloStyle}"/>

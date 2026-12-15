@@ -120,6 +120,7 @@ namespace DBDOverlay.Core.Utils
             ModoTeste3h10a.LerDiag(args); // 3h-10a
             ModoTeste3h10b.LerDiag(args); // 3h-10b
             ModoTeste3h10c.LerDiag(args); // 3h-10c
+            ModoTeste3h10d.LerDiag(args); // 3h-10d
             ModoTeste3h9c.LerDiag(args); // 3h-9c
             // 3h-8c parte 3 (roda o app normal): --diag-primeiro-plano <arquivo> = o vigia le o pid "da frente" desse arquivo
             // (o teste escreve o pid de um processo que ja fechou, ou "erro"); --diag-jogo <nome> = esse processo conta como o
