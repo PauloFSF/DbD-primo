@@ -337,13 +337,25 @@ namespace DBDOverlay.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
         public bool IsHidingOverlaysMode {
             get {
                 return ((bool)(this["IsHidingOverlaysMode"]));
             }
             set {
                 this["IsHidingOverlaysMode"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool MigrouEsconderForaDoJogo {
+            get {
+                return ((bool)(this["MigrouEsconderForaDoJogo"]));
+            }
+            set {
+                this["MigrouEsconderForaDoJogo"] = value;
             }
         }
 

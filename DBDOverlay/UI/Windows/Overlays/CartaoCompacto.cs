@@ -25,7 +25,7 @@ namespace DBDOverlay.UI.Windows.Overlays
         public const double PadV = 16, PadH = 24, VaoRetrato = 38, Caixa = 96, ImgMax = 124.8, MargemInfo = 8,
             NomePx = 43.2, NumeroPx = 40, VaoTitulo = 13, MargemTitulo = 13, LinhaAltura = 48, VaoLinha = 13,
             EtqPx = 16.4, EtqPadV = 4.5, EtqMinW = 126, EtqPadH = 10, EtqRaio = 4, ValorPx = 24, Ciclo = 10, Atraso = 5, Sobe = 8;
-        public const string RotuloPB = "P. BEST", RotuloWR = "WR";
+        public const string RotuloPB = "BEST", RotuloWR = "WR"; // 3h-10a (item 3): era "P. BEST"
         // 3h-7b: o desenho e em px do CSS; o video de referencia mostra 77,5% disso em 1080p. A nevoa nao cabe no padding do CSS,
         // entao o retrato fica a (PadEsq, PadTopo) e o cartao tem tamanho minimo pra a nevoa sumir antes da borda da janela.
         public const double FatorPeca = 0.775, PadEsq = 73, PadTopo = 76, NevoaRaio = 185, NevoaMax = 0.63, NevoaSigma = 97,

@@ -24,7 +24,8 @@ namespace DBDOverlay.UI.Windows.Overlays
     {
         public RankingMoverWindow()
         {
-            Title = Core.Utils.NomeApp.JanelaStreak + " (ranking)";
+            Title = Core.Utils.NomeApp.JanelaRanking; // 3h-10a (L1#1): o titulo mora no NomeApp e esta na lista de janelas do app
+            Core.Utils.ArrastoLimitado.Ligar(this); // 3h-10a (item 4): a janela do ranking tambem
             WindowStyle = WindowStyle.None; AllowsTransparency = true; ResizeMode = ResizeMode.NoResize;
             ShowInTaskbar = false; Topmost = true; ShowActivated = false; Cursor = Cursors.Hand;
             // quase transparente (e nao Transparent): o retangulo todo pega o clique, nao so o painel
@@ -64,6 +65,7 @@ namespace DBDOverlay.UI.Windows.Overlays
         public StreakOverlayWindow(bool aoVivo = true)
         {
             InitializeComponent();
+            Core.Utils.ArrastoLimitado.Ligar(this); // 3h-10a (item 4): o cartao
             this.aoVivo = aoVivo;
             if (!aoVivo) return;
             SetBounds();
@@ -80,6 +82,20 @@ namespace DBDOverlay.UI.Windows.Overlays
         {
             base.OnSourceInitialized(e);
             if (aoVivo) DefaultStyle = WindowsServices.Instance.SetWindowExTransparent(this);
+            // 3h-10c (L1#6): puxar a borda no Mover redimensiona pelo laco de tamanho do Windows, que nao gera MouseLeftButtonUp
+            // no conteudo; sem isto o CurrentRect ficava o de antes e o rodizio do ranking devolvia o cartao ao tamanho antigo
+            if (aoVivo) System.Windows.Interop.HwndSource.FromHwnd(new System.Windows.Interop.WindowInteropHelper(this).Handle)?.AddHook(FimDoLaco);
+        }
+
+        private const int WM_EXITSIZEMOVE = 0x0232;
+        private IntPtr FimDoLaco(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg == WM_EXITSIZEMOVE && StreakController.Instance.CanBeMoved)
+            {
+                if (mostrandoRanking) VoltarCartao(); // mesma regra do arrastar (OverlayMouseUp)
+                SaveBounds();
+            }
+            return IntPtr.Zero;
         }
 
         private void OverlayMouseDown(object sender, MouseButtonEventArgs e)
@@ -188,7 +204,19 @@ namespace DBDOverlay.UI.Windows.Overlays
             var nenhum = new StreakLogica(888, 888);
             var k = EstiloOverlay.EhCompacto(EstiloOverlay.NormalizarLayout(layout)) ? Killers.PorSlug(MaisLongo) : null;
             var t = TamanhoNatural(CriarCartao(layout, nenhum, k, null, null, true, true, 888, 888, escala, texto, foto));
-            if ((texto ?? PartesCartao.Texto) == 1 && (foto ?? PartesCartao.Foto) == 1) return t; // 100%: o tamanho de sempre
+            if ((texto ?? PartesCartao.Texto) == 1 && (foto ?? PartesCartao.Foto) == 1)
+            {
+                // 100%: o tamanho de sempre. 3h-10c (L1#8): no Lateral o nome mais longo do idioma ("Negociante de Cranios")
+                // passava da largura medida com "SEM KILLER" e a Viewbox encolhia o cartao inteiro; o nome longo so alarga a
+                // janela quando nao cabe (no ingles e no Classico fica igual)
+                if (EstiloOverlay.NormalizarLayout(layout) == EstiloOverlay.Lateral)
+                    foreach (var slug in new[] { MaisLongo, OutroLongo })
+                    {
+                        var o = TamanhoNatural(CriarCartao(layout, nenhum, Killers.PorSlug(slug), null, null, true, true, 888, 888, escala, texto, foto));
+                        t = new Size(Math.Max(t.Width, o.Width), Math.Max(t.Height, o.Height));
+                    }
+                return t;
+            }
             // 3h-9b: com texto/foto mudados, o nome entra na largura em todo layout; vale o mais largo dos nomes longos
             foreach (var slug in new[] { MaisLongo, OutroLongo })
             {
@@ -288,7 +316,7 @@ namespace DBDOverlay.UI.Windows.Overlays
             if (Core.Utils.PosicaoSalva.Ler(Settings.Default.StreakRankingPos, "ranking", out var salvo))
             {
                 var r = new Rect(salvo.X, salvo.Y, w, h);
-                return Core.Utils.PosicaoSalva.DentroDaTela(r, r);
+                return Core.Utils.PosicaoSalva.PeloMenosVisivel(r); // 3h-10a (item 4): o lugar que o usuario salvou pode sair da tela ate sobrar 40
             }
             return Core.Utils.PosicaoSalva.DentroDaTela(new Rect(ultimoCompacto ? cartao.Left : cartao.Right - w, cartao.Top, w, h), cartao);
         }
@@ -329,6 +357,8 @@ namespace DBDOverlay.UI.Windows.Overlays
         {
             if (mostrandoRanking) VoltarCartao();
             else { segundos = 0; PintarAgora(); }
+            // 3h-10b (L1#7): no Mover, a janela do ranking segue a chave "ranking" (liga/desliga) e a lista nova do streak
+            if (aoVivo && StreakController.Instance.CanBeMoved) MoverRanking(true);
         }
         public int Segundos => segundos; // o teste le
         public int Passos { get; private set; } // passos do rodizio desde que abriu (o teste conta)

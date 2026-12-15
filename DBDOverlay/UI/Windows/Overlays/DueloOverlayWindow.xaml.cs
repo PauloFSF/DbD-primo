@@ -30,6 +30,7 @@ namespace DBDOverlay.UI.Windows.Overlays
         public DueloOverlayWindow(bool aoVivo = true)
         {
             InitializeComponent();
+            Core.Utils.ArrastoLimitado.Ligar(this); // 3h-10a (item 4)
             this.aoVivo = aoVivo;
             delimitador = 0.1.ToString().ReplaceRegex(@"\d", string.Empty).FirstOrDefault();
             if (!aoVivo) return;
@@ -219,8 +220,10 @@ namespace DBDOverlay.UI.Windows.Overlays
         // Em cima, no meio da tela principal
         private void SetDefaultBounds()
         {
-            Width = LarguraPadrao; Height = AlturaPadrao;
-            Left = ((SystemParameters.PrimaryScreenWidth - LarguraPadrao) / 2).Round();
+            // 3h-10b (L1#2): o padrao respeita o "Tamanho do X1" escolhido (era sempre 100%, e a escala seguinte multiplicava errado)
+            double k = Core.Utils.EscalaOverlay.Porcento(Core.Utils.EscalaOverlay.X1) / 100.0;
+            Width = Math.Round(LarguraPadrao * k); Height = Math.Round(AlturaPadrao * k);
+            Left = ((SystemParameters.PrimaryScreenWidth - Width) / 2).Round();
             Top = 16;
             CurrentRect = new Rectangle(Left.Round(), Top.Round(), Width.Round(), Height.Round());
         }

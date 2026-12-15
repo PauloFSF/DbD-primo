@@ -23,6 +23,7 @@ namespace DBDOverlay.UI.Windows.Overlays
         public MapOverlayWindow()
         {
             InitializeComponent();
+            Core.Utils.ArrastoLimitado.Ligar(this); // 3h-10a (item 4)
             SetOverlaySettings();
             AddImageMapOverlay(new MapInfo(MapNamesContainer.Empty));
         }
@@ -46,10 +47,12 @@ namespace DBDOverlay.UI.Windows.Overlays
             CurrentRect = Core.Utils.PosicaoSalva.Ler(Settings.Default.MapOverlayRect, "mapa", out var salvo) ? salvo : DefaultRect;
             Height = CurrentRect.Height;
             Width = CurrentRect.Width;
-            MinHeight = Height / 2;
-            MinWidth = Width / 2;
-            MaxHeight = Height * 3;
-            MaxWidth = Width * 3;
+            // 3h-10c (L1#10): os limites partem do tamanho padrao (200x220), nao do tamanho com que abriu; antes, quem abria com
+            // 450x495 ficava com minimo 225x248 e o "Restaurar tamanho" nao voltava a 200x220. O tamanho salvo nunca fica fora
+            MinHeight = Math.Min(DefaultRect.Height / 2.0, Height);
+            MinWidth = Math.Min(DefaultRect.Width / 2.0, Width);
+            MaxHeight = Math.Max(DefaultRect.Height * 3.0, Height);
+            MaxWidth = Math.Max(DefaultRect.Width * 3.0, Width);
 
             Opacity = Core.Utils.EscalaOverlay.Opacidade(this, Settings.Default.MapOverlayOpacity / 100.0); // 3h-7b
             Left = CurrentRect.X;

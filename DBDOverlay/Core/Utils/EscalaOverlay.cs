@@ -162,8 +162,9 @@ namespace DBDOverlay.Core.Utils
                 IsChecked = Oculto, Name = "OcultarNaMinhaTelaCheckBox",
                 ToolTip = "Esconde os overlays na sua tela. As imagens do OBS continuam sendo gravadas, então a live continua mostrando. O overlay com \"Mover\" ligado aparece, pra você posicionar. O mapa não vai pro OBS, então ele continua na sua tela.",
             };
-            cb.Checked += (s, e) => DefinirOculto(true);
-            cb.Unchecked += (s, e) => DefinirOculto(false);
+            cb.Checked += (s, e) => { if (!Oculto) DefinirOculto(true); };
+            cb.Unchecked += (s, e) => { if (Oculto) DefinirOculto(false); };
+            OcultarMudou += () => cb.IsChecked = Oculto; // 3h-10b: a mesma chave tambem mora na aba Streak; uma muda a outra
             return cb;
         }
 

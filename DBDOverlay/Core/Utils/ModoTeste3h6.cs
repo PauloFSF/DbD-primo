@@ -30,6 +30,8 @@ namespace DBDOverlay.Core.Utils
         {
             int i = Array.IndexOf(args, "--teste-3h6");
             if (i < 0) return false;
+            ModoTeste.LerFrente(args); // 3h-10f: --diag-primeiro-plano <arquivo> = quem esta na frente (o teste escolhe)
+            esconderApp = args.Contains("--esconder-app");
             FilaController.SemGravar = true;
             StreakController.SemGravar = true;
             Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -43,6 +45,10 @@ namespace DBDOverlay.Core.Utils
             File.WriteAllText(Path.Combine(saida, "3h6.txt"), o.ToString(), new UTF8Encoding(false));
             return true;
         }
+
+        // 3h-10f: --esconder-app = o PROPRIO app esconde as janelas (esconder fora do jogo, com outro programa na frente, e
+        // "Esconder da minha tela"), com o X1 ligado; o teste confere que os 4 PNGs saem desenhados assim mesmo
+        private static bool esconderApp;
 
         private static void L(StringBuilder o, string chave, object valor) => o.Append(chave).Append(' ').Append(valor).Append('\n');
 
@@ -62,7 +68,8 @@ namespace DBDOverlay.Core.Utils
             s.StreakOverlayAberto = true; s.StreakMostrarContador = true; s.StreakMostrarRetrato = true;
             s.FilaBarraAberta = true;
             s.IsHookMode = true; s.IsPostUnhookTimerMode = true; s.Is2v8Mode = false;
-            s.DueloOverlayAberto = false; // desligado: tem que sair PNG transparente
+            s.DueloOverlayAberto = esconderApp; // desligado: tem que sair PNG transparente (no --esconder-app, ligado)
+            s.IsHidingOverlaysMode = true; // 3h-10b: ligado de fabrica
             s.StreakOverlayRect = string.Empty; s.FilaOverlayRect = string.Empty; s.KillerOverlayRect = string.Empty;
             s.FilaPedidos = "the-legion=45/90;the-nightmare=645/673";
             L(o, "layout", EstiloOverlay.NormalizarLayout(layout));
@@ -86,10 +93,26 @@ namespace DBDOverlay.Core.Utils
             var streak = StreakController.Overlay; streak.Show();
             var fila = FilaController.Overlay; fila.Show();
             var ganchos = KillerOverlayController.Overlay; ganchos.ShowHooks(); ganchos.ShowTimer();
+            Window x1 = null;
+            if (esconderApp) { x1 = Core.WindowControllers.DueloX1.DueloController.Overlay; x1.Show(); }
             Bombear(300);
-            // janelas dos overlays escondidas (como fora do jogo com "esconder overlays", ou a janela tirada da tela)
-            streak.Visibility = Visibility.Hidden; fila.Visibility = Visibility.Hidden; ganchos.Visibility = Visibility.Hidden;
-            Bombear(100);
+            L(o, "frente_lida", $"{ModoTeste.PidDaFrenteDeTeste()?.ToString() ?? "-"} proprio={System.Diagnostics.Process.GetCurrentProcess().Id}");
+            if (esconderApp)
+            {
+                // o app esconde sozinho: fora do jogo (o vigia, com o atraso) e "Esconder da minha tela" (opacidade 0)
+                EscalaOverlay.DefinirOculto(true);
+                Core.Windows.WindowsServices.Instance.CheckActiveWindow();
+                Bombear(Core.Windows.WindowsServices.AtrasoEsconderMs + 600);
+                Window[] js = { streak, fila, ganchos, x1 };
+                L(o, "estado_app", string.Join(" ", new[] { "streak", "fila", "ganchos", "x1" }.Select((n, k) => $"{n}={js[k].IsVisible}/{js[k].Opacity:0.##}")));
+            }
+            else
+            {
+                // janelas dos overlays escondidas (como fora do jogo com "esconder overlays", ou a janela tirada da tela)
+                streak.Visibility = Visibility.Hidden; fila.Visibility = Visibility.Hidden; ganchos.Visibility = Visibility.Hidden;
+                Bombear(100);
+            }
+            L(o, "ganchos_grades", $"hooks={ganchos.HooksGrid.Visibility} timer={ganchos.PostUnhookTimerGrid.Visibility}");
             L(o, "estado_janelas", $"principal={principal.WindowState} streak_visivel={streak.IsVisible} fila_visivel={fila.IsVisible} ganchos_visivel={ganchos.IsVisible}");
             L(o, "janela_streak", Ret(streak)); L(o, "janela_fila", Ret(fila)); L(o, "janela_ganchos", Ret(ganchos));
 
@@ -177,6 +200,7 @@ namespace DBDOverlay.Core.Utils
                 L(o, "final_" + f.Nome, $"{f.Retangulo1080.X} {f.Retangulo1080.Y} {f.Retangulo1080.Width} {f.Retangulo1080.Height} escritas={f.Escritas} rename_falhou={f.RenameFalhou}");
                 L(o, "custo_" + f.Nome, $"ms_medio={(f.Escritas > 0 ? f.MsGravarSoma / f.Escritas : 0):0.0} ms_max={f.MsGravarMax:0.0} bytes={f.Bytes}");
             }
+            if (esconderApp) EscalaOverlay.DefinirOculto(false); // a config da copia volta como estava (o teste seguinte nao herda)
             L(o, "janela_fim_streak", Ret(streak)); L(o, "janela_fim_fila", Ret(fila)); L(o, "janela_fim_ganchos", Ret(ganchos));
             L(o, "passos_exportador", ex.Passos);
             L(o, "custo_passo", $"ms_medio={ex.MsPassoSoma / Math.Max(1, ex.Passos):0.0} ms_max={ex.MsPassoMax:0.0}");

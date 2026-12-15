@@ -578,6 +578,14 @@ namespace DBDOverlay.UI.Windows.Overlays
             Grid.SetColumn(nome, 2); g.Children.Add(nome);
             var num = PecasBR.NumeroComBrilho(it.Recorde.ToString(), 26, FontWeights.ExtraBold, PaletaBR.Contagem, out _, 4, 10, 10);
             num.Margin = new Thickness(8, 0, 0, 0);
+            // 3h-10a (L1#4): nome longo (sobretudo em portugues) nao cabia na coluna e saia com reticencias. Como no Classico,
+            // so o nome que nao cabe encolhe; o resto fica igual. Coluna do nome = 310 - 2x1 - 2x16 (painel) - 2x1 - 2x14 (linha)
+            // - 16 - 62 - o numero com a margem dele
+            num.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            var livre = new TextBlock { Text = nome.Text, FontFamily = nome.FontFamily, FontSize = nome.FontSize, FontWeight = nome.FontWeight, FontStretch = nome.FontStretch, FontStyle = nome.FontStyle };
+            livre.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            double cabe = 310 - 2 - 32 - 2 - 28 - 16 - 62 - num.DesiredSize.Width;
+            if (livre.DesiredSize.Width > cabe - 1) nome.FontSize *= (cabe - 1.5) / livre.DesiredSize.Width;
             Grid.SetColumn(num, 3); g.Children.Add(num);
             b.Child = g;
             return b;

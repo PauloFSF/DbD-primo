@@ -33,7 +33,7 @@ namespace DBDOverlay.UI.Windows
         private CaixaStreak(bool set, string pergunta, string titulo = null, string botao = null)
         {
             EhSet = set;
-            Title = NomeApp.Nome;
+            Title = NomeApp.JanelaCaixaStreak; // 3h-10b: titulo proprio; o da principal trazia a caixinha na 2a instancia
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
             SizeToContent = SizeToContent.WidthAndHeight;
@@ -185,7 +185,7 @@ namespace DBDOverlay.UI.Windows
             var c = StreakController.Instance;
             var k = c.Killer;
             return $"Zerar o recorde? Ele volta pro streak atual ({c.Streak.Atual})" +
-                   (k == null ? "." : $", e o P. BEST e o ranking de {k.NomeExibido} também.") + " A sequência não muda.";
+                   (k == null ? "." : $", e o BEST e o ranking de {k.NomeExibido} também.") + " A sequência não muda.";
         }
 
         // 3h-5: limpar a fila de pedidos inteira (mesma caixinha, foco no Cancelar)

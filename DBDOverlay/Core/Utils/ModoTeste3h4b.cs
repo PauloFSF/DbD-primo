@@ -66,6 +66,7 @@ namespace DBDOverlay.Core.Utils
             var marc = aba.Cartoes.First(b => (string)b.Tag == aba.Marcado);
             var p = marc.TransformToAncestor(caixa).Transform(new Point(0, 0));
             L(o, "moldura_marcado_px", $"{(int)Math.Round(p.X + marc.ActualWidth / 2)} {(int)Math.Round(p.Y + 1)}");
+            L(o, "moldura_marcado_y_real", p.Y.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)); // 3h-10f3: so log
             var nm = aba.Cartoes.First(b => (string)b.Tag == "the-nurse");
             var q = nm.TransformToAncestor(caixa).Transform(new Point(0, 0));
             L(o, "moldura_nao_marcado_px", $"{(int)Math.Round(q.X + nm.ActualWidth / 2)} {(int)Math.Round(q.Y + 1)}");

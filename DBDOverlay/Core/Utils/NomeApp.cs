@@ -24,9 +24,11 @@ namespace DBDOverlay.Core.Utils
 
         // Etapa 3f: overlay do streak e do retrato do killer
         public const string JanelaStreak = Nome + ", streak";
+        public const string JanelaRanking = JanelaStreak + " (ranking)"; // 3h-10a (L1#1): a janela do ranking no "Mover o overlay"
 
         // Etapa 3h-5: barra da fila de pedidos
         public const string JanelaFila = Nome + ", fila";
+        public const string JanelaCaixaStreak = Nome + ", streak (editar)"; // 3h-10b: a caixinha do Set/Zerar
 
         public static string Versao
         {

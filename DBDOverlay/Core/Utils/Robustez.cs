@@ -33,6 +33,41 @@ namespace DBDOverlay.Core.Utils
 
     // Achados 2c e 9: posicao salva com formato errado, ou fora de toda tela ligada (monitor desligado, resolucao menor),
     // nao vale: o overlay abre na posicao padrao, com aviso no log.
+    // 3h-10a (item 4): o arrasto do Windows (DragMove) deixa encostar na borda e sair da tela; o WM_MOVING segura o retangulo
+    // pra sobrar pelo menos PosicaoSalva.Visivel (DIP) dentro de uma tela, pra dar pra pegar o overlay de volta
+    public static class ArrastoLimitado
+    {
+        public const int WM_MOVING = 0x0216;
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        public struct RECT { public int Left, Top, Right, Bottom; }
+
+        public static void Ligar(Window w) =>
+            w.SourceInitialized += (s, e) => (PresentationSource.FromVisual(w) as System.Windows.Interop.HwndSource)?.AddHook(Gancho);
+
+        public static IntPtr Gancho(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg != WM_MOVING || lParam == IntPtr.Zero) return IntPtr.Zero;
+            var r = System.Runtime.InteropServices.Marshal.PtrToStructure<RECT>(lParam);
+            var n = LimitarPx(new Rect(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top));
+            int x = (int)Math.Round(n.X), y = (int)Math.Round(n.Y);
+            if (x == r.Left && y == r.Top) return IntPtr.Zero;
+            var w = r.Right - r.Left; var h = r.Bottom - r.Top;
+            r.Left = x; r.Top = y; r.Right = x + w; r.Bottom = y + h;
+            System.Runtime.InteropServices.Marshal.StructureToPtr(r, lParam, false);
+            handled = true;
+            return new IntPtr(1);
+        }
+
+        // Em px de tela (o mesmo espaco do WM_MOVING e do Screen.Bounds); os 40 DIP viram px pela escala da tela principal
+        public static Rect LimitarPx(Rect r)
+        {
+            var prim = System.Windows.Forms.Screen.PrimaryScreen;
+            double k = prim != null && prim.Bounds.Width > 0 ? SystemParameters.PrimaryScreenWidth / prim.Bounds.Width : 1;
+            var telas = System.Windows.Forms.Screen.AllScreens.Select(t => new Rect(t.Bounds.X, t.Bounds.Y, t.Bounds.Width, t.Bounds.Height)).ToList();
+            return PosicaoSalva.PeloMenosVisivel(r, telas, PosicaoSalva.Visivel / k);
+        }
+    }
+
     public static class PosicaoSalva
     {
         // Pedaco minimo do overlay que tem que cair dentro de uma tela pra posicao valer (DIP)
@@ -84,6 +119,28 @@ namespace DBDOverlay.Core.Utils
             double x = Math.Max(m.Left, Math.Min(r.X, m.Right - r.Width)), y = Math.Max(m.Top, Math.Min(r.Y, m.Bottom - r.Height));
             return new Rect(x, y, r.Width, r.Height);
         }
+
+        // 3h-10a (item 4): r como veio, menos o que passa de sair da tela: sobra pelo menos "visivel" (ou o lado inteiro, se
+        // for menor) dentro da tela com mais area de r (sem nenhuma em comum: a mais perto). Encostar na borda nao mexe.
+        public static Rect PeloMenosVisivel(Rect r, IList<Rect> telas, double visivel)
+        {
+            Rect? melhor = null; double area = -1, dist = double.MaxValue;
+            foreach (var t in telas)
+            {
+                var i = Rect.Intersect(r, t);
+                double a = i.IsEmpty ? 0 : i.Width * i.Height;
+                double dx = Math.Max(0, Math.Max(t.Left - r.Right, r.Left - t.Right)), dy = Math.Max(0, Math.Max(t.Top - r.Bottom, r.Top - t.Bottom));
+                double d = dx * dx + dy * dy;
+                if (a > area || (a == area && a == 0 && d < dist)) { melhor = t; area = a; dist = d; }
+            }
+            if (melhor == null) return r;
+            var m = melhor.Value;
+            double vw = Math.Min(visivel, r.Width), vh = Math.Min(visivel, r.Height);
+            double x = Math.Max(m.Left - (r.Width - vw), Math.Min(r.X, m.Right - vw)), y = Math.Max(m.Top - (r.Height - vh), Math.Min(r.Y, m.Bottom - vh));
+            return new Rect(x, y, r.Width, r.Height);
+        }
+
+        public static Rect PeloMenosVisivel(Rect r) => PeloMenosVisivel(r, Telas(), Visivel);
 
         public static bool CabeNaTela(Rectangle r)
         {

@@ -95,6 +95,13 @@ namespace DBDOverlay.Core.Utils
             return true;
         }
 
+        // 3h-10f: os modos de teste que voltam antes do LerDiag (3h-6) leem so o arquivo da frente
+        public static void LerFrente(string[] args)
+        {
+            int f = Array.IndexOf(args, "--diag-primeiro-plano");
+            if (f >= 0 && f + 1 < args.Length) diagArquivoFrente = args[f + 1];
+        }
+
         public static void LerDiag(string[] args)
         {
             int i = Array.IndexOf(args, "--diag-fonte");
@@ -110,6 +117,9 @@ namespace DBDOverlay.Core.Utils
             ModoTeste3h8c2.LerDiag(args);
             ModoTeste3h9a.LerDiag(args); // 3h-9a
             ModoTeste3h9b.LerDiag(args); // 3h-9b
+            ModoTeste3h10a.LerDiag(args); // 3h-10a
+            ModoTeste3h10b.LerDiag(args); // 3h-10b
+            ModoTeste3h10c.LerDiag(args); // 3h-10c
             ModoTeste3h9c.LerDiag(args); // 3h-9c
             // 3h-8c parte 3 (roda o app normal): --diag-primeiro-plano <arquivo> = o vigia le o pid "da frente" desse arquivo
             // (o teste escreve o pid de um processo que ja fechou, ou "erro"); --diag-jogo <nome> = esse processo conta como o

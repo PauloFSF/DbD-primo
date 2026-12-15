@@ -81,6 +81,9 @@
       <Value Profile="(Default)" />
     </Setting>
     <Setting Name="IsHidingOverlaysMode" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">True</Value>
+    </Setting>
+    <Setting Name="MigrouEsconderForaDoJogo" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="MostrarGradeMapa" Type="System.Boolean" Scope="User">

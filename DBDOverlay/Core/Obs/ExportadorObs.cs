@@ -142,6 +142,7 @@ namespace DBDOverlay.Core.Obs
                 fs.Write(png, 0, png.Length);
                 fs.Flush(true);
             }
+            DataDepoisDaAnterior(tmp, final); // 3h-10a (L2#1)
             for (int i = 0; i < 3; i++)
             {
                 if (MoveFileEx(tmp, final, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return true;
@@ -157,11 +158,13 @@ namespace DBDOverlay.Core.Obs
         {
             var sw = Stopwatch.StartNew();
             Passos++;
-            try { Directory.CreateDirectory(Pasta); } catch (Exception) { return; }
+            // 3h-10c (L2#4): a falha de gravar vai pro log (so o log; as repetidas, pela regra do WarnLimitado). Antes ficava calada
+            try { Directory.CreateDirectory(Pasta); }
+            catch (Exception ex) { Utils.Erros.WarnLimitado("obs-pasta:" + ex.GetType().Name, "OBS: a pasta dos PNGs nao pode ser criada (" + Pasta + "): " + ex.GetType().Name + ": " + ex.Message + "; tenta de novo no proximo passo"); return; }
             foreach (var f in Fontes)
             {
                 try { PassoFonte(f); }
-                catch (Exception) { f.Pendente = true; }
+                catch (Exception ex) { f.Pendente = true; Utils.Erros.WarnLimitado("obs-gravar:" + Path.GetFileName(f.Arquivo) + ":" + ex.GetType().Name, "OBS: o PNG " + Path.GetFileName(f.Arquivo) + " nao foi gravado (" + ex.GetType().Name + ": " + ex.Message + "); tenta de novo no proximo passo"); }
             }
             var ms = sw.Elapsed.TotalMilliseconds;
             MsPassoSoma += ms; if (ms > MsPassoMax) MsPassoMax = ms;
@@ -204,7 +207,11 @@ namespace DBDOverlay.Core.Obs
                 f.MsGravarSoma += ms; if (ms > f.MsGravarMax) f.MsGravarMax = ms;
                 try { f.Bytes = new FileInfo(f.Arquivo).Length; } catch (Exception) { }
             }
-            else { f.Pendente = true; f.RenameFalhou++; }
+            else
+            {
+                f.Pendente = true; f.RenameFalhou++;
+                Utils.Erros.WarnLimitado("obs-troca:" + Path.GetFileName(f.Arquivo), "OBS: a troca do PNG " + Path.GetFileName(f.Arquivo) + " pelo novo nao deu certo (o arquivo pode estar preso); tenta de novo no proximo passo");
+            }
         }
 
         // Quadro 1920x1080 transparente com os pixels do overlay copiados na posicao dele (o que passa da tela e cortado)
@@ -264,6 +271,25 @@ namespace DBDOverlay.Core.Obs
         private static extern bool MoveFileEx(string de, string para, int flags);
         private const int MOVEFILE_REPLACE_EXISTING = 0x1, MOVEFILE_WRITE_THROUGH = 0x8;
 
+        // 3h-10a (L2#1): a fonte "Imagem" do OBS recarrega o PNG quando a data de modificacao (em SEGUNDOS inteiros) muda;
+        // duas gravacoes no mesmo segundo deixavam a live com a imagem velha. O .tmp ganha a data de agora ou, se cair no
+        // mesmo segundo (ou antes) da gravacao anterior, o segundo seguinte. Gravando ate 1 vez por segundo, a data e a de agora.
+        public static void DataDepoisDaAnterior(string tmp, string final)
+        {
+            var data = DateTime.UtcNow;
+            try
+            {
+                if (File.Exists(final))
+                {
+                    var antes = File.GetLastWriteTimeUtc(final);
+                    var proximo = new DateTime(antes.Ticks - antes.Ticks % TimeSpan.TicksPerSecond, DateTimeKind.Utc).AddSeconds(1);
+                    if (data < proximo) data = proximo;
+                }
+                File.SetLastWriteTimeUtc(tmp, data);
+            }
+            catch (Exception) { } // sem data nova o PNG ainda vale; o pior e o caso de antes
+        }
+
         // Grava inteiro no .tmp, fecha, e troca pelo final num rename so (atomico no mesmo volume).
         // O leitor (OBS) segurando o arquivo final faz o rename falhar: 3 tentativas curtas, senao fica pro proximo passo.
         public static bool GravarAtomico(BitmapSource img, string final)
@@ -276,6 +302,7 @@ namespace DBDOverlay.Core.Obs
                 enc.Save(fs);
                 fs.Flush(true);
             }
+            DataDepoisDaAnterior(tmp, final); // 3h-10a (L2#1)
             for (int i = 0; i < 3; i++)
             {
                 if (MoveFileEx(tmp, final, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return true;

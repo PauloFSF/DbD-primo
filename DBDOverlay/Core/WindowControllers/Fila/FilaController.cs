@@ -48,6 +48,9 @@ namespace DBDOverlay.Core.WindowControllers.Fila
         // Atalhos: +1/-1 no killer escolhido; fora da fila nao faz nada
         public bool Mais() => Mexeu(Fila.Mais(Escolhido), "Queue: +1");
         public bool Menos() => Mexeu(Fila.Menos(Escolhido), "Queue: -1");
+        // 3h-10a (item 6): + e - da aba, no killer da linha (os limites sao os da fila: 0 e o total)
+        public bool Mais(string slug) => Mexeu(Fila.Mais(slug), $"Queue: +1 {slug}");
+        public bool Menos(string slug) => Mexeu(Fila.Menos(slug), $"Queue: -1 {slug}");
         public bool Remover(string slug) => Mexeu(Fila.Remover(slug), $"Queue: remove {slug}");
         public bool LimparConcluidos() => Mexeu(Fila.LimparConcluidos() > 0, "Queue: clear done");
 

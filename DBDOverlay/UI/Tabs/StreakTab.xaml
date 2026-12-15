@@ -6,7 +6,10 @@
              xmlns:custom="clr-namespace:DBDOverlay.Core.CustomItems"
              mc:Ignorable="d"
              d:DesignHeight="460" d:DesignWidth="650"
-             Background="Transparent">
+             Background="Transparent"
+             UseLayoutRounding="True">
+    <!-- 3h-10f3: arredonda o layout na propria aba (a moldura dos cartoes caia em meio pixel e saia borrada quando a aba
+         era desenhada fora da janela principal, que ja arredonda) -->
 
     <!-- 3f: streak local e retrato do killer. Textos PROVISORIOS, a revisar pela Maria (design\textos_ptbr.md).
          3h-3b: organizada em cartoes no estilo BR (B_d): Streak, Killer, Atalhos, Compacto, Fila de pedidos, OBS.
@@ -19,6 +22,25 @@
                 <ContentPresenter/>
             </Border>
         </ControlTemplate>
+        <!-- 3h-10c: botao da lista de killers da fila. O ButtonStyle nao desenha borda, entao a moldura vermelha do escolhido
+             (BorderBrush = MarcaBrush, a mesma da grade de retratos) nao aparecia; este molde e o do ButtonStyle com a borda -->
+        <Style x:Key="FilaKillerStyle" TargetType="Button" BasedOn="{StaticResource ButtonStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Border" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource CfgBotaoHoverBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
     <ScrollViewer x:Name="StreakScroll" VerticalScrollBarVisibility="Auto" Style="{StaticResource ScrollViewerStyle}">
         <StackPanel x:Name="StreakSecoes" Margin="0,0,10,0">
@@ -53,6 +75,18 @@
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Overlay" Style="{StaticResource CfgRotuloStyle}" ToolTip="Mostra o streak e o retrato por cima do jogo. Tudo fica neste computador: nada vai pra internet"/>
                             <TextBlock Text="streak e retrato por cima do jogo" Style="{StaticResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <!-- 3h-10b (item 1/2-A): a mesma chave do "So no OBS" das Configuracoes (OcultarNaMinhaTela), aqui pra achar facil -->
+                <Border Style="{StaticResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <custom:CustomToggleButton x:Name="OcultarToggleButton" Style="{StaticResource ToggleButtonStyle}" Checked="Ocultar_Mudou" Unchecked="Ocultar_Mudou"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Esconder da minha tela" Style="{StaticResource CfgRotuloStyle}" ToolTip="Some da sua tela, mas a live continua mostrando (as imagens do OBS seguem sendo gravadas). Vale pra todos os overlays, menos o mapa. Com &quot;Mover&quot; ligado o overlay aparece, pra você posicionar. É a mesma opção &quot;Só no OBS&quot; das Configurações"/>
+                            <TextBlock Text="some da minha tela, a live continua mostrando" Style="{StaticResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
@@ -98,7 +132,7 @@
                                       Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Layout_SelectionChanged"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Layout do cartão" Style="{StaticResource CfgRotuloStyle}" ToolTip="Estilo BR: Clássico (retrato redondo e duas caixas), Lateral (retrato pequeno e duas barras) ou Compacto (nome e streak numa linha, P. BEST e WR alternando), na versão fiel ou BR"/>
+                            <TextBlock Text="Layout do cartão" Style="{StaticResource CfgRotuloStyle}" ToolTip="Estilo BR: Clássico (retrato redondo e duas caixas), Lateral (retrato pequeno e duas barras) ou Compacto (nome e streak numa linha, BEST e WR alternando), na versão fiel ou BR"/>
                             <TextBlock Text="Clássico, Lateral ou Compacto (estilo BR)" Style="{StaticResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
@@ -376,7 +410,7 @@
                                     Width="70" Height="30" Margin="6,0,0,0" Click="CorPBPadrao_Click"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Cor do P. BEST" Style="{StaticResource CfgRotuloStyle}" ToolTip="Cor da etiqueta P. BEST do Compacto. A letra fica clara ou escura sozinha, pra continuar legível. Padrão = a cor do layout"/>
+                            <TextBlock Text="Cor do BEST" Style="{StaticResource CfgRotuloStyle}" ToolTip="Cor da etiqueta BEST do Compacto. A letra fica clara ou escura sozinha, pra continuar legível. Padrão = a cor do layout"/>
                             <TextBlock Text="Padrão = a cor do layout" Style="{StaticResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
@@ -400,6 +434,20 @@
               <StackPanel>
                 <TextBlock Text="Fila de pedidos" Style="{StaticResource CfgCartaoTituloStyle}"/>
                 <TextBlock x:Name="FilaResumoTextBlock" FontSize="13" Foreground="{StaticResource CfgTexto2Brush}" Margin="0,0,0,8"/>
+                <!-- 3h-10b (item 5): o killer da fila e escolhido aqui, separado do killer do streak -->
+                <DockPanel Margin="0,0,0,6">
+                    <TextBlock x:Name="FilaEscolhidoTextBlock" FontSize="13" VerticalAlignment="Center" Foreground="{StaticResource CfgTextoBrush}" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+                <Grid Margin="0,0,0,6" HorizontalAlignment="Left">
+                    <TextBox x:Name="FilaBuscaTextBox" Width="260" Height="30" FontSize="14" VerticalContentAlignment="Center"
+                             Style="{StaticResource TextBoxInputStyle}" TextChanged="FilaBusca_TextChanged" KeyDown="FilaBusca_KeyDown"
+                             ToolTip="Digite parte do nome, em português ou em inglês, e clique no killer"/>
+                    <TextBlock x:Name="FilaBuscaDicaTextBlock" Text="Buscar killer pra fila" FontSize="14" IsHitTestVisible="False" Margin="8,0,0,0"
+                               VerticalAlignment="Center" Foreground="{StaticResource CfgTexto2Brush}"/>
+                </Grid>
+                <ScrollViewer x:Name="FilaKillersScroll" Height="128" VerticalScrollBarVisibility="Auto" Style="{StaticResource ScrollViewerStyle}" Margin="0,0,0,8">
+                    <StackPanel x:Name="FilaKillersPanel"/>
+                </ScrollViewer>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                     <TextBlock Text="Quantidade" Style="{StaticResource CfgRotuloStyle}"/>
                     <TextBox x:Name="FilaQuantidadeTextBox" Text="1" Width="60" Height="30" Margin="10,0" FontSize="15" TextAlignment="Center"
@@ -407,7 +455,7 @@
                              PreviewTextInput="Digitos_PreviewTextInput" KeyDown="FilaQuantidade_KeyDown"/>
                     <Button x:Name="FilaAdicionarButton" Style="{StaticResource ButtonStyle}" Content="Adicionar o escolhido" FontSize="13"
                             Foreground="{StaticResource CfgTextoBrush}" Width="170" Height="30" Click="FilaAdicionar_Click"
-                            ToolTip="Põe o killer escolhido na grade acima na fila. Se ele já está, soma a quantidade no total"/>
+                            ToolTip="Põe na fila o killer escolhido na lista acima. Se ele já está, soma a quantidade no total"/>
                 </StackPanel>
                 <StackPanel x:Name="FilaLista"/>
                 <TextBlock x:Name="FilaVaziaTextBlock" Text="Fila vazia" FontSize="13" Foreground="{StaticResource CfgTexto2Brush}" Margin="0,4"/>

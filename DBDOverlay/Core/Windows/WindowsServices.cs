@@ -35,9 +35,12 @@ namespace DBDOverlay.Core.Windows
         private const uint WINEVENT_OUTOFCONTEXT = 0;
         private const uint EVENT_SYSTEM_FOREGROUND = 3;
 
-        private readonly string[] dbdProcessNames = { "DeadByDaylight-Win64-Shipping", "DeadByDaylight-EGS-Shipping" };
+        // 3h-10a (L1#5): Game Pass / Microsoft Store = DeadByDaylight-WinGDK-Shipping (bugreport.deadbydaylight.com #7255)
+        private static readonly string[] dbdProcessNames = { "DeadByDaylight-Win64-Shipping", "DeadByDaylight-EGS-Shipping", "DeadByDaylight-WinGDK-Shipping" };
+        internal static Func<int> FrenteParaTeste; // 3h-10a: so o modo de teste usa (sem roubar o foco de quem usa o PC)
+        public static bool EhNomeDoJogo(string nomeDoProcesso) => dbdProcessNames.Contains(nomeDoProcesso); // o teste le
         // Janelas do app, pelo título (NomeApp é a fonte única; os XAML leem de lá)
-        private readonly string[] appWindowNames = { NomeApp.JanelaPrincipal, NomeApp.JanelaMapa, NomeApp.JanelaGanchos, NomeApp.JanelaX1, NomeApp.JanelaStreak, NomeApp.JanelaFila };
+        private readonly string[] appWindowNames = { NomeApp.JanelaPrincipal, NomeApp.JanelaMapa, NomeApp.JanelaGanchos, NomeApp.JanelaX1, NomeApp.JanelaStreak, NomeApp.JanelaFila, NomeApp.JanelaRanking, NomeApp.JanelaCaixaStreak }; // 3h-10b: + a caixinha do Set/Zerar (titulo proprio agora) // 3h-10a (L1#1): + o ranking do Mover
 
         public WindowsServices()
         {
@@ -114,6 +117,7 @@ namespace DBDOverlay.Core.Windows
             IsMonitoringActive = true;
             bool lastState = false;
             bool lastProprio = false; // 3h-9a: a janela da frente e do proprio Overlay Primo
+            bool primeira = true; // 3h-10b: a 1a volta aplica o "esconder fora do jogo" mesmo sem mudanca (o app pode abrir com outro programa na frente)
             if (Settings.Default.AtalhosForaDoJogo) HotKeysController.RegisterAllHotKeys(); // 3h-9a: sem esperar o jogo vir pra frente
 
             Task.Run(async () =>
@@ -127,6 +131,12 @@ namespace DBDOverlay.Core.Windows
                         var leitura = LerDBDAtivo();
                         bool proprio = ProprioNaFrente();
                         // leitura null = nao deu pra saber nesta volta: fica como estava e tenta de novo na proxima
+                        if (leitura.HasValue && primeira)
+                        {
+                            primeira = false;
+                            bool jogo0 = leitura.Value, proprio0 = proprio;
+                            _ = Application.Current.Dispatcher.BeginInvoke(new Action(() => AplicarForaDoJogo(jogo0, proprio0)));
+                        }
                         if (leitura.HasValue && (leitura.Value != lastState || proprio != lastProprio))
                         {
                             var currentState = leitura.Value;
@@ -218,7 +228,34 @@ namespace DBDOverlay.Core.Windows
             // 3h-9a (item 6): com a opcao ligada, fora do jogo os atalhos ficam presos, menos com o proprio app na frente
             // (la a aba precisa da tecla pra trocar um atalho)
             HandleHotkeys(isActive || (Settings.Default.AtalhosForaDoJogo && !proprio));
-            SetOverlaysVisible(!Settings.Default.IsHidingOverlaysMode || isActive);
+            AplicarForaDoJogo(isActive, proprio);
+        }
+
+        // 3h-10b (itens 1/2-B): "Esconder os overlays quando o jogo nao estiver em foco" (a opcao que ja existia, agora ligada de
+        // fabrica). Na tela de quem joga os overlays aparecem com o jogo OU o proprio app na frente (quem configura precisa ver),
+        // e o que esta no Mover nunca some. O PNG do OBS nao depende da janela estar na tela (ExportadorObs desenha o conteudo).
+        // Esconder espera AtrasoEsconderMs: Alt+Tab rapido (sai e volta antes disso) nao pisca; mostrar e na hora.
+        public static int AtrasoEsconderMs = 700;
+        public static bool DeveMostrar(bool esconderLigado, bool jogo, bool proprio) => !esconderLigado || jogo || proprio;
+        private System.Windows.Threading.DispatcherTimer esconderDepois;
+        public bool EsconderPendente => esconderDepois?.IsEnabled == true; // o teste le
+
+        private void AplicarForaDoJogo(bool jogo, bool proprio)
+        {
+            if (DeveMostrar(Settings.Default.IsHidingOverlaysMode, jogo, proprio))
+            {
+                esconderDepois?.Stop();
+                SetOverlaysVisible(true);
+                return;
+            }
+            if (esconderDepois == null)
+            {
+                esconderDepois = new System.Windows.Threading.DispatcherTimer();
+                esconderDepois.Tick += (s, e) => { esconderDepois.Stop(); SetOverlaysVisible(false); };
+            }
+            esconderDepois.Stop();
+            esconderDepois.Interval = TimeSpan.FromMilliseconds(Math.Max(1, AtrasoEsconderMs));
+            esconderDepois.Start();
         }
 
         // 3h-9a (item 6): de fabrica os atalhos so valem com o jogo na frente (o vigia solta todos no Alt+Tab, pra F7/F8 sem
@@ -231,11 +268,14 @@ namespace DBDOverlay.Core.Windows
 
         private void SetOverlaysVisible(bool isVisible)
         {
-            KillerOverlayController.Overlay.SetOverlayVisible(isVisible);
-            MapOverlayController.Overlay.SetOverlayVisible(isVisible);
-            if (DueloController.OverlayCriado) DueloController.Overlay.SetOverlayVisible(isVisible);
-            if (StreakController.OverlayCriado) StreakController.Overlay.SetOverlayVisible(isVisible);
-            if (FilaController.OverlayCriado) FilaController.Overlay.SetOverlayVisible(isVisible);
+            // 3h-10b: o overlay no Mover fica na tela. O mapa tambem some fora do jogo (como antes da 3h-10b); o MapaSempreNaTela
+            // da 3h-9c vale so pro "Esconder da minha tela" (EscalaOverlay.Opacidade), porque o mapa nao vai pro OBS
+            bool V(Window w) => isVisible || EscalaOverlay.EmMovimento(w);
+            KillerOverlayController.Overlay.SetOverlayVisible(V(KillerOverlayController.Overlay));
+            MapOverlayController.Overlay.SetOverlayVisible(V(MapOverlayController.Overlay));
+            if (DueloController.OverlayCriado) DueloController.Overlay.SetOverlayVisible(V(DueloController.Overlay));
+            if (StreakController.OverlayCriado) StreakController.Overlay.SetOverlayVisible(V(StreakController.Overlay));
+            if (FilaController.OverlayCriado) FilaController.Overlay.SetOverlayVisible(V(FilaController.Overlay));
         }
 
         private void HandleMapOverlayMoveMode()
@@ -274,7 +314,7 @@ namespace DBDOverlay.Core.Windows
         {
             const int nChars = 256;
             var sb = new StringBuilder(nChars);
-            var handle = GetForegroundWindow();
+            var handle = FrenteParaTeste?.Invoke() ?? GetForegroundWindow(); // 3h-10a: o teste finge a janela da frente
 
             return (GetWindowText(handle, sb, nChars) > 0) ? sb.ToString() : string.Empty;
         }

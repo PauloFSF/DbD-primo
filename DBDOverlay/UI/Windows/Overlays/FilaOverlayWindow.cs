@@ -46,6 +46,7 @@ namespace DBDOverlay.UI.Windows.Overlays
             vista = new Viewbox { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom };
             moldura = new Border { BorderBrush = PaletaBR.Pincel(PaletaBR.Destaque), BorderThickness = new Thickness(0), Child = vista };
             Content = moldura;
+            Core.Utils.ArrastoLimitado.Ligar(this); // 3h-10a (item 4)
             MouseLeftButtonDown += (s, e) => { Cursor = Cursors.SizeAll; DragMove(); };
             MouseLeftButtonUp += (s, e) => { Cursor = Cursors.Hand; SaveBounds(); };
             if (!aoVivo) return;
@@ -166,6 +167,7 @@ namespace DBDOverlay.UI.Windows.Overlays
         {
             Orientation = Orientation.Horizontal;
             VerticalAlignment = VerticalAlignment.Bottom;
+            MinHeight = Altura; // 3h-10a (L2#2): so com a pilula "N na fila" (38) o Viewbox esticava a barra a 46 (21% maior)
             NaFila = fila.NaFila;
             PilulaFila = Pilula(sangue, Linha(Texto(NaFila.ToString(), NumeroFilaPx, FontWeights.Bold, numero), Texto(" na fila", TotalPx, FontWeights.Normal, texto2)), altura: AlturaFila, espessura: 2);
             Children.Add(PilulaFila);

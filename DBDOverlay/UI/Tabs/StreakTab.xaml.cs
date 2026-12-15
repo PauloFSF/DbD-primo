@@ -49,9 +49,9 @@ namespace DBDOverlay.UI.Tabs
         public StreakTabView()
         {
             InitializeComponent();
-            // 3h-7b: controles simples (o painel novo e a 3h-7c)
-            StreakSecoes.Children.Insert(0, Core.Utils.EscalaOverlay.ControleNomeStreak());
-            StreakSecoes.Children.Insert(1, Core.Utils.EscalaOverlay.Controle(Core.Utils.EscalaOverlay.Fila, "Tamanho da fila de pedidos"));
+            // 3h-7b: controles simples (o painel novo e a 3h-7c). 3h-10c: entram como linha dos cartoes, no estilo dos outros
+            // (o nome do streak no cartao Streak, o tamanho da fila no cartao Fila de pedidos); o que fazem e as chaves nao mudam
+            ColocarControlesSimples();
             var s = Settings.Default;
             AbertoToggleButton.IsChecked = s.StreakOverlayAberto;
             ContadorToggleButton.IsChecked = s.StreakMostrarContador;
@@ -83,10 +83,119 @@ namespace DBDOverlay.UI.Tabs
             FilaBarraToggleButton.IsChecked = s.FilaBarraAberta;
             WindowsServices.Instance.FilaOverlayMoveModeOff += (o, e) => FilaMoverToggleButton.IsChecked = false;
             FilaController.Instance.Mudou += (o, e) => AtualizarFila();
-            Killers.IdiomaDosNomesMudou += (o, e) => { MontarGrade(); Atualizar(); AtualizarFila(); }; // 3h-3b
+            Killers.IdiomaDosNomesMudou += (o, e) => { MontarGrade(); Atualizar(); AtualizarFila(); MontarListaFila(); }; // 3h-3b
             AtualizarFila();
+            MontarListaFila(); // 3h-10b (item 5)
+            // 3h-10b (item 1/2-A): o "Esconder da minha tela" e a mesma chave do "So no OBS" das Configuracoes
+            OcultarToggleButton.IsChecked = Core.Utils.EscalaOverlay.Oculto;
+            Core.Utils.EscalaOverlay.OcultarMudou += () => { var a = carregando; carregando = true; OcultarToggleButton.IsChecked = Core.Utils.EscalaOverlay.Oculto; carregando = a; };
             carregando = false;
         }
+
+        private void Ocultar_Mudou(object sender, RoutedEventArgs e)
+        {
+            if (carregando) return;
+            bool sim = OcultarToggleButton.IsChecked == true;
+            if (Core.Utils.EscalaOverlay.Oculto != sim) Core.Utils.EscalaOverlay.DefinirOculto(sim);
+        }
+
+        // ---------- 3h-10b (item 5): killer da fila, separado do killer do streak ----------
+        private readonly List<Button> filaKillers = new List<Button>();
+        public string FilaEscolhido { get; private set; } = string.Empty; // slug; vazio = nenhum
+        public IReadOnlyList<Button> FilaKillers => filaKillers; // o teste le
+
+        // 3h-10c: o "Nome do streak" e o "Tamanho da fila de pedidos" vinham soltos no topo da aba, com o visual da v1.1.
+        // Os controles sao os mesmos (mesmos eventos e chaves, de EscalaOverlay); so mudam de lugar e de estilo.
+        private void ColocarControlesSimples()
+        {
+            var nome = (StackPanel)Core.Utils.EscalaOverlay.ControleNomeStreak();
+            var caixa = nome.Children.OfType<TextBox>().First(); nome.Children.Clear();
+            caixa.Style = (Style)FindResource("TextBoxInputStyle"); caixa.Height = 30; caixa.Width = 160; caixa.VerticalContentAlignment = VerticalAlignment.Center;
+            var cartaoStreak = LinhaDoCartao(AbertoToggleButton, out var iStreak);
+            cartaoStreak.Children.Insert(iStreak + 3, LinhaCfg("Nome do streak", "ex.: 4K; vazio = some", caixa)); // depois de "Mostrar o streak"
+
+            var fila = (StackPanel)Core.Utils.EscalaOverlay.Controle(Core.Utils.EscalaOverlay.Fila, "Tamanho da fila de pedidos");
+            var sl = fila.Children.OfType<Slider>().First(); var valor = fila.Children.OfType<TextBlock>().Last(); fila.Children.Clear();
+            sl.Style = (Style)FindResource("Horizontal_Slider"); sl.Width = 170;
+            valor.TextAlignment = TextAlignment.Right; valor.Foreground = (Brush)FindResource("CfgTextoBrush");
+            var cartaoFila = LinhaDoCartao(FilaBarraToggleButton, out var iFila);
+            var linha = LinhaCfg("Tamanho da barra da fila", "100% = como sempre foi", sl, valor);
+            linha.Tag = fila.Tag; // "escala:fila", como antes
+            cartaoFila.Children.Insert(iFila, linha); // logo antes de "Barra da fila"
+        }
+
+        // O painel do cartao e a posicao da linha (Border) onde o controle mora
+        private StackPanel LinhaDoCartao(FrameworkElement controle, out int indice)
+        {
+            DependencyObject filho = controle, pai = LogicalTreeHelper.GetParent(controle);
+            while (!(pai is StackPanel sp && sp.Parent is Border b && b.Parent == StreakSecoes))
+            { filho = pai; pai = LogicalTreeHelper.GetParent(pai); }
+            var painel = (StackPanel)pai; indice = painel.Children.IndexOf((UIElement)filho);
+            return painel;
+        }
+
+        // Linha no estilo dos cartoes: titulo e descricao a esquerda, os controles a direita
+        private Border LinhaCfg(string titulo, string descricao, params FrameworkElement[] controles)
+        {
+            var direita = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            DockPanel.SetDock(direita, Dock.Right);
+            foreach (var c in controles) { c.VerticalAlignment = VerticalAlignment.Center; direita.Children.Add(c); }
+            var esquerda = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            esquerda.Children.Add(new TextBlock { Text = titulo, Style = (Style)FindResource("CfgRotuloStyle") });
+            esquerda.Children.Add(new TextBlock { Text = descricao, Style = (Style)FindResource("CfgDescricaoStyle") });
+            var dp = new DockPanel(); dp.Children.Add(direita); dp.Children.Add(esquerda);
+            return new Border { Style = (Style)FindResource("CfgLinhaStyle"), Child = dp };
+        }
+
+        private void MontarListaFila()
+        {
+            FilaKillersPanel.Children.Clear(); filaKillers.Clear();
+            foreach (var k in Killers.Todos.OrderBy(k => k.NomeExibido, StringComparer.CurrentCultureIgnoreCase))
+            {
+                var b = new Button
+                {
+                    Content = k.NomeExibido, Tag = k.Slug, Name = "FilaKiller", FontSize = 13, Height = 28, Margin = new Thickness(0, 0, 6, 2),
+                    HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 0, 8, 0), BorderThickness = new Thickness(2),
+                    Foreground = (Brush)FindResource("CfgTextoBrush"), ToolTip = k.NaLista,
+                };
+                if (TryFindResource("FilaKillerStyle") is Style st) b.Style = st; // 3h-10c: o molde com borda (a marca aparece)
+                b.Click += (o, e) => EscolherNaFila((string)((Button)o).Tag);
+                filaKillers.Add(b); FilaKillersPanel.Children.Add(b);
+            }
+            BuscarNaFila(false);
+            MarcarFila();
+        }
+
+        public void EscolherNaFila(string slug)
+        {
+            FilaEscolhido = Killers.PorSlug(slug) == null ? string.Empty : slug;
+            MarcarFila();
+        }
+
+        private void MarcarFila()
+        {
+            foreach (var b in filaKillers) b.BorderBrush = (string)b.Tag == FilaEscolhido ? MarcaBrush : SemMarcaBrush;
+            var k = Killers.PorSlug(FilaEscolhido);
+            FilaEscolhidoTextBlock.Text = k == null ? "Killer da fila: nenhum (escolha na lista)" : $"Killer da fila: {k.NomeExibido}";
+        }
+
+        // Filtra pelo nome (PT ou EN, sem acento); sobrou um so, ele ja fica escolhido (quem digita "nurse" nao precisa clicar)
+        private void BuscarNaFila(bool escolherSeUm)
+        {
+            var texto = FilaBuscaTextBox.Text;
+            var vistos = new List<Button>();
+            foreach (var b in filaKillers)
+            {
+                bool ve = Combina(texto, Killers.PorSlug((string)b.Tag));
+                b.Visibility = ve ? Visibility.Visible : Visibility.Collapsed;
+                if (ve) vistos.Add(b);
+            }
+            FilaBuscaDicaTextBlock.Visibility = texto.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (escolherSeUm && vistos.Count == 1) EscolherNaFila((string)vistos[0].Tag);
+        }
+
+        private void FilaBusca_TextChanged(object sender, TextChangedEventArgs e) { if (FilaKillersPanel != null) BuscarNaFila(true); }
+        private void FilaBusca_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) FilaAdicionar_Click(sender, e); }
 
         // Placar da aba, killer escolhido (o atalho pode ter trocado) e onde o retrato e procurado
         private void Atualizar()
@@ -433,44 +542,92 @@ namespace DBDOverlay.UI.Tabs
         private readonly List<Grid> filaLinhas = new List<Grid>();
         public IReadOnlyList<Grid> FilaLinhas => filaLinhas;
 
-        public void AtualizarFila()
+        // 3h-10c (L2#3): com os mesmos killers na mesma ordem (e a mesma pasta de retratos), as linhas sao atualizadas no lugar.
+        // Refazer a lista a cada edicao tirava da tela o campo que acabava de ganhar o foco (Tab), o x / + / - clicado logo
+        // depois de digitar (o 1o clique se perdia) e o numero digitado sem Enter quando chegava um atalho.
+        // forcarCampos: os campos voltam pro valor gravado mesmo com texto digitado (a edicao recusada volta pro que estava)
+        private string pastaDasLinhas;
+        private readonly Dictionary<TextBox, int> valorMostrado = new Dictionary<TextBox, int>();
+
+        public void AtualizarFila() => AtualizarFila(false);
+
+        public void AtualizarFila(bool forcarCampos)
         {
             var c = FilaController.Instance;
             var pasta = StreakController.Instance.PastaRetratos;
-            FilaLista.Children.Clear();
-            filaLinhas.Clear();
-            foreach (var p in c.Fila.Itens)
+            if (pasta == pastaDasLinhas && filaLinhas.Select(x => (string)x.Tag).SequenceEqual(c.Fila.Itens.Select(x => x.Slug)))
             {
-                var g = new Grid { Height = 36, Tag = p.Slug };
-                foreach (var w in new[] { 34, 150, 58, 14, 58, 84, 36 }) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(w) });
-                var arquivo = Killers.ProcurarRetrato(pasta, p.Killer);
-                var img = arquivo == null ? null : StreakOverlayWindow.Carregar(arquivo);
-                if (img != null) Coluna(g, 0, new Image { Source = img, Width = 28, Height = 28, Stretch = Stretch.Uniform });
-                Coluna(g, 1, new TextBlock { Text = p.Killer.NomeExibido, FontSize = 14, Foreground = (Brush)FindResource("CfgTextoBrush"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = p.Killer.NaLista });
-                var feitos = CampoFila(p.Feitos, p.Slug, "feitos");
-                var total = CampoFila(p.Total, p.Slug, "total");
-                feitos.Tag = total; total.Tag = feitos;
-                Coluna(g, 2, feitos);
-                Coluna(g, 3, new TextBlock { Text = "/", FontSize = 14, Foreground = (Brush)FindResource("CfgTexto2Brush"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
-                Coluna(g, 4, total);
-                Coluna(g, 5, new TextBlock { Text = p.Concluido ? "✓ concluído" : $"faltam {p.Faltam}", FontSize = 12, Margin = new Thickness(6, 0, 0, 0),
-                    Foreground = p.Concluido ? MarcaBrush : (Brush)FindResource("CfgTexto2Brush"), VerticalAlignment = VerticalAlignment.Center });
-                var remover = new Button { Content = "×", Tag = p.Slug, Width = 30, Height = 28, FontSize = 14, Foreground = (Brush)FindResource("CfgTextoBrush"),
-                    Style = (Style)FindResource("ButtonStyle"), ToolTip = "Tirar da fila" };
-                remover.Click += (o, e) => FilaController.Instance.Remover((string)((Button)o).Tag);
-                Coluna(g, 6, remover);
-                FilaLista.Children.Add(g);
-                filaLinhas.Add(g);
+                for (int i = 0; i < filaLinhas.Count; i++) PreencherLinha(filaLinhas[i], c.Fila.Itens[i], forcarCampos);
+            }
+            else
+            {
+                FilaLista.Children.Clear();
+                filaLinhas.Clear(); valorMostrado.Clear(); pastaDasLinhas = pasta;
+                foreach (var p in c.Fila.Itens)
+                {
+                    var g = new Grid { Height = 36, Tag = p.Slug };
+                    // 3h-10a (item 6): colunas - feitos + / total
+                    foreach (var w in new[] { 34, 150, 28, 58, 28, 14, 58, 84, 36 }) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(w) });
+                    var arquivo = Killers.ProcurarRetrato(pasta, p.Killer);
+                    var img = arquivo == null ? null : StreakOverlayWindow.Carregar(arquivo);
+                    if (img != null) Coluna(g, 0, new Image { Source = img, Width = 28, Height = 28, Stretch = Stretch.Uniform });
+                    Coluna(g, 1, new TextBlock { FontSize = 14, Foreground = (Brush)FindResource("CfgTextoBrush"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = p.Killer.NaLista });
+                    var feitos = CampoFila(p.Slug, "feitos");
+                    var total = CampoFila(p.Slug, "total");
+                    feitos.Tag = total; total.Tag = feitos;
+                    Coluna(g, 2, BotaoFila("−", p.Slug, "Tirar 1 dos jogos feitos", s => FilaController.Instance.Menos(s)));
+                    Coluna(g, 3, feitos);
+                    Coluna(g, 4, BotaoFila("+", p.Slug, "Somar 1 nos jogos feitos", s => FilaController.Instance.Mais(s)));
+                    Coluna(g, 5, new TextBlock { Text = "/", FontSize = 14, Foreground = (Brush)FindResource("CfgTexto2Brush"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
+                    Coluna(g, 6, total);
+                    Coluna(g, 7, new TextBlock { FontSize = 12, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+                    var remover = new Button { Content = "×", Tag = p.Slug, Width = 30, Height = 28, FontSize = 14, Foreground = (Brush)FindResource("CfgTextoBrush"),
+                        Style = (Style)FindResource("ButtonStyle"), ToolTip = "Tirar da fila" };
+                    remover.Click += (o, e) => FilaController.Instance.Remover((string)((Button)o).Tag);
+                    Coluna(g, 8, remover);
+                    FilaLista.Children.Add(g);
+                    filaLinhas.Add(g);
+                    PreencherLinha(g, p, false);
+                }
             }
             FilaVaziaTextBlock.Visibility = c.Fila.Itens.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             FilaResumoTextBlock.Text = $"{c.Fila.NaFila} na fila · {c.Fila.Itens.Count} killer(s) · {c.Fila.Itens.Count(x => x.Concluido)} concluído(s)";
         }
 
+        // 3h-10c (L2#3): o que muda com o pedido (nome no idioma, numeros, + e - apagados no limite, faltam / concluido).
+        // Campo com texto digitado e ainda nao gravado fica como esta (grava quando perde o foco ou no Enter)
+        private void PreencherLinha(Grid g, PedidoFila p, bool forcarCampos)
+        {
+            TextBlock Col(int n) => g.Children.OfType<TextBlock>().First(x => Grid.GetColumn(x) == n);
+            Col(1).Text = p.Killer.NomeExibido;
+            var st = Col(7);
+            st.Text = p.Concluido ? "✓ concluído" : $"faltam {p.Faltam}";
+            st.Foreground = p.Concluido ? MarcaBrush : (Brush)FindResource("CfgTexto2Brush");
+            foreach (var b in g.Children.OfType<Button>())
+                if (b.Name == "Fila_menos") b.IsEnabled = p.Feitos > 0; else if (b.Name == "Fila_mais") b.IsEnabled = p.Feitos < p.Total;
+            foreach (var tb in g.Children.OfType<TextBox>())
+            {
+                int v = tb.Name == "Fila_total" ? p.Total : p.Feitos;
+                bool temMostrado = valorMostrado.TryGetValue(tb, out int antes);
+                if (tb.Text == v.ToString()) valorMostrado[tb] = v;
+                else if (forcarCampos || !temMostrado || tb.Text == antes.ToString()) { tb.Text = v.ToString(); valorMostrado[tb] = v; }
+            }
+        }
+
         private static void Coluna(Grid g, int col, FrameworkElement e) { Grid.SetColumn(e, col); g.Children.Add(e); }
 
-        private TextBox CampoFila(int valor, string slug, string nome)
+        // 3h-10a (item 6): + e - nos jogos feitos (o primeiro numero); no limite (0 ou o total) o botao fica apagado
+        private Button BotaoFila(string texto, string slug, string dica, Func<string, bool> acao)
         {
-            var tb = new TextBox { Text = valor.ToString(), Name = "Fila_" + nome, Width = 54, Height = 28, FontSize = 14, TextAlignment = TextAlignment.Center,
+            var b = new Button { Content = texto, Tag = slug, Name = texto == "+" ? "Fila_mais" : "Fila_menos", Width = 26, Height = 28, FontSize = 14,
+                Foreground = (Brush)FindResource("CfgTextoBrush"), Style = (Style)FindResource("ButtonStyle"), ToolTip = dica };
+            b.Click += (o, e) => acao((string)((Button)o).Tag);
+            return b;
+        }
+
+        private TextBox CampoFila(string slug, string nome)
+        {
+            var tb = new TextBox { Name = "Fila_" + nome, Width = 54, Height = 28, FontSize = 14, TextAlignment = TextAlignment.Center,
                 MaxLength = 5, VerticalAlignment = VerticalAlignment.Center, Style = (Style)FindResource("TextBoxInputStyle") };
             tb.PreviewTextInput += Digitos_PreviewTextInput;
             tb.KeyDown += (o, e) => { if (e.Key == Key.Enter) GravarLinha(slug, (TextBox)o); };
@@ -489,7 +646,7 @@ namespace DBDOverlay.UI.Tabs
             if (total.Trim() == p.Total.ToString() && feitos.Trim() == p.Feitos.ToString()) return null;
             var erro = FilaController.Instance.Definir(slug, total, feitos);
             FilaAvisoTextBlock.Text = erro ?? string.Empty;
-            if (erro != null) AtualizarFila();
+            if (erro != null) AtualizarFila(true);
             return erro;
         }
 
@@ -497,12 +654,12 @@ namespace DBDOverlay.UI.Tabs
 
         private void FilaQuantidade_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) FilaAdicionar_Click(sender, e); }
 
-        // Adicionar o killer escolhido na grade (o mesmo do streak), com a quantidade; se ja esta, soma no total
+        // Adicionar o killer escolhido na lista da fila (3h-10b: nao e mais o do streak), com a quantidade; se ja esta, soma no total
         public void FilaAdicionar_Click(object sender, RoutedEventArgs e)
         {
-            var slug = Settings.Default.RetratoKiller;
+            var slug = FilaEscolhido;
             string aviso = null;
-            if (Killers.PorSlug(slug) == null) aviso = "Escolha um killer na grade de retratos acima.";
+            if (Killers.PorSlug(slug) == null) aviso = "Escolha um killer na lista acima.";
             else if (!FilaPedidos.Numero(FilaQuantidadeTextBox.Text, out int q) || q < 1 || q > FilaPedidos.Maximo) aviso = "Quantidade: use um número inteiro de 1 a 99999.";
             else if (!FilaController.Instance.Adicionar(slug, q)) aviso = "Não deu: o total passaria de 99999.";
             FilaAvisoTextBlock.Text = aviso ?? string.Empty;

@@ -131,16 +131,16 @@ namespace DBDOverlay.Core.Utils
             c.Limpar(() => true);
             var aba = new StreakTabView();
             var caixa = Mostrar(aba, 488, 2400);
-            s.RetratoKiller = string.Empty;
+            aba.EscolherNaFila(string.Empty); // 3h-10b (item 5): a fila tem killer proprio, separado do RetratoKiller do streak
             aba.FilaQuantidadeTextBox.Text = "3"; aba.FilaAdicionar_Click(null, null);
             L(o, "aba_sem_killer", $"[{aba.FilaAvisoTextBlock.Text}] {c.Fila.Itens.Count}");
-            s.RetratoKiller = "the-nurse";
+            aba.EscolherNaFila("the-nurse");
             aba.FilaQuantidadeTextBox.Text = "3"; aba.FilaAdicionar_Click(null, null);
             aba.FilaQuantidadeTextBox.Text = "2"; aba.FilaAdicionar_Click(null, null);
             L(o, "aba_adicionar_somar", $"{Estado(c.Fila)} {aba.FilaLinhas.Count}");
             aba.FilaQuantidadeTextBox.Text = "0"; aba.FilaAdicionar_Click(null, null);
             L(o, "aba_qtd_zero", $"[{aba.FilaAvisoTextBlock.Text != string.Empty}] {Estado(c.Fila)}");
-            s.RetratoKiller = "the-trapper";
+            aba.EscolherNaFila("the-trapper");
             aba.FilaQuantidadeTextBox.Text = "4"; aba.FilaAdicionar_Click(null, null);
             L(o, "aba_dois", $"{Estado(c.Fila)} {aba.FilaLinhas.Count}");
             var feitosNurse = Campo(aba, "the-nurse", "Fila_feitos");
@@ -150,7 +150,13 @@ namespace DBDOverlay.Core.Utils
             feitosNurse.Text = "5"; aba.GravarLinha("the-nurse", feitosNurse);
             L(o, "aba_feitos_ok", $"{Estado(c.Fila)} {Texto(aba, "the-nurse")}");
             Salvar(caixa, Path.Combine(saida, "aba_fila.png"));
-            var rem = Filhos<Button>(aba.FilaLinhas.First(x => (string)x.Tag == "the-trapper")).First(b => (string)b.Tag == "the-trapper");
+            // 3h-10a3: a linha ganhou "-" e "+" com a mesma Tag (3h-10a, item 6); o 1o botao com a Tag deixou de ser o x.
+            // Acha o x pelo que ele e (Content "×" + Tag), e loga o que a busca antiga (1o pela Tag) pegaria, como prova.
+            var linhaTrapper = aba.FilaLinhas.First(x => (string)x.Tag == "the-trapper");
+            var antigo = Filhos<Button>(linhaTrapper).First(b => (string)b.Tag == "the-trapper");
+            var xs = Filhos<Button>(linhaTrapper).Where(b => (string)b.Tag == "the-trapper" && b.Content as string == "×").ToList();
+            L(o, "aba_remover_botao", $"antigo=[{antigo.Name}|{antigo.Content}] x={xs.Count} [{(xs.Count > 0 ? xs[0].Content : "-")}|{(xs.Count > 0 ? xs[0].ToolTip : "-")}]");
+            var rem = xs.Single();
             rem.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); Bombear(30);
             L(o, "aba_remover", $"{Estado(c.Fila)} {aba.FilaLinhas.Count}");
             var confirmarReal = FilaController.ConfirmarLimpar;

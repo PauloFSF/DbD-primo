@@ -24,6 +24,7 @@ namespace DBDOverlay.UI.Windows.Overlays
         public KillerOverlayWindow(bool isTopMost = true)
         {
             InitializeComponent();
+            Core.Utils.ArrastoLimitado.Ligar(this); // 3h-10a (item 4)
             SetBounds();
             Topmost = isTopMost;
         }
@@ -80,18 +81,14 @@ namespace DBDOverlay.UI.Windows.Overlays
             }
         }
 
+        // 3h-10f: esconder (fora do jogo) tira so a JANELA da tela. Antes escondia as grades dos ganchos e do timer, e o PNG
+        // do OBS, que desenha o conteudo da janela, saia vazio e parava de acompanhar o timer. Mostrar e como antes.
         public void SetOverlayVisible(bool isVisible)
         {
-            if (Settings.Default.IsPostUnhookTimerMode)
-            {
-                if (isVisible) ShowTimer();
-                else HideTimer();
-            }
-            if (Settings.Default.IsHookMode)
-            {
-                if (isVisible) ShowHooks();
-                else HideHooks();
-            }
+            if (!Settings.Default.IsPostUnhookTimerMode && !Settings.Default.IsHookMode) return;
+            if (!isVisible) { Hide(); return; }
+            if (Settings.Default.IsPostUnhookTimerMode) ShowTimer();
+            if (Settings.Default.IsHookMode) ShowHooks();
         }
 
         public void ShowHooks()
@@ -278,8 +275,10 @@ namespace DBDOverlay.UI.Windows.Overlays
                 Left = rect.Left - (rect.Width / 2);
                 Top = rect.Top;
             }
-            Width = rect.Width * 2;
-            Height = rect.Height;
+            // 3h-10b (L1#2): o padrao respeita o "Tamanho dos ganchos" escolhido (era sempre 100%, e a escala seguinte multiplicava errado)
+            double k = Core.Utils.EscalaOverlay.Porcento(Core.Utils.EscalaOverlay.Ganchos) / 100.0;
+            Width = Math.Round(rect.Width * 2 * k);
+            Height = Math.Round(rect.Height * k);
             CurrentRect = new Rectangle((int)Left, (int)Top, (int)Width, (int)Height);
         }
 

@@ -30,6 +30,7 @@ namespace DBDOverlay.Core.Utils
         {
             int i = Array.IndexOf(args, "--teste-3h7b");
             if (i < 0) return false;
+            ModoTeste.LerFrente(args); // 3h-10f3: --diag-primeiro-plano <arquivo> = quem esta na frente (o teste escolhe; o app esconde os overlays fora do jogo)
             FilaController.SemGravar = true;
             StreakController.SemGravar = true;
             Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -124,6 +125,7 @@ namespace DBDOverlay.Core.Utils
             Copiar(ex.Pasta, Path.Combine(saida, "base"));
             foreach (var f in ex.Fontes) L(o, "ret_" + f.Nome, $"{f.Retangulo1080.X} {f.Retangulo1080.Y} {f.Retangulo1080.Width} {f.Retangulo1080.Height}");
             L(o, "opacidade_base", Opacidades(streak, fila, ganchos, x1));
+            L(o, "frente_lida", ModoTeste.PidDaFrenteDeTeste()?.ToString() ?? "-"); // 3h-10f3
 
             if (vivo)
             {

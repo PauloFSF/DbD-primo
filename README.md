@@ -13,11 +13,14 @@ Overlay em portugues pro Dead by Daylight: mostra o mapa da partida na tela, con
 
 ### Opcoes que ajudam
 
-- **Streak e retrato:** *Tamanho do texto* e *Tamanho da foto* (50% a 200%) e *Cor do P. BEST* (8 cores prontas ou uma cor sua; a letra se ajusta pra continuar legivel).
-- **Ranking no lugar que voce quiser:** ligue *Mover o overlay* e arraste o ranking; ele guarda o lugar dele, separado do cartao.
-- **Configuracoes:**
-  - *So no OBS*: some da sua tela e a live continua mostrando. O mapa continua na sua tela.
-  - *Atalhos funcionam fora do jogo (Alt+Tab)*: vem desligado.
+- **Fora do jogo, os overlays somem da sua tela sozinhos** e a live continua mostrando. Voltam na hora quando o jogo ou o programa fica na frente. Pra desligar: *Configuracoes*, *Esconder os overlays quando o jogo nao estiver em foco*.
+- **Streak e retrato:**
+  - *Esconder da minha tela*: some da sua tela e a live continua mostrando. O mapa continua na sua tela. (E a mesma opcao *So no OBS* das Configuracoes.)
+  - *Tamanho do texto* e *Tamanho da foto* (50% a 200%) e *Cor do BEST* (8 cores prontas ou uma cor sua; a letra se ajusta pra continuar legivel).
+- **Fila de pedidos:** digite parte do nome pra escolher o killer da fila (nao muda o killer do streak) e use **-** e **+** pra contar os jogos feitos.
+- **Mover o overlay:** da pra encostar na borda e ate sair um pouco da tela; sempre sobra um pedaco pra pegar de volta. O ranking tem lugar proprio, separado do cartao.
+- **Atalhos funcionam fora do jogo (Alt+Tab)** (Configuracoes): vem desligado.
+- **Versao nova:** baixe e descompacte em qualquer pasta. Na primeira vez, ela traz o streak, os recordes, os atalhos e as posicoes da versao que voce ja usava.
 
 ## E seguro?
 

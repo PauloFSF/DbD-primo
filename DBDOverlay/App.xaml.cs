@@ -110,6 +110,8 @@ namespace DBDOverlay
             if (ModoTeste3h8c2.Tentar(e.Args)) { Shutdown(0); return; } // 3h-8c parte 2 (achado 6), mesma regra
             if (ModoTeste3h9b.Tentar(e.Args)) { Shutdown(0); return; } // 3h-9b, mesma regra
             if (ModoTeste3h9cNomes.Tentar(e.Args)) { Shutdown(0); return; } // 3h-9c (item 3), mesma regra
+            if (ModoTeste3h10a.Tentar(e.Args)) { Shutdown(0); return; } // 3h-10a, mesma regra
+            if (ModoTeste3h10b.Tentar(e.Args)) { Shutdown(0); return; } // 3h-10b, mesma regra
             ModoTeste.LerDiag(e.Args);
 
             instanciaUnica = new Mutex(true, NomeApp.MutexInstancia, out donoDoMutex);
@@ -149,9 +151,12 @@ namespace DBDOverlay
             base.OnExit(e);
         }
 
+        // 3h-10b: so o teste chama direto (a caixinha do Set/Zerar tinha o mesmo titulo e podia ser achada no lugar da principal)
+        public static IntPtr AcharPrimeiraInstancia() => FindWindow(null, NomeApp.JanelaPrincipal);
+
         private static void TrazerPrimeiraInstancia()
         {
-            var janela = FindWindow(null, NomeApp.JanelaPrincipal);
+            var janela = AcharPrimeiraInstancia();
             if (janela == IntPtr.Zero) return;
             ShowWindow(janela, SW_RESTORE);
             SetForegroundWindow(janela);
@@ -231,6 +236,9 @@ namespace DBDOverlay
             ModoTeste3h8c2.Rodar(); // 3h-8c parte 2: so com --diag-escala-no-ranking / --diag-layout-no-ranking
             ModoTeste3h9a.Rodar(); // 3h-9a: so com --diag-mudanca-no-ranking / --diag-rodinha
             ModoTeste3h9b.Rodar(); // 3h-9b: so com --diag-ranking-3h9b
+            ModoTeste3h10a.Rodar(); // 3h-10a: so com --diag-3h10a
+            ModoTeste3h10b.Rodar(); // 3h-10b: so com --diag-3h10b
+            ModoTeste3h10c.Rodar(); // 3h-10c: so com --diag-3h10c
             ModoTeste3h9c.Rodar(); // 3h-9c: so com --diag-desinstalar / --diag-mover-oculto
         }
 
@@ -245,9 +253,20 @@ namespace DBDOverlay
             string configPath = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.PerUserRoamingAndLocal).FilePath;
             if (!File.Exists(configPath))
             {
-                Settings.Default.Upgrade();
+                // 3h-10b (L1#3): versao nova extraida em outra pasta = outro user.config; traz o da pasta usada por ultimo
+                if (ImportarConfig.Tentar(configPath, Environment.GetCommandLineArgs())) Settings.Default.Reload();
+                else Settings.Default.Upgrade();
                 Settings.Default.Reload();
                 Settings.Default.Save();
+            }
+            // 3h-10b (itens 1/2-B): "esconder fora do jogo" passou a vir ligado; quem ja tinha configuracao gravada (com ele
+            // desligado, o padrao antigo) recebe ligado UMA vez. Depois da marca, vale a escolha da pessoa
+            if (!Settings.Default.MigrouEsconderForaDoJogo)
+            {
+                Settings.Default.IsHidingOverlaysMode = true;
+                Settings.Default.MigrouEsconderForaDoJogo = true;
+                Settings.Default.Save();
+                Logger.Info("3h-10b: esconder os overlays fora do jogo ligado (migracao de uma vez)");
             }
         }
 
