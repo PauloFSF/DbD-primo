@@ -37,6 +37,9 @@ namespace DBDOverlay.Core.Utils
             string Arg(string n, string padrao) { int j = Array.IndexOf(args, n); return j >= 0 && j + 1 < args.Length ? args[j + 1] : padrao; }
             var saida = args[i + 2];
             Directory.CreateDirectory(saida);
+            // 3h-11 etapa 2: texto e tamanho do BEST so na memoria (o PNG do OBS com o BEST mudado)
+            if (args.Contains("--texto-best")) Settings.Default.StreakTextoBest = Arg("--texto-best", "");
+            if (args.Contains("--tamanho-best")) Settings.Default.StreakBestTamanho = int.Parse(Arg("--tamanho-best", "100"));
             var o = new StringBuilder();
             try
             {
@@ -107,6 +110,12 @@ namespace DBDOverlay.Core.Utils
             L(o, "janela_streak", Ret(streak)); L(o, "janela_fila", Ret(fila)); L(o, "janela_ganchos", Ret(ganchos)); L(o, "janela_x1", Ret(x1));
             if (StreakController.Overlay.CartaoAtual is UI.Windows.Overlays.CartaoBRBase c)
                 L(o, "cartao", $"{c.GetType().Name} transform={(c.LayoutTransform as ScaleTransform)?.ScaleX:0.#####} compacto_escala={(c as UI.Windows.Overlays.CartaoCompacto)?.Escala:0.#####}");
+            // 3h-11 etapa 2 parte 3 (N1): quadrados (glifo 0) no BEST e no cartao inteiro, pelo que o WPF desenhou
+            if (StreakController.Overlay.CartaoAtual is UI.Windows.Overlays.CartaoCompacto cg)
+            {
+                int nd = 0, gl = 0, ndc = 0, glc = 0; ModoTeste3h11b.Glifos(cg.EtiquetaPB, ref nd, ref gl); ModoTeste3h11b.Glifos(cg, ref ndc, ref glc);
+                L(o, "glifos", $"best_notdef={nd} best_glifos={gl} cartao_notdef={ndc} cartao_glifos={glc}");
+            }
             // 3h-8b: onde estao o titulo e o retrato (DIP da janela) e a escala do Windows, pro teste de nitidez
             L(o, "dpi", VisualTreeHelper.GetDpi(streak).DpiScaleX.ToString("0.#####", System.Globalization.CultureInfo.InvariantCulture));
             if (StreakController.Overlay.CartaoAtual is UI.Windows.Overlays.CartaoBRBase c8)

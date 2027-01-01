@@ -26,7 +26,7 @@ namespace DBDOverlay.Core.Utils
     //   --teste-3h3b <pasta retratos> <saida>
     public static class ModoTeste3h3b
     {
-        private static readonly string[] Abas = { "MapOverlayTab", "KillerOverlayTab", "DueloTab", "StreakTab", "ReshadeTab", "SettingsTab", "AboutTab" };
+        private static readonly string[] Abas = { "MapOverlayTab", "KillerOverlayTab", "DueloTab", "StreakTab", "SettingsTab", "AboutTab" };
 
         public static bool Tentar(string[] args)
         {
@@ -71,13 +71,16 @@ namespace DBDOverlay.Core.Utils
             L(o, "janela", $"{w.ActualWidth:0}x{w.ActualHeight:0}", "fonte", w.FontFamily.Source);
             var mdl2 = new Typeface("Segoe MDL2 Assets");
             mdl2.TryGetGlyphTypeface(out var gt);
-            foreach (var n in Abas)
+            // 3h-11: so as abas que aparecem no menu (Ganchos e X1 ficam escondidas com FuncoesAntigas.GanchosEX1 = false)
+            var visiveis = Abas.Where(a => ((RadioButton)w.FindName(a)).Visibility == Visibility.Visible).ToArray();
+            foreach (var n in Abas.Except(visiveis)) L(o, "aba_escondida", n);
+            foreach (var n in visiveis)
             {
                 var rb = (RadioButton)w.FindName(n);
                 if (rb.Tag is string g) L(o, "icone", n, "glifo", ((int)g[0]).ToString("X4"), gt != null && gt.CharacterToGlyphMap.ContainsKey(g[0]) ? "tem" : "falta");
                 else L(o, "icone", n, rb.Tag is Geometry geo && !geo.IsEmpty() ? "svg" : "vazio");
             }
-            foreach (var n in Abas)
+            foreach (var n in visiveis)
             {
                 var rb = (RadioButton)w.FindName(n);
                 rb.IsChecked = true;
@@ -86,6 +89,16 @@ namespace DBDOverlay.Core.Utils
                 var vc = (ContentControl)w.FindName("ViewContent");
                 var aba = (FrameworkElement)vc.Content;
                 L(o, "titulo", n, ((TextBlock)w.FindName("PaginaTitulo")).Text);
+                // o bloco "Aparencia do programa" (1o da aba Configuracoes) empurra o resto pra baixo; o conferir_tema
+                // compara o resto com a base deslocada: topo do bloco na foto, o deslocamento (ate o titulo seguinte) e o ScrollViewer
+                if (aba.FindName("BlocoAparencia") is FrameworkElement bl && aba.FindName("ConfigScroll") is ScrollViewer sv)
+                {
+                    var pb = bl.TransformToAncestor(raiz).Transform(new Point(0, 0)); var ps = sv.TransformToAncestor(raiz).Transform(new Point(0, 0));
+                    var prox = (FrameworkElement)((Panel)bl.Parent).Children[((Panel)bl.Parent).Children.IndexOf(bl) + 1];
+                    var pp = prox.TransformToAncestor(raiz).Transform(new Point(0, 0));
+                    L(o, "bloco_aparencia", $"{pb.Y:0.##}", $"{pp.Y - pb.Y:0.##}", $"{pp.Y:0.##}",
+                      $"{ps.X:0.##},{ps.Y:0.##},{ps.X + sv.ActualWidth:0.##},{ps.Y + sv.ActualHeight:0.##}", $"{sv.ViewportWidth:0.##}", $"{sv.ComputedVerticalScrollBarVisibility}");
+                }
                 foreach (var fe in Descendentes(aba).OfType<FrameworkElement>().Where(f => !string.IsNullOrEmpty(f.Name)))
                     L(o, "ctl", n, fe.Name, fe.GetType().Name);
                 foreach (var cb in Descendentes(aba).OfType<ComboBox>().Where(c => c.IsVisible)) Combo(o, n, cb);

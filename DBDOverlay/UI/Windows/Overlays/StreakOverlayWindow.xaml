@@ -16,8 +16,8 @@
         <WindowChrome CaptionHeight="0" ResizeBorderThickness="10"/>
     </WindowChrome.WindowChrome>
 
-    <!-- Streak e retrato do killer (etapa 3f). Visual da Maria: paleta "Latao na noite" (Palette.xaml), Space Grotesk nos
-         numeros (tabulares), Inter nos textos. Textos PROVISORIOS, a revisar pela Maria. Os 45 retratos vem na pasta Retratos; o
+    <!-- Streak e retrato do killer (etapa 3f). Visual do design: paleta "Latao na noite" (Palette.xaml), Space Grotesk nos
+         numeros (tabulares), Inter nos textos. Textos PROVISORIOS, a revisar. Os 45 retratos vem na pasta Retratos; o
          retrato e lido dela (ou a escolhida); faltou o arquivo, aparece o cartao neutro com o nome esperado. -->
     <Border x:Name="Moldura" BorderBrush="{StaticResource LataoBrush}" BorderThickness="0">
       <Grid>

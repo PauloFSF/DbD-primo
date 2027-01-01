@@ -22,6 +22,18 @@ Fontes embutidas, sob a SIL Open Font License 1.1 (textos em Licencas\):
 - Barlow Condensed, Copyright 2017 The Barlow Project Authors
 - Poppins, Copyright 2020 The Poppins Project Authors (Poppins-SemiBold.ttf e
   Poppins-Bold.ttf, sem mudanca)
+- Playfair Display SC, Copyright 2017 The Playfair Display Project Authors, com o
+  nome reservado "Playfair Display" (PlayfairDisplaySC-Regular.ttf e
+  PlayfairDisplaySC-Bold.ttf, sem mudanca)
+
+Tema Flyrie da janela (pasta Images\Tema):
+- selo do machado (selo_machado_da_referencia_32.png): arte cedida pelo canal para o
+  qual o programa foi feito, usada com autorizacao;
+- texturas de brilho e de aro (textura_brilho_192x512.png, textura_aro_256.png): feitas
+  para este programa;
+- pontas e beira de pincel (ponta_pincel_esq.png, ponta_pincel_dir.png,
+  beira_pincel_alta.png) e grao de lapis (lapis_grafite_128.png): feitas para este
+  programa, geradas por codigo (ruido com semente fixa), sem imagem de terceiros.
 
 Icones do estilo BR (pasta Icones, SVG sem mudanca):
 - Icones Font Awesome Free 6.7.2, Fonticons, Inc., CC BY 4.0,
@@ -37,6 +49,10 @@ NAO sao deste projeto e NAO estao sob a Apache License 2.0, que cobre so o codig
 Behaviour Interactive Inc. All rights reserved. Os 20 personagens licenciados
 pertencem aos respectivos donos e licenciadores. Origem (wiki do jogo no wiki.gg)
 e SHA-256 de cada imagem em Retratos\CREDITOS_RETRATOS.md e CREDITOS_RETRATOS.csv.
+
+Retratos dos survivors (pasta DBDOverlay\RetratosSurvivors, 55 imagens PNG):
+mesma regra e mesmos direitos dos retratos dos killers acima (20 personagens
+licenciados). Origem e SHA-256 em RetratosSurvivors\CREDITOS_SURVIVORS.md e .csv.
 
 Projeto de fa, nao oficial, sem afiliacao, autorizacao ou patrocinio da
 Behaviour Interactive. Gratuito: sem venda e sem pedido de doacao.

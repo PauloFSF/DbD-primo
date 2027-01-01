@@ -319,7 +319,8 @@ namespace DBDOverlay.Core.Utils
                                     Killers.AplicarIdiomaDosNomes(idioma);
                                     foreach (var lay in EstiloOverlay.Layouts)
                                     {
-                                        var pad = StreakOverlayWindow.TamanhoPadraoCartao(lay, esc, 1, 1);
+                                        // 3h-11 e4p4: desde a etapa 4 a janela tambem cabe os survivors (medido no conferir_3h11c W1/W2); o L1#8 segue medindo a conta dos killers
+                                        StreakOverlayWindow.JanelaSoKillers = true; var pad = StreakOverlayWindow.TamanhoPadraoCartao(lay, esc, 1, 1); StreakOverlayWindow.JanelaSoKillers = false;
                                         // o calculo de antes (3h-10b): so o "SEM KILLER" (o Compacto ja usava o nome mais longo)
                                         var kAntigo = EstiloOverlay.EhCompacto(lay) ? Killers.PorSlug(StreakOverlayWindow.MaisLongo) : null;
                                         var ant = StreakOverlayWindow.TamanhoNatural(StreakOverlayWindow.CriarCartao(lay, nenhum, kAntigo, null, null, true, true, 888, 888, esc, 1, 1));

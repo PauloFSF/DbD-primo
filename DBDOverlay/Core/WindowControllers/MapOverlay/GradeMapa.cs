@@ -104,7 +104,7 @@ namespace DBDOverlay.Core.WindowControllers.MapOverlay
                     int o = linha + x * Passo * 4;
                     int b = px[o], g = px[o + 1], r = px[o + 2], al = px[o + 3];
                     int i = y * a.mw + x;
-                    // lavanda do original: (139,149,232), a mesma régua da Maria (soma das diferenças < 30)
+                    // lavanda do original: (139,149,232), a mesma régua do design (soma das diferenças < 30)
                     if (al > 200 && Math.Abs(r - 139) + Math.Abs(g - 149) + Math.Abs(b - 232) < 30)
                     {
                         lavanda[i] = true; qtdLavanda++;
@@ -336,7 +336,7 @@ namespace DBDOverlay.Core.WindowControllers.MapOverlay
                         L.Linhas.Add(new SegmentoGrade { Vertical = false, Posicao = y, De = t.Item1 * sx, Ate = t.Item2 * sx });
                 }
 
-            // Mesma conta da prévia da Maria: int(max(11, min(28, 18% da altura da célula))), lado = round(1,5 x tamanho)
+            // Mesma conta da prévia do design: int(max(11, min(28, 18% da altura da célula))), lado = round(1,5 x tamanho)
             L.TamanhoFonte = (int)Math.Max(MedidasGrade.NumeroMinPx, Math.Min(MedidasGrade.NumeroMaxPx, ch * MedidasGrade.NumeroFracCelula));
             L.Lado = Math.Round(L.TamanhoFonte * 1.5);
             double lado = L.Lado;

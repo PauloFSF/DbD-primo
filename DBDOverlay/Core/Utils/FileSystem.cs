@@ -16,7 +16,7 @@ namespace DBDOverlay.Core.Utils
         private static readonly string png = "png";
         private static readonly string ini = "ini";
         private static readonly string traineddata = "traineddata";
-        private static readonly string ReShade = "ReShade";
+        // 3h-11: o campo ReShade (nome do ini do ReShade) saiu junto com a aba
 
         public static void CreateDefaultFolders()
         {
@@ -58,18 +58,7 @@ namespace DBDOverlay.Core.Utils
             if (File.Exists(filePath)) File.Delete(filePath);
         }
 
-        public static List<string> GetIniFiles(string path)
-        {
-            return Directory.EnumerateFiles(path, $"*.{ini}", SearchOption.TopDirectoryOnly)
-                .Select(Path.GetFileNameWithoutExtension)
-                .Where(f => !string.Equals(f, $"{ReShade}") && !string.Equals(f, $"{Settings.Default.MainFilterName}")).ToList();
-        }
-
-        public static void CopyIniFile(string from, string to)
-        {
-            File.Copy($"{from}.{ini}", $"{to}.{ini}", true);
-            File.AppendAllText($"{to}.{ini}", "\nupdated=" + DateTime.UtcNow.Ticks);
-        }
+        // 3h-11 (item 9): GetIniFiles e CopyIniFile eram so do ReShade (saiu); o resto dos .ini fica
 
         public static bool IniExists(string path)
         {

@@ -2,7 +2,7 @@
 
 [![Baixar o Overlay Primo](https://img.shields.io/badge/BAIXAR-Overlay%20Primo%20%28Windows%29-9F1425?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/PauloFSF/DbD-primo/releases/latest/download/OverlayPrimo.zip)
 
-Overlay em portugues pro Dead by Daylight: mostra o mapa da partida na tela, conta o streak de vitorias de killer com o recorde, tem placar de duelo X1 e fila de pedidos, e exporta tudo como imagem pro OBS.
+Overlay em portugues pro Dead by Daylight: mostra o mapa da partida na tela, conta o streak de vitorias de killer com o recorde, tem fila de pedidos e exporta tudo como imagem pro OBS.
 
 ## Como usar
 
@@ -13,7 +13,7 @@ Overlay em portugues pro Dead by Daylight: mostra o mapa da partida na tela, con
 
 ### Opcoes que ajudam
 
-- **Fora do jogo, os overlays somem da sua tela sozinhos** e a live continua mostrando. Voltam na hora quando o jogo ou o programa fica na frente. Pra desligar: *Configuracoes*, *Esconder os overlays quando o jogo nao estiver em foco*.
+- **Esconder os overlays fora do jogo** (vem desligado): ligado, os overlays somem da sua tela quando o jogo nao esta na frente e a live continua mostrando. Voltam na hora quando o jogo ou o programa fica na frente. Pra ligar: *Configuracoes*, *Esconder os overlays quando o jogo nao estiver em foco*. Quem vem de uma versao anterior recebe essa opcao desligada uma vez; se ligar de novo, ela fica ligada.
 - **Streak e retrato:**
   - *Esconder da minha tela*: some da sua tela e a live continua mostrando. O mapa continua na sua tela. (E a mesma opcao *So no OBS* das Configuracoes.)
   - *Tamanho do texto* e *Tamanho da foto* (50% a 200%) e *Cor do BEST* (8 cores prontas ou uma cor sua; a letra se ajusta pra continuar legivel).
@@ -27,10 +27,9 @@ Overlay em portugues pro Dead by Daylight: mostra o mapa da partida na tela, con
 Sim. O codigo inteiro esta aqui, aberto, e qualquer pessoa pode ler e compilar.
 
 - **Nao usa a internet.** O programa nao envia nem baixa nada. Nao tem atualizador automatico, conta, login nem coleta de dados.
-- **Nao mexe no jogo.** Nao le a memoria do jogo nem injeta nada nele. So tira print de um pedaco da tela e le o texto (OCR, com o Tesseract) pra reconhecer o mapa e os ganchos da partida. Quando voce le o mapa pelo atalho, o ultimo print do nome do mapa fica guardado na pasta `Images` do proprio programa, pra conferencia. Nada sai do seu PC.
+- **Nao mexe no jogo.** Nao le a memoria do jogo nem injeta nada nele. So tira print de um pedaco da tela e le o texto (OCR, com o Tesseract) pra reconhecer o mapa da partida. Quando voce le o mapa pelo atalho, o ultimo print do nome do mapa fica guardado na pasta `Images` do proprio programa, pra conferencia. Nada sai do seu PC.
 - **Nao grava o que voce digita.** Os atalhos de teclado sao registrados no Windows do jeito padrao (RegisterHotKey): o programa so fica sabendo quando voce aperta os atalhos dele.
 - **Nao precisa de administrador** e nao instala nada: apagar a pasta remove o programa. As configuracoes ficam na sua pasta de usuario do Windows.
-- **ReShade e opcional.** So se voce apontar a pasta de filtros do ReShade, o programa troca o arquivo de filtro (`.ini`) conforme o mapa, dentro dessa pasta. Sem isso, ele nao toca no ReShade.
 - **O aviso azul do Windows** ("O Windows protegeu o computador") aparece porque o programa nao tem assinatura digital, um certificado pago. E comum em projeto gratuito e pequeno. Pra abrir, clique em "Mais informacoes" e depois em "Executar assim mesmo".
 - O unico link que o programa abre e o do projeto original, na aba Sobre, e so quando voce clica.
 
@@ -48,7 +47,7 @@ O seu OBS nao e mexido. Se voce importou a cena do Overlay Primo no OBS, tire as
 
 Projeto de fa, **nao oficial**, sem afiliacao, autorizacao ou patrocinio da Behaviour Interactive. Gratuito: sem venda e sem pedido de doacao. Baseado no [dbd-overlay](https://github.com/H4RDC0RN/dbd-overlay) de H4RDC0RN.
 
-A Apache-2.0 (`LICENSE`, `NOTICE`) cobre **so o codigo**. Os retratos dos killers em `DBDOverlay/Retratos/` nao sao deste projeto: ©2026 and BEHAVIOUR and other related trademarks and logos belong to Behaviour Interactive Inc. All rights reserved. Os personagens licenciados pertencem aos respectivos donos. Origem e hash de cada imagem em `DBDOverlay/Retratos/CREDITOS_RETRATOS.md`.
+A Apache-2.0 (`LICENSE`, `NOTICE`) cobre **so o codigo**. Os retratos dos killers em `DBDOverlay/Retratos/` nao sao deste projeto: ©2026 and BEHAVIOUR and other related trademarks and logos belong to Behaviour Interactive Inc. All rights reserved. Os personagens licenciados pertencem aos respectivos donos. Origem e hash de cada imagem em `DBDOverlay/Retratos/CREDITOS_RETRATOS.md`. Os retratos dos survivors em `DBDOverlay/RetratosSurvivors/` seguem a mesma regra (origem em `CREDITOS_SURVIVORS.md`).
 
 ---
 

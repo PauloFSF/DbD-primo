@@ -1,0 +1,170 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:custom="clr-namespace:DBDOverlay.Core.CustomItems">
+    <!-- Gerado por script. Os modelos do Flyrie Grafite (grafite de lapis): nada chapado. O botao e o item escolhido do menu
+         viram so o contorno de lapis (#CFC8BC com o grao de grafite no alfa, 1,5 DIP, canto reto), sem
+         corpo, sem aro e sem brilho; a letra fica em osso. O cartao (CfgCartaoStyle, no CoresFlyrieGrafite) leva o mesmo traco. -->
+    <ImageBrush x:Key="CfgLapisPBotaoBrush" ImageSource="pack://application:,,,/Images/Tema/lapis_grafite_128.png" TileMode="Tile" Viewport="0,0,128,128" ViewportUnits="Absolute" Stretch="Fill" Opacity="0.9"/>
+    <ImageBrush x:Key="CfgLapisPSelBrush" ImageSource="pack://application:,,,/Images/Tema/lapis_grafite_128.png" TileMode="Tile" Viewport="0,0,128,128" ViewportUnits="Absolute" Stretch="Fill" Opacity="0.85"/>
+    <ImageBrush x:Key="CfgTexturaBrilho" ImageSource="pack://application:,,,/Images/Tema/textura_brilho_192x512.png" TileMode="Tile" Viewport="0,0,192,512" ViewportUnits="Absolute" Stretch="None"/>
+    <LinearGradientBrush x:Key="CfgBrilhoSomeBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FF000000" Offset="0"/>
+        <GradientStop Color="#26000000" Offset="1"/>
+    </LinearGradientBrush>
+    <Style x:Key="ToggleButtonStyle" TargetType="{x:Type custom:CustomToggleButton}">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type custom:CustomToggleButton}">
+                    <Grid Background="Transparent">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="32"/>
+                            <ColumnDefinition Width="48"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="RotuloDesl" Text="Desl" FontSize="12" Foreground="{StaticResource CfgTexto2Brush}"
+                                   VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0"/>
+                        <TextBlock x:Name="RotuloLig" Text="Lig" FontSize="12" Foreground="{StaticResource CfgTextoBrush}"
+                                   VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0" Visibility="Collapsed"/>
+                        <Border x:Name="Trilho" Grid.Column="1" Width="48" Height="26" CornerRadius="13" Background="{StaticResource CfgTogOffBrush}">
+                            <Ellipse x:Name="Bolinha" Width="18" Height="18" Fill="{StaticResource CfgTogOffBolaBrush}"
+                                     HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,0,0,0">
+                                <Ellipse.RenderTransform>
+                                    <TranslateTransform X="0"/>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Trilho" Property="Background" Value="{StaticResource CfgTogOnBrush}"/>
+                            <Setter TargetName="Bolinha" Property="Fill" Value="{StaticResource CfgTogOnBolaBrush}"/>
+                            <Setter TargetName="RotuloDesl" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="RotuloLig" Property="Visibility" Value="Visible"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Bolinha" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                         To="22" Duration="0:0:0.15"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Bolinha" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                         To="0" Duration="0:0:0.15"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bolinha" Property="Fill" Value="#FFFFFF"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="ButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Foreground" Value="{StaticResource CfgTintaBotaoBrush}"/>
+        <Setter Property="FontFamily" Value="{StaticResource CfgFonteTitulo}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Padding" Value="4,0"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Grid Background="Transparent">
+                        <Grid.Resources>
+                            <DataTemplate DataType="{x:Type sys:String}">
+                                <custom:TextoEspacado Text="{Binding}" Espacamento="{StaticResource CfgEspBotao}"/>
+                            </DataTemplate>
+                        </Grid.Resources>
+                        <Grid x:Name="Painel" IsHitTestVisible="False">
+                            <Border x:Name="PainelAro" BorderBrush="{StaticResource CfgLapisPBotaoBrush}" BorderThickness="1.5"/>
+                        </Grid>
+                        <Border x:Name="Sombra" CornerRadius="{StaticResource CfgPBotaoRaio}" Background="#000000" Opacity="0" IsHitTestVisible="False"/>
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Sombra" Property="Opacity" Value="0.06"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Sombra" Property="Opacity" Value="0.12"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="PainelAro" Property="BorderThickness" Value="2.5"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="MenuButtonStyle" TargetType="{x:Type RadioButton}">
+        <Setter Property="Foreground" Value="{StaticResource CfgTexto2Brush}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontFamily" Value="{StaticResource CfgFonteTitulo}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Height" Value="44"/>
+        <Setter Property="Margin" Value="12,2,12,2"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RadioButton}">
+                    <Grid>
+                        <Grid.Resources>
+                            <DataTemplate DataType="{x:Type sys:String}">
+                                <custom:TextoEspacado Text="{Binding}" Espacamento="{StaticResource CfgEspMenu}"/>
+                            </DataTemplate>
+                        </Grid.Resources>
+                        <Border x:Name="Fundo" Background="Transparent" CornerRadius="{StaticResource CfgPSelRaio}"/>
+                        <Grid x:Name="Painel" IsHitTestVisible="False" Visibility="Collapsed">
+                            <Border x:Name="PainelAro" Background="{StaticResource CfgSelecionadoBrush}" BorderBrush="{StaticResource CfgLapisPSelBrush}" BorderThickness="1.5"/>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,8,0">
+                            <Grid Width="20" Height="20">
+                                <ContentPresenter x:Name="Icone" Content="{TemplateBinding Tag}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  TextElement.FontFamily="{StaticResource CfgFonteIcone}" TextElement.FontSize="16"
+                                                  TextElement.FontWeight="Normal" TextElement.Foreground="{StaticResource CfgIconeBrush}">
+                                    <ContentPresenter.Resources>
+                                        <DataTemplate DataType="{x:Type Geometry}">
+                                            <Path Data="{Binding}" Stretch="Uniform" Width="17" Height="17"
+                                                  Fill="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}"/>
+                                        </DataTemplate>
+                                    </ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Grid>
+                            <ContentPresenter Margin="12,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Image x:Name="Selo" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-9"
+                               RenderOptions.BitmapScalingMode="HighQuality" IsHitTestVisible="False" Visibility="Collapsed"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Fundo" Property="Background" Value="{StaticResource CfgHoverBrush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource CfgTextoBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Painel" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Fundo" Property="Background" Value="Transparent"/>
+                            <Setter Property="Foreground" Value="{StaticResource CfgTintaSelBrush}"/>
+                            <Setter TargetName="Icone" Property="TextElement.Foreground" Value="{StaticResource CfgIconeSelBrush}"/>
+                            <Setter TargetName="Selo" Property="Visibility" Value="{StaticResource CfgSeloVisibilidade}"/>
+                            <Setter TargetName="Selo" Property="Source" Value="{StaticResource CfgSeloImagem}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="True"><Setter Property="Panel.ZIndex" Value="1"/></Trigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

@@ -44,15 +44,14 @@ namespace DBDOverlay.UI.Windows
             Background = PaletaBR.Pincel(PaletaBR.PainelBaixo);
             BorderBrush = PaletaBR.Pincel(PaletaBR.Destaque);
             BorderThickness = new Thickness(1);
-            if (TryFindResource("CfgFonte") is FontFamily f) FontFamily = f;
+            if (TryFindResource("CfgFonte") is FontFamily) SetResourceReference(FontFamilyProperty, "CfgFonte"); /* tema */
 
             var corpo = new StackPanel { Margin = new Thickness(18, 14, 18, 14), Width = 300 };
             corpo.Children.Add(new TextBlock
             {
                 Text = set ? "Editar streak" : titulo ?? "Zerar recorde",
                 FontSize = 18, FontWeight = FontWeights.Bold, Foreground = PaletaBR.Pincel(PaletaBR.Osso), Margin = new Thickness(0, 0, 0, 10),
-                FontFamily = TryFindResource("CfgFonteTitulo") as FontFamily ?? FontFamily,
-            });
+                }.Ref(System.Windows.Documents.TextElement.FontFamilyProperty, "CfgFonteTitulo"));
             if (set)
             {
                 var c = StreakController.Instance;
@@ -109,7 +108,7 @@ namespace DBDOverlay.UI.Windows
                 Text = valor.ToString(), Width = 110, Height = 30, FontSize = 16, MaxLength = 6, TextAlignment = TextAlignment.Center,
                 VerticalContentAlignment = VerticalAlignment.Center,
             };
-            if (TryFindResource("TextBoxInputStyle") is Style s) tb.Style = s;
+            if (TryFindResource("TextBoxInputStyle") is Style) tb.SetResourceReference(FrameworkElement.StyleProperty, "TextBoxInputStyle");
             // so digitos ao digitar; o que vier colado passa pela mesma validacao do controller
             tb.PreviewTextInput += (o, e) => e.Handled = !e.Text.All(char.IsDigit);
             tb.GotKeyboardFocus += (o, e) => tb.SelectAll();
@@ -124,12 +123,16 @@ namespace DBDOverlay.UI.Windows
         private Button Botao(string texto, double largura)
         {
             var b = new Button { Content = texto, Width = largura, Height = 30, FontSize = 14, Margin = new Thickness(8, 0, 0, 0) };
-            if (TryFindResource("ButtonStyle") is Style s) b.Style = s;
-            if (TryFindResource("CfgTextoBrush") is Brush t) b.Foreground = t;
+            if (TryFindResource("ButtonStyle") is Style) b.SetResourceReference(FrameworkElement.StyleProperty, "ButtonStyle");
+            if (TryFindResource("CfgTintaBotaoBrush") is Brush) b.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "CfgTintaBotaoBrush");
             // 3h-9d: largura fixa deixava o texto comprido encostar na borda; mede o texto com a fonte do botao e deixa 14 de cada lado
             var medida = new TextBlock { Text = texto, FontFamily = b.FontFamily, FontSize = b.FontSize, FontWeight = b.FontWeight, FontStyle = b.FontStyle };
             medida.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            b.Width = Math.Max(largura, Math.Ceiling(medida.DesiredSize.Width) + 2 * FolgaBotao);
+            // nos Flyrie o texto do botao e desenhado pelo TextoEspacado, com CfgEspBotao entre as letras (sem espaco depois da
+            // ultima): a medida soma esse espacamento, pra folga continuar de 14. No Classico a chave nao existe e nada muda
+            double esp = TryFindResource("CfgEspBotao") is double e && e > 0 ? e : 0;
+            double letras = new System.Globalization.StringInfo(texto).LengthInTextElements;
+            b.Width = Math.Max(largura, Math.Ceiling(medida.DesiredSize.Width + Math.Max(0, letras - 1) * esp) + 2 * FolgaBotao);
             return b;
         }
 

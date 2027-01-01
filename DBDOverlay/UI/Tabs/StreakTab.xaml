@@ -11,9 +11,9 @@
     <!-- 3h-10f3: arredonda o layout na propria aba (a moldura dos cartoes caia em meio pixel e saia borrada quando a aba
          era desenhada fora da janela principal, que ja arredonda) -->
 
-    <!-- 3f: streak local e retrato do killer. Textos PROVISORIOS, a revisar pela Maria (design\textos_ptbr.md).
+    <!-- 3f: streak local e retrato do killer. Textos PROVISORIOS, a revisar.
          3h-3b: organizada em cartoes no estilo BR (B_d): Streak, Killer, Atalhos, Compacto, Fila de pedidos, OBS.
-         Gerado por tmp\scripts_3h3b\gerar_streaktab.py; os nomes, Tag e eventos sao os mesmos de antes (o conferir_3h3b compara). -->
+         Gerado por script; os nomes, Tag e eventos sao os mesmos de antes. -->
     <UserControl.Resources>
         <!-- 3h-4b: cartao da grade de retratos; a moldura (BorderBrush) marca o killer escolhido -->
         <ControlTemplate x:Key="CartaoKillerTemplate" TargetType="Button">
@@ -23,469 +23,522 @@
             </Border>
         </ControlTemplate>
     </UserControl.Resources>
-    <ScrollViewer x:Name="StreakScroll" VerticalScrollBarVisibility="Auto" Style="{StaticResource ScrollViewerStyle}">
+    <ScrollViewer x:Name="StreakScroll" VerticalScrollBarVisibility="Auto" Style="{DynamicResource ScrollViewerStyle}">
         <StackPanel x:Name="StreakSecoes" Margin="0,0,10,0">
-            <Border Style="{StaticResource CfgCartaoStyle}">
+            <Border Style="{DynamicResource CfgCartaoStyle}">
               <StackPanel>
-                <TextBlock Text="Streak" Style="{StaticResource CfgCartaoTituloStyle}"/>
+                <TextBlock Text="Streak" Style="{DynamicResource CfgCartaoTituloStyle}"/>
                 <DockPanel Margin="0,2,0,8">
-                    <TextBlock x:Name="AgoraTextBlock" DockPanel.Dock="Top" FontFamily="{StaticResource CfgFonteTitulo}" FontWeight="Bold" FontSize="18"
-                               Typography.NumeralAlignment="Tabular" Foreground="{StaticResource CfgTextoBrush}" Margin="0,0,0,8"/>
+                    <TextBlock x:Name="AgoraTextBlock" DockPanel.Dock="Top" FontFamily="{DynamicResource CfgFonteTitulo}" FontWeight="Bold" FontSize="18"
+                               Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource CfgTextoBrush}" Margin="0,0,0,8"/>
                     <WrapPanel>
-                            <Button Style="{StaticResource ButtonStyle}" Content="Venci" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
-                                    Width="76" Height="30" Margin="0,0,6,6" Click="Venci_Click"/>
-                            <Button Style="{StaticResource ButtonStyle}" Content="Perdi" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
-                                    Width="76" Height="30" Margin="0,0,6,6" Click="Perdi_Click"/>
-                            <Button Style="{StaticResource ButtonStyle}" Content="−1" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                            <Button Style="{DynamicResource ButtonStyle}" Content="Venci" FontSize="13" Foreground="{DynamicResource CfgTintaBotaoBrush}"
+                                    Width="{DynamicResource CfgLarguraResultado}" MinWidth="{DynamicResource CfgLarguraResultadoMin}" Padding="{DynamicResource CfgPaddingBotaoLargo}" Height="30" Margin="0,0,6,6" Click="Venci_Click"/>
+                            <Button Style="{DynamicResource ButtonStyle}" Content="Perdi" FontSize="13" Foreground="{DynamicResource CfgTintaBotaoBrush}"
+                                    Width="{DynamicResource CfgLarguraResultado}" MinWidth="{DynamicResource CfgLarguraResultadoMin}" Padding="{DynamicResource CfgPaddingBotaoLargo}" Height="30" Margin="0,0,6,6" Click="Perdi_Click"/>
+                            <Button Style="{DynamicResource ButtonStyle}" Content="−1" FontSize="13" Foreground="{DynamicResource CfgTintaBotaoBrush}"
                                     Width="44" Height="30" Margin="0,0,6,6" Click="Menos_Click" ToolTip="Ajuste manual do streak atual"/>
-                            <Button Style="{StaticResource ButtonStyle}" Content="+1" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                            <Button Style="{DynamicResource ButtonStyle}" Content="+1" FontSize="13" Foreground="{DynamicResource CfgTintaBotaoBrush}"
                                     Width="44" Height="30" Margin="0,0,6,6" Click="Mais_Click" ToolTip="Ajuste manual do streak atual"/>
-                            <Button Style="{StaticResource ButtonStyle}" Content="Reset" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
-                                    Width="70" Height="30" Margin="0,0,6,6" Click="Reset_Click" ToolTip="Zera a sequência. O recorde fica"/>
-                            <Button Style="{StaticResource ButtonStyle}" Content="Set" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                            <Button Style="{DynamicResource ButtonStyle}" Content="Reset" FontSize="13" Foreground="{DynamicResource CfgTintaBotaoBrush}"
+                                    Width="{DynamicResource CfgLarguraReset}" MinWidth="{DynamicResource CfgLarguraResetMin}" Padding="{DynamicResource CfgPaddingBotaoLargo}" Height="30" Margin="0,0,6,6" Click="Reset_Click" ToolTip="Zera a sequência. O recorde fica"/>
+                            <Button Style="{DynamicResource ButtonStyle}" Content="Set" FontSize="13" Foreground="{DynamicResource CfgTintaBotaoBrush}"
                                     Width="56" Height="30" Margin="0,0,6,6" Click="Set_Click" ToolTip="Editar a sequência e o recorde à mão"/>
-                            <Button Style="{StaticResource ButtonStyle}" Content="Zerar recorde" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                            <Button Style="{DynamicResource ButtonStyle}" Content="Zerar recorde" FontSize="13" Foreground="{DynamicResource CfgTintaBotaoBrush}"
                                     Width="112" Height="30" Margin="0,0,6,6" Click="ZerarRecorde_Click" ToolTip="Pede confirmação. O recorde volta pro streak atual"/>
                     </WrapPanel>
                 </DockPanel>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <custom:CustomToggleButton x:Name="AbertoToggleButton" Style="{StaticResource ToggleButtonStyle}" Checked="Toggle_Mudou" Unchecked="Toggle_Mudou"/>
+                            <custom:CustomToggleButton x:Name="AbertoToggleButton" Style="{DynamicResource ToggleButtonStyle}" Checked="Toggle_Mudou" Unchecked="Toggle_Mudou"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Overlay" Style="{StaticResource CfgRotuloStyle}" ToolTip="Mostra o streak e o retrato por cima do jogo. Tudo fica neste computador: nada vai pra internet"/>
-                            <TextBlock Text="streak e retrato por cima do jogo" Style="{StaticResource CfgDescricaoStyle}"/>
+                            <TextBlock Text="Overlay" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Mostra o streak e o retrato por cima do jogo. Tudo fica neste computador: nada vai pra internet"/>
+                            <TextBlock Text="streak e retrato por cima do jogo" Style="{DynamicResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
                 <!-- 3h-10b (item 1/2-A): a mesma chave do "So no OBS" das Configuracoes (OcultarNaMinhaTela), aqui pra achar facil -->
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <custom:CustomToggleButton x:Name="OcultarToggleButton" Style="{StaticResource ToggleButtonStyle}" Checked="Ocultar_Mudou" Unchecked="Ocultar_Mudou"/>
+                            <custom:CustomToggleButton x:Name="OcultarToggleButton" Style="{DynamicResource ToggleButtonStyle}" Checked="Ocultar_Mudou" Unchecked="Ocultar_Mudou"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Esconder da minha tela" Style="{StaticResource CfgRotuloStyle}" ToolTip="Some da sua tela, mas a live continua mostrando (as imagens do OBS seguem sendo gravadas). Vale pra todos os overlays, menos o mapa. Com &quot;Mover&quot; ligado o overlay aparece, pra você posicionar. É a mesma opção &quot;Só no OBS&quot; das Configurações"/>
-                            <TextBlock Text="some da minha tela, a live continua mostrando" Style="{StaticResource CfgDescricaoStyle}"/>
+                            <TextBlock Text="Esconder da minha tela" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Some da sua tela, mas a live continua mostrando (as imagens do OBS seguem sendo gravadas). Vale pra todos os overlays, menos o mapa. Com &quot;Mover&quot; ligado o overlay aparece, pra você posicionar. É a mesma opção &quot;Só no OBS&quot; das Configurações"/>
+                            <TextBlock Text="some da minha tela, a live continua mostrando" Style="{DynamicResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <custom:CustomToggleButton x:Name="ContadorToggleButton" Style="{StaticResource ToggleButtonStyle}" Checked="Toggle_Mudou" Unchecked="Toggle_Mudou"/>
+                            <custom:CustomToggleButton x:Name="ContadorToggleButton" Style="{DynamicResource ToggleButtonStyle}" Checked="Toggle_Mudou" Unchecked="Toggle_Mudou"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Mostrar o streak" Style="{StaticResource CfgRotuloStyle}" ToolTip="Vitórias seguidas e o recorde"/>
-                            <TextBlock Text="vitórias seguidas e o recorde" Style="{StaticResource CfgDescricaoStyle}"/>
+                            <TextBlock Text="Mostrar o streak" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Vitórias seguidas e o recorde"/>
+                            <TextBlock Text="vitórias seguidas e o recorde" Style="{DynamicResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <custom:CustomToggleButton x:Name="RetratoToggleButton" Style="{StaticResource ToggleButtonStyle}" Checked="Toggle_Mudou" Unchecked="Toggle_Mudou"/>
+                            <custom:CustomToggleButton x:Name="RetratoToggleButton" Style="{DynamicResource ToggleButtonStyle}" Checked="Toggle_Mudou" Unchecked="Toggle_Mudou"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Mostrar o retrato" Style="{StaticResource CfgRotuloStyle}" ToolTip="O retrato do killer escolhido, lido da pasta dos retratos"/>
-                            <TextBlock Text="o retrato do killer escolhido" Style="{StaticResource CfgDescricaoStyle}"/>
+                            <TextBlock Text="Mostrar o retrato" Style="{DynamicResource CfgRotuloStyle}" ToolTip="O retrato do killer escolhido, lido da pasta dos retratos"/>
+                            <TextBlock Text="o retrato do killer escolhido" Style="{DynamicResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <custom:CustomToggleButton x:Name="MoverToggleButton" Style="{StaticResource ToggleButtonStyle}" Checked="Mover_Checked" Unchecked="Mover_Unchecked"/>
-                            <Button Style="{StaticResource ButtonStyle}" Content="Restaurar" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                            <custom:CustomToggleButton x:Name="MoverToggleButton" Style="{DynamicResource ToggleButtonStyle}" Checked="Mover_Checked" Unchecked="Mover_Unchecked"/>
+                            <Button Style="{DynamicResource ButtonStyle}" Content="Restaurar" FontSize="13" Foreground="{DynamicResource CfgTintaBotaoBrush}"
                                     Width="80" Height="30" Margin="10,0,0,0" Click="Restaurar_Click"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Mover o overlay" Style="{StaticResource CfgRotuloStyle}" ToolTip="Ligado: arraste o overlay e puxe a borda pra mudar o tamanho"/>
-                            <TextBlock Text="arraste o overlay e puxe a borda" Style="{StaticResource CfgDescricaoStyle}"/>
+                            <TextBlock Text="Mover o overlay" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Ligado: arraste o overlay e puxe a borda pra mudar o tamanho"/>
+                            <TextBlock Text="arraste o overlay e puxe a borda" Style="{DynamicResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <ComboBox x:Name="LayoutComboBox" Width="190" Height="30"
-                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Layout_SelectionChanged"/>
+                                      Style="{DynamicResource ComboBoxFlatStyle}" SelectionChanged="Layout_SelectionChanged"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Layout do cartão" Style="{StaticResource CfgRotuloStyle}" ToolTip="Estilo BR: Clássico (retrato redondo e duas caixas), Lateral (retrato pequeno e duas barras) ou Compacto (nome e streak numa linha, BEST e WR alternando), na versão fiel ou BR"/>
-                            <TextBlock Text="Clássico, Lateral ou Compacto (estilo BR)" Style="{StaticResource CfgDescricaoStyle}"/>
+                            <TextBlock Text="Layout do cartão" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Estilo BR: Clássico (retrato redondo e duas caixas), Lateral (retrato pequeno e duas barras) ou Compacto (nome e streak numa linha, BEST e WR alternando), na versão fiel ou BR"/>
+                            <TextBlock Text="Clássico, Lateral ou Compacto (estilo BR)" Style="{DynamicResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaUltimaStyle}">
+                <Border Style="{DynamicResource CfgLinhaUltimaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <custom:CustomToggleButton x:Name="RankingToggleButton" Style="{StaticResource ToggleButtonStyle}" Checked="Toggle_Mudou" Unchecked="Toggle_Mudou"/>
+                            <custom:CustomToggleButton x:Name="RankingToggleButton" Style="{DynamicResource ToggleButtonStyle}" Checked="Toggle_Mudou" Unchecked="Toggle_Mudou"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Ranking no rodízio" Style="{StaticResource CfgRotuloStyle}" ToolTip="Estilo BR: a cada 30 s o cartão dá lugar por 15 s ao ranking dos maiores recordes (top 5 por killer)"/>
-                            <TextBlock Text="mostra os 5 maiores recordes entre um cartão e outro" Style="{StaticResource CfgDescricaoStyle}"/>
+                            <TextBlock Text="Ranking no rodízio" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Estilo BR: a cada 30 s o cartão dá lugar por 15 s ao ranking dos maiores recordes (top 5 por killer)"/>
+                            <TextBlock Text="mostra os 5 maiores recordes entre um cartão e outro" Style="{DynamicResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
               </StackPanel>
             </Border>
-            <Border Style="{StaticResource CfgCartaoStyle}">
+            <Border Style="{DynamicResource CfgCartaoStyle}">
               <StackPanel>
-                <TextBlock Text="Killer" Style="{StaticResource CfgCartaoTituloStyle}"/>
+                <!-- 3h-11 etapa 3 parte 4: o titulo segue a grade (Killer / Survivor), em MostrarSurvivorsNaGrade -->
+                <TextBlock x:Name="GradeTituloTextBlock" Text="Killer" Style="{DynamicResource CfgCartaoTituloStyle}"/>
                 <!-- 3h-4b: grade de retratos clicavel. Fonte unica do killer: a configuracao RetratoKiller (StreakController.EscolherKiller).
                      O KillerComboBox fica escondido e so espelha a configuracao (os testes 3f/3g leem a lista dele) -->
                 <Grid Margin="0,6,0,6">
-                    <TextBlock x:Name="KillerEscolhidoTextBlock" FontSize="13" VerticalAlignment="Center" Foreground="{StaticResource CfgTextoBrush}" Margin="0,0,220,0"
-                               TextTrimming="CharacterEllipsis"
-                               ToolTip="Clique no retrato pra escolher o killer do streak. Os atalhos de próximo e anterior também mudam a marcação"/>
+                    <!-- 3h-11 etapa 3: Killers/Survivors. O survivor so troca a foto do cartao (contador e BEST seguem o killer) -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <Button x:Name="GradeModoKillers" Template="{StaticResource CartaoKillerTemplate}" Height="30" Width="{DynamicResource CfgLarguraModo}" MinWidth="{DynamicResource CfgLarguraModoMin}" BorderThickness="2" Focusable="False" Cursor="Hand"
+                                Click="GradeModo_Click" ToolTip="Mostrar os killers na grade"><TextBlock Text="Killers" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
+                        <Button x:Name="GradeModoSurvivors" Template="{StaticResource CartaoKillerTemplate}" Height="30" Width="88" BorderThickness="2" Focusable="False" Cursor="Hand"
+                                Click="GradeModo_Click" ToolTip="Mostrar os survivors na grade"><TextBlock Text="Survivors" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
+                    </StackPanel>
                     <TextBox x:Name="BuscaTextBox" Width="210" Height="30" FontSize="14" HorizontalAlignment="Right"
-                             VerticalAlignment="Center" VerticalContentAlignment="Center" Style="{StaticResource TextBoxInputStyle}"
+                             VerticalAlignment="Center" VerticalContentAlignment="Center" Style="{DynamicResource TextBoxInputStyle}"
                              TextChanged="Busca_TextChanged" ToolTip="Buscar pelo nome, em português ou em inglês"/>
                     <TextBlock x:Name="BuscaDicaTextBlock" Width="190" Text="Buscar killer" FontSize="14" IsHitTestVisible="False"
-                               HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource CfgTexto2Brush}"/>
+                               HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource CfgTexto2Brush}"/>
                 </Grid>
+                <!-- 3h-11 etapa 4: linha propria, pro nome aparecer inteiro (entre os botoes e a busca cabiam 185 px) -->
+                <TextBlock x:Name="KillerEscolhidoTextBlock" FontSize="13" Foreground="{DynamicResource CfgTextoBrush}" Margin="0,0,0,6"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTip="Clique no retrato pra escolher o killer do streak. Os atalhos de próximo e anterior também mudam a marcação"/>
                 <ScrollViewer x:Name="GradeScroll" Height="252" VerticalScrollBarVisibility="Auto"
-                              Style="{StaticResource ScrollViewerStyle}">
-                    <WrapPanel x:Name="GradePanel" HorizontalAlignment="Center"/>
+                              Style="{DynamicResource ScrollViewerStyle}">
+                    <Grid>
+                        <WrapPanel x:Name="GradePanel" HorizontalAlignment="Center"/>
+                        <WrapPanel x:Name="GradeSurvivorsPanel" HorizontalAlignment="Center" Visibility="Collapsed"/>
+                    </Grid>
                 </ScrollViewer>
                 <TextBlock x:Name="BuscaVaziaTextBlock" Text="Nenhum killer com esse nome" FontSize="13" HorizontalAlignment="Center"
-                           Visibility="Collapsed" Foreground="{StaticResource CfgTexto2Brush}"/>
+                           Visibility="Collapsed" Foreground="{DynamicResource CfgTexto2Brush}"/>
                 <ComboBox x:Name="KillerComboBox" Visibility="Collapsed" IsEnabled="False"/>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Style="{StaticResource ButtonStyle}" Content="Escolher" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                            <Button Style="{DynamicResource ButtonStyle}" Content="Escolher" FontSize="13" Foreground="{DynamicResource CfgTintaBotaoBrush}"
                                     Width="86" Height="30" Margin="6,0,0,0" Click="EscolherPasta_Click"/>
-                            <Button Style="{StaticResource ButtonStyle}" Content="Padrão" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                            <Button Style="{DynamicResource ButtonStyle}" Content="Padrão" FontSize="13" Foreground="{DynamicResource CfgTintaBotaoBrush}"
                                     Width="86" Height="30" Margin="6,0,0,0" Click="PastaPadrao_Click" ToolTip="A pasta Retratos ao lado do programa"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Pasta dos retratos" Style="{StaticResource CfgRotuloStyle}" ToolTip="O app lê os retratos desta pasta, um arquivo por killer. Os 45 já vêm na pasta Retratos, ao lado do app"/>
-                            <TextBlock Text="um arquivo por killer; os 45 já vêm com o app" Style="{StaticResource CfgDescricaoStyle}"/>
+                            <TextBlock Text="Pasta dos retratos" Style="{DynamicResource CfgRotuloStyle}" ToolTip="O app lê os retratos desta pasta, um arquivo por killer. Os 45 já vêm na pasta Retratos, ao lado do app"/>
+                            <TextBlock Text="um arquivo por killer; os 45 já vêm com o app" Style="{DynamicResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <TextBlock x:Name="ArquivoTextBlock" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{StaticResource CfgTexto2Brush}"/>
+                <TextBlock x:Name="ArquivoTextBlock" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource CfgTexto2Brush}"/>
               </StackPanel>
             </Border>
-            <Border Style="{StaticResource CfgCartaoStyle}">
+            <Border Style="{DynamicResource CfgCartaoStyle}">
               <StackPanel>
-                <TextBlock Text="Atalhos" Style="{StaticResource CfgCartaoTituloStyle}"/>
-                <TextBlock Text="Valem com o jogo aberto na frente. Delete = sem atalho" Style="{StaticResource CfgDescricaoStyle}" Margin="0,0,0,6"/>
+                <TextBlock Text="Atalhos" Style="{DynamicResource CfgCartaoTituloStyle}"/>
+                <TextBlock Text="Valem com o jogo aberto na frente. Delete = sem atalho" Style="{DynamicResource CfgDescricaoStyle}" Margin="0,0,0,6"/>
                 <custom:AvisoAtalhos x:Name="AvisoAtalhosStreak"/>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <ComboBox x:Name="StreakVenciModificadorComboBox" Tag="StreakVenci" Width="118" Height="30" VerticalAlignment="Center"
-                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
-                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                                      Style="{DynamicResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{DynamicResource CfgMaisStyle}"/>
                             <TextBox x:Name="StreakVenciTeclaTextBox" Tag="StreakVenci" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
-                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{DynamicResource TextBoxKeyStyle}"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Atalho: venci" Style="{StaticResource CfgRotuloStyle}" ToolTip="Soma 1 no streak. Vale com o jogo aberto na frente"/>
+                            <TextBlock Text="Atalho: venci" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Soma 1 no streak. Vale com o jogo aberto na frente"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <ComboBox x:Name="StreakPerdiModificadorComboBox" Tag="StreakPerdi" Width="118" Height="30" VerticalAlignment="Center"
-                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
-                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                                      Style="{DynamicResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{DynamicResource CfgMaisStyle}"/>
                             <TextBox x:Name="StreakPerdiTeclaTextBox" Tag="StreakPerdi" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
-                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{DynamicResource TextBoxKeyStyle}"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Atalho: perdi" Style="{StaticResource CfgRotuloStyle}" ToolTip="Zera o streak atual. O recorde fica"/>
+                            <TextBlock Text="Atalho: perdi" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Zera o streak atual. O recorde fica"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <ComboBox x:Name="RetratoProximoModificadorComboBox" Tag="RetratoProximo" Width="118" Height="30" VerticalAlignment="Center"
-                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
-                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                                      Style="{DynamicResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{DynamicResource CfgMaisStyle}"/>
                             <TextBox x:Name="RetratoProximoTeclaTextBox" Tag="RetratoProximo" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
-                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{DynamicResource TextBoxKeyStyle}"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Atalho: próximo killer" Style="{StaticResource CfgRotuloStyle}" ToolTip="Troca o retrato pro próximo da lista. Delete = sem atalho"/>
+                            <TextBlock Text="Atalho: próximo killer" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Troca o retrato pro próximo da lista. Delete = sem atalho"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <ComboBox x:Name="RetratoAnteriorModificadorComboBox" Tag="RetratoAnterior" Width="118" Height="30" VerticalAlignment="Center"
-                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
-                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                                      Style="{DynamicResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{DynamicResource CfgMaisStyle}"/>
                             <TextBox x:Name="RetratoAnteriorTeclaTextBox" Tag="RetratoAnterior" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
-                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{DynamicResource TextBoxKeyStyle}"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Atalho: killer anterior" Style="{StaticResource CfgRotuloStyle}" ToolTip="Troca o retrato pro anterior da lista. Delete = sem atalho"/>
+                            <TextBlock Text="Atalho: killer anterior" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Troca o retrato pro anterior da lista. Delete = sem atalho"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <ComboBox x:Name="StreakMaisModificadorComboBox" Tag="StreakMais" Width="118" Height="30" VerticalAlignment="Center"
-                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
-                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                                      Style="{DynamicResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{DynamicResource CfgMaisStyle}"/>
                             <TextBox x:Name="StreakMaisTeclaTextBox" Tag="StreakMais" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
-                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{DynamicResource TextBoxKeyStyle}"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Atalho: +1" Style="{StaticResource CfgRotuloStyle}" ToolTip="Soma 1 na sequência. Vale com o jogo aberto na frente. Delete = sem atalho"/>
+                            <TextBlock Text="Atalho: +1" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Soma 1 na sequência. Vale com o jogo aberto na frente. Delete = sem atalho"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <ComboBox x:Name="StreakMenosModificadorComboBox" Tag="StreakMenos" Width="118" Height="30" VerticalAlignment="Center"
-                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
-                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                                      Style="{DynamicResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{DynamicResource CfgMaisStyle}"/>
                             <TextBox x:Name="StreakMenosTeclaTextBox" Tag="StreakMenos" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
-                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{DynamicResource TextBoxKeyStyle}"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Atalho: −1" Style="{StaticResource CfgRotuloStyle}" ToolTip="Tira 1 da sequência (não passa de 0). Delete = sem atalho"/>
+                            <TextBlock Text="Atalho: −1" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Tira 1 da sequência (não passa de 0). Delete = sem atalho"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <ComboBox x:Name="StreakResetModificadorComboBox" Tag="StreakReset" Width="118" Height="30" VerticalAlignment="Center"
-                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
-                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                                      Style="{DynamicResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{DynamicResource CfgMaisStyle}"/>
                             <TextBox x:Name="StreakResetTeclaTextBox" Tag="StreakReset" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
-                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{DynamicResource TextBoxKeyStyle}"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Atalho: reset" Style="{StaticResource CfgRotuloStyle}" ToolTip="Zera a sequência. O recorde fica. Delete = sem atalho"/>
+                            <TextBlock Text="Atalho: reset" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Zera a sequência. O recorde fica. Delete = sem atalho"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <ComboBox x:Name="StreakSetModificadorComboBox" Tag="StreakSet" Width="118" Height="30" VerticalAlignment="Center"
-                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
-                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                                      Style="{DynamicResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{DynamicResource CfgMaisStyle}"/>
                             <TextBox x:Name="StreakSetTeclaTextBox" Tag="StreakSet" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
-                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{DynamicResource TextBoxKeyStyle}"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Atalho: set" Style="{StaticResource CfgRotuloStyle}" ToolTip="Abre a caixinha pra editar a sequência e o recorde. Delete = sem atalho"/>
+                            <TextBlock Text="Atalho: set" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Abre a caixinha pra editar a sequência e o recorde. Delete = sem atalho"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <ComboBox x:Name="StreakZerarRecordeModificadorComboBox" Tag="StreakZerarRecorde" Width="118" Height="30" VerticalAlignment="Center"
-                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
-                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                                      Style="{DynamicResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{DynamicResource CfgMaisStyle}"/>
                             <TextBox x:Name="StreakZerarRecordeTeclaTextBox" Tag="StreakZerarRecorde" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
-                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{DynamicResource TextBoxKeyStyle}"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Atalho: zerar recorde" Style="{StaticResource CfgRotuloStyle}" ToolTip="Pede confirmação antes de zerar. Delete = sem atalho"/>
+                            <TextBlock Text="Atalho: zerar recorde" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Pede confirmação antes de zerar. Delete = sem atalho"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <ComboBox x:Name="FilaMaisModificadorComboBox" Tag="FilaMais" Width="118" Height="30" VerticalAlignment="Center"
-                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
-                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                                      Style="{DynamicResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{DynamicResource CfgMaisStyle}"/>
                             <TextBox x:Name="FilaMaisTeclaTextBox" Tag="FilaMais" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
-                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{DynamicResource TextBoxKeyStyle}"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Atalho: fila +1" Style="{StaticResource CfgRotuloStyle}" ToolTip="Soma 1 em feitos do killer escolhido, se ele está na fila. Delete = sem atalho"/>
+                            <TextBlock Text="Atalho: fila +1" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Soma 1 em feitos do killer escolhido, se ele está na fila. Delete = sem atalho"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaUltimaStyle}">
+                <Border Style="{DynamicResource CfgLinhaUltimaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <ComboBox x:Name="FilaMenosModificadorComboBox" Tag="FilaMenos" Width="118" Height="30" VerticalAlignment="Center"
-                                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
-                            <TextBlock Style="{StaticResource CfgMaisStyle}"/>
+                                      Style="{DynamicResource ComboBoxFlatStyle}" SelectionChanged="Modificador_SelectionChanged"/>
+                            <TextBlock Style="{DynamicResource CfgMaisStyle}"/>
                             <TextBox x:Name="FilaMenosTeclaTextBox" Tag="FilaMenos" Width="52" Height="30" Margin="6,0,0,0" FontSize="15" TextAlignment="Center"
-                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{StaticResource TextBoxKeyStyle}"/>
+                                     VerticalAlignment="Center" PreviewKeyDown="Tecla_PreviewKeyDown" Style="{DynamicResource TextBoxKeyStyle}"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Atalho: fila −1" Style="{StaticResource CfgRotuloStyle}" ToolTip="Desfaz o +1 da fila (nunca abaixo de 0). Delete = sem atalho"/>
+                            <TextBlock Text="Atalho: fila −1" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Desfaz o +1 da fila (nunca abaixo de 0). Delete = sem atalho"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
               </StackPanel>
             </Border>
-            <Border Style="{StaticResource CfgCartaoStyle}">
+            <Border Style="{DynamicResource CfgCartaoStyle}">
               <StackPanel>
-                <TextBlock Text="Compacto" Style="{StaticResource CfgCartaoTituloStyle}"/>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <TextBlock Text="Compacto" Style="{DynamicResource CfgCartaoTituloStyle}"/>
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <Slider x:Name="TamanhoSlider" Width="170" Minimum="50" Maximum="150" SmallChange="1" LargeChange="5" TickFrequency="1"
                                     IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="Tamanho_ValueChanged"
-                                    Style="{StaticResource Horizontal_Slider}"/>
+                                    Style="{DynamicResource Horizontal_Slider}"/>
                             <TextBlock x:Name="TamanhoTextBlock" Width="48" Margin="10,0,0,0" FontSize="14" VerticalAlignment="Center" TextAlignment="Right"
-                                       Foreground="{StaticResource CfgTextoBrush}"/>
+                                       Foreground="{DynamicResource CfgTextoBrush}"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Tamanho do Compacto" Style="{StaticResource CfgRotuloStyle}" ToolTip="100% = o tamanho da referência em tela 1920x1080. De 50% a 150%"/>
-                            <TextBlock Text="100% = tamanho da referência em 1920x1080" Style="{StaticResource CfgDescricaoStyle}"/>
+                            <TextBlock Text="Tamanho do Compacto" Style="{DynamicResource CfgRotuloStyle}" ToolTip="100% = o tamanho da referência em tela 1920x1080. De 50% a 150%"/>
+                            <TextBlock Text="100% = tamanho da referência em 1920x1080" Style="{DynamicResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <!-- 3h-9b (itens 3, 7 e 8): textos provisorios, a Maria revisa -->
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <!-- 3h-9b (itens 3, 7 e 8): textos provisorios, a revisar -->
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <Slider x:Name="TextoSlider" Width="170" Minimum="50" Maximum="200" SmallChange="1" LargeChange="5" TickFrequency="1"
                                     IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="Texto_ValueChanged"
-                                    Style="{StaticResource Horizontal_Slider}"/>
+                                    Style="{DynamicResource Horizontal_Slider}"/>
                             <TextBlock x:Name="TextoTextBlock" Width="48" Margin="10,0,0,0" FontSize="14" VerticalAlignment="Center" TextAlignment="Right"
-                                       Foreground="{StaticResource CfgTextoBrush}"/>
+                                       Foreground="{DynamicResource CfgTextoBrush}"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Tamanho do texto" Style="{StaticResource CfgRotuloStyle}" ToolTip="Nome, números e etiquetas do cartão, nos 4 layouts. Separado do tamanho do cartão. De 50% a 200%"/>
-                            <TextBlock Text="100% = como sempre foi" Style="{StaticResource CfgDescricaoStyle}"/>
+                            <TextBlock Text="Tamanho do texto" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Nome, números e etiquetas do cartão, nos 4 layouts. Separado do tamanho do cartão. De 50% a 200%"/>
+                            <TextBlock Text="100% = como sempre foi" Style="{DynamicResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <Slider x:Name="FotoSlider" Width="170" Minimum="50" Maximum="200" SmallChange="1" LargeChange="5" TickFrequency="1"
                                     IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="Foto_ValueChanged"
-                                    Style="{StaticResource Horizontal_Slider}"/>
+                                    Style="{DynamicResource Horizontal_Slider}"/>
                             <TextBlock x:Name="FotoTextBlock" Width="48" Margin="10,0,0,0" FontSize="14" VerticalAlignment="Center" TextAlignment="Right"
-                                       Foreground="{StaticResource CfgTextoBrush}"/>
+                                       Foreground="{DynamicResource CfgTextoBrush}"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Tamanho da foto" Style="{StaticResource CfgRotuloStyle}" ToolTip="Retrato do killer no cartão, nos 4 layouts. Separado do tamanho do cartão e do texto. De 50% a 200%"/>
-                            <TextBlock Text="100% = como sempre foi" Style="{StaticResource CfgDescricaoStyle}"/>
+                            <TextBlock Text="Tamanho da foto" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Retrato do killer no cartão, nos 4 layouts. Separado do tamanho do cartão e do texto. De 50% a 200%"/>
+                            <TextBlock Text="100% = como sempre foi" Style="{DynamicResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <StackPanel x:Name="CorPBPainel" Orientation="Horizontal" VerticalAlignment="Center"/>
                             <TextBox x:Name="CorPBTextBox" Width="84" Height="30" Margin="6,0,0,0" FontSize="14" TextAlignment="Center" MaxLength="7"
-                                     VerticalAlignment="Center" Style="{StaticResource TextBoxInputStyle}" LostFocus="CorPB_Gravar" KeyDown="CorPB_KeyDown"
+                                     VerticalAlignment="Center" Style="{DynamicResource TextBoxInputStyle}" LostFocus="CorPB_Gravar" KeyDown="CorPB_KeyDown"
                                      ToolTip="Cor livre no formato #RRGGBB (Enter grava)"/>
-                            <Button Style="{StaticResource ButtonStyle}" Content="Padrão" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
-                                    Width="70" Height="30" Margin="6,0,0,0" Click="CorPBPadrao_Click"/>
+                            <Button Style="{DynamicResource ButtonStyle}" Content="Padrão" FontSize="13" Foreground="{DynamicResource CfgTintaBotaoBrush}"
+                                    Width="{DynamicResource CfgLarguraReset}" MinWidth="{DynamicResource CfgLarguraResetMin}" Padding="{DynamicResource CfgPaddingBotaoLargo}" Height="30" Margin="6,0,0,0" Click="CorPBPadrao_Click"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Cor do BEST" Style="{StaticResource CfgRotuloStyle}" ToolTip="Cor da etiqueta BEST do Compacto. A letra fica clara ou escura sozinha, pra continuar legível. Padrão = a cor do layout"/>
-                            <TextBlock Text="Padrão = a cor do layout" Style="{StaticResource CfgDescricaoStyle}"/>
+                            <TextBlock Text="Cor do BEST" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Cor da etiqueta BEST do Compacto. A letra fica clara ou escura sozinha, pra continuar legível. Padrão = a cor do layout"/>
+                            <TextBlock Text="Padrão = a cor do layout" Style="{DynamicResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaUltimaStyle}">
+                <!-- 3h-11 etapa 2 (item 3): textos provisorios, a revisar -->
+                <Border Style="{DynamicResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBox x:Name="BestTextBox" Width="150" Height="30" FontSize="14" TextAlignment="Center" MaxLength="48" TextChanged="Best_TextChanged"
+                                     VerticalAlignment="Center" Style="{DynamicResource TextBoxInputStyle}" LostFocus="Best_Gravar" KeyDown="Best_KeyDown"
+                                     ToolTip="Enter grava"/>
+                            <Button Style="{DynamicResource ButtonStyle}" Content="Padrão" FontSize="13" Foreground="{DynamicResource CfgTintaBotaoBrush}"
+                                    Width="{DynamicResource CfgLarguraReset}" MinWidth="{DynamicResource CfgLarguraResetMin}" Padding="{DynamicResource CfgPaddingBotaoLargo}" Height="30" Margin="6,0,0,0" Click="BestPadrao_Click"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Texto da caixa" Style="{DynamicResource CfgRotuloStyle}" ToolTip="O texto da etiqueta do Compacto. Até 12 caracteres. Vazio volta pra BEST"/>
+                            <TextBlock Text="vazio = BEST" Style="{DynamicResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{DynamicResource CfgLinhaStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Slider x:Name="BestSlider" Width="170" Minimum="50" Maximum="200" SmallChange="1" LargeChange="5" TickFrequency="1"
+                                    IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="BestTamanho_ValueChanged"
+                                    Style="{DynamicResource Horizontal_Slider}"/>
+                            <TextBlock x:Name="BestTamanhoTextBlock" Width="48" Margin="10,0,0,0" FontSize="14" VerticalAlignment="Center" TextAlignment="Right"
+                                       Foreground="{DynamicResource CfgTextoBrush}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Tamanho do BEST" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Só o texto dentro da caixa do BEST; a caixa acompanha. De 50% a 200%"/>
+                            <TextBlock Text="100% = como sempre foi" Style="{DynamicResource CfgDescricaoStyle}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{DynamicResource CfgLinhaUltimaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBox x:Name="WRTextBox" Width="90" Height="30" FontSize="15" TextAlignment="Center"
-                                     VerticalAlignment="Center" Style="{StaticResource TextBoxInputStyle}" MaxLength="6"
+                                     VerticalAlignment="Center" Style="{DynamicResource TextBoxInputStyle}" MaxLength="6"
                                      PreviewTextInput="WR_PreviewTextInput" LostFocus="WR_Gravar" KeyDown="WR_KeyDown"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="WR deste killer" Style="{StaticResource CfgRotuloStyle}" ToolTip="Compacto: o WR do killer escolhido, digitado por você. Vazio = a etiqueta WR não aparece"/>
-                            <TextBlock Text="vazio = a etiqueta WR não aparece" Style="{StaticResource CfgDescricaoStyle}"/>
+                            <TextBlock Text="WR deste killer" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Compacto: o WR do killer escolhido, digitado por você. Vazio = a etiqueta WR não aparece"/>
+                            <TextBlock Text="vazio = a etiqueta WR não aparece" Style="{DynamicResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
               </StackPanel>
             </Border>
-            <Border Style="{StaticResource CfgCartaoStyle}">
+            <Border Style="{DynamicResource CfgCartaoStyle}">
               <StackPanel>
-                <TextBlock Text="Fila de pedidos" Style="{StaticResource CfgCartaoTituloStyle}"/>
-                <TextBlock x:Name="FilaResumoTextBlock" FontSize="13" Foreground="{StaticResource CfgTexto2Brush}" Margin="0,0,0,8"/>
+                <TextBlock Text="Fila de pedidos" Style="{DynamicResource CfgCartaoTituloStyle}"/>
+                <TextBlock x:Name="FilaResumoTextBlock" FontSize="13" Foreground="{DynamicResource CfgTexto2Brush}" Margin="0,0,0,8"/>
                 <!-- 3h-10b (item 5): o killer da fila e escolhido aqui, separado do killer do streak -->
                 <DockPanel Margin="0,0,0,6">
-                    <TextBlock x:Name="FilaEscolhidoTextBlock" FontSize="13" VerticalAlignment="Center" Foreground="{StaticResource CfgTextoBrush}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="FilaEscolhidoTextBlock" FontSize="13" VerticalAlignment="Center" Foreground="{DynamicResource CfgTextoBrush}" TextTrimming="CharacterEllipsis"/>
                 </DockPanel>
                 <Grid Margin="0,0,0,6" HorizontalAlignment="Left">
-                    <TextBox x:Name="FilaBuscaTextBox" Width="260" Height="30" FontSize="14" VerticalContentAlignment="Center"
-                             Style="{StaticResource TextBoxInputStyle}" TextChanged="FilaBusca_TextChanged" KeyDown="FilaBusca_KeyDown"
+                    <!-- 3h-11 etapa 3 parte 4: presa a esquerda; centrada na Grid (mais larga por causa dos botoes) o risco passava por baixo do Killers -->
+                    <TextBox x:Name="FilaBuscaTextBox" Width="260" Height="30" FontSize="14" HorizontalAlignment="Left" VerticalContentAlignment="Center"
+                             Style="{DynamicResource TextBoxInputStyle}" TextChanged="FilaBusca_TextChanged" KeyDown="FilaBusca_KeyDown"
                              ToolTip="Digite parte do nome, em português ou em inglês, e clique no killer"/>
                     <TextBlock x:Name="FilaBuscaDicaTextBlock" Text="Buscar killer pra fila" FontSize="14" IsHitTestVisible="False" Margin="8,0,0,0"
-                               VerticalAlignment="Center" Foreground="{StaticResource CfgTexto2Brush}"/>
+                               VerticalAlignment="Center" Foreground="{DynamicResource CfgTexto2Brush}"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="270,0,0,0">
+                        <Button x:Name="FilaModoKillers" Template="{StaticResource CartaoKillerTemplate}" Height="30" Width="{DynamicResource CfgLarguraModo}" MinWidth="{DynamicResource CfgLarguraModoMin}" BorderThickness="2" Focusable="False" Cursor="Hand"
+                                Click="FilaModo_Click" ToolTip="Mostrar os killers pra fila"><TextBlock Text="Killers" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
+                        <Button x:Name="FilaModoSurvivors" Template="{StaticResource CartaoKillerTemplate}" Height="30" Width="88" BorderThickness="2" Focusable="False" Cursor="Hand"
+                                Click="FilaModo_Click" ToolTip="Mostrar os survivors pra fila"><TextBlock Text="Survivors" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
+                    </StackPanel>
                 </Grid>
                 <!-- 3h-10d: a mesma grade de retratos do cartao Killer (mesma altura e rolagem); a escolha daqui e so da fila -->
-                <ScrollViewer x:Name="FilaKillersScroll" Height="252" VerticalScrollBarVisibility="Auto" Style="{StaticResource ScrollViewerStyle}" Margin="0,0,0,8">
-                    <WrapPanel x:Name="FilaKillersPanel" HorizontalAlignment="Center"/>
+                <ScrollViewer x:Name="FilaKillersScroll" Height="252" VerticalScrollBarVisibility="Auto" Style="{DynamicResource ScrollViewerStyle}" Margin="0,0,0,8">
+                    <Grid>
+                        <WrapPanel x:Name="FilaKillersPanel" HorizontalAlignment="Center"/>
+                        <WrapPanel x:Name="FilaSurvivorsPanel" HorizontalAlignment="Center" Visibility="Collapsed"/>
+                    </Grid>
                 </ScrollViewer>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                    <TextBlock Text="Quantidade" Style="{StaticResource CfgRotuloStyle}"/>
+                    <TextBlock Text="Quantidade" Style="{DynamicResource CfgRotuloStyle}"/>
                     <TextBox x:Name="FilaQuantidadeTextBox" Text="1" Width="60" Height="30" Margin="10,0" FontSize="15" TextAlignment="Center"
-                             VerticalAlignment="Center" Style="{StaticResource TextBoxInputStyle}" MaxLength="5"
+                             VerticalAlignment="Center" Style="{DynamicResource TextBoxInputStyle}" MaxLength="5"
                              PreviewTextInput="Digitos_PreviewTextInput" KeyDown="FilaQuantidade_KeyDown"/>
-                    <Button x:Name="FilaAdicionarButton" Style="{StaticResource ButtonStyle}" Content="Adicionar o escolhido" FontSize="13"
-                            Foreground="{StaticResource CfgTextoBrush}" Width="170" Height="30" Click="FilaAdicionar_Click"
+                    <Button x:Name="FilaAdicionarButton" Style="{DynamicResource ButtonStyle}" Content="Adicionar o escolhido" FontSize="13"
+                            Foreground="{DynamicResource CfgTintaBotaoBrush}" Width="170" Height="30" Click="FilaAdicionar_Click"
                             ToolTip="Põe na fila o killer escolhido na lista acima. Se ele já está, soma a quantidade no total"/>
                 </StackPanel>
                 <StackPanel x:Name="FilaLista"/>
-                <TextBlock x:Name="FilaVaziaTextBlock" Text="Fila vazia" FontSize="13" Foreground="{StaticResource CfgTexto2Brush}" Margin="0,4"/>
-                <TextBlock x:Name="FilaAvisoTextBlock" FontSize="13" Foreground="{StaticResource CfgVermelhoClaroBrush}" TextWrapping="Wrap" Margin="0,2"/>
+                <TextBlock x:Name="FilaVaziaTextBlock" Text="Fila vazia" FontSize="13" Foreground="{DynamicResource CfgTexto2Brush}" Margin="0,4"/>
+                <TextBlock x:Name="FilaAvisoTextBlock" FontSize="13" Foreground="{DynamicResource CfgVermelhoClaroBrush}" TextWrapping="Wrap" Margin="0,2"/>
                 <StackPanel Orientation="Horizontal" Margin="0,4,0,6">
-                            <Button Style="{StaticResource ButtonStyle}" Content="Limpar concluídos" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                            <Button Style="{DynamicResource ButtonStyle}" Content="Limpar concluídos" FontSize="13" Foreground="{DynamicResource CfgTintaBotaoBrush}"
                                     Width="140" Height="30" Margin="0,0,6,0" Click="FilaLimparConcluidos_Click"/>
-                            <Button Style="{StaticResource ButtonStyle}" Content="Limpar tudo" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                            <Button Style="{DynamicResource ButtonStyle}" Content="Limpar tudo" FontSize="13" Foreground="{DynamicResource CfgTintaBotaoBrush}"
                                     Width="110" Height="30" Margin="0,0,6,0" Click="FilaLimparTudo_Click" ToolTip="Pede confirmação"/>
                 </StackPanel>
-                <Border Style="{StaticResource CfgLinhaStyle}">
+                <Border Style="{DynamicResource CfgLinhaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <custom:CustomToggleButton x:Name="FilaBarraToggleButton" Style="{StaticResource ToggleButtonStyle}" Checked="FilaBarra_Mudou" Unchecked="FilaBarra_Mudou"/>
+                            <custom:CustomToggleButton x:Name="FilaBarraToggleButton" Style="{DynamicResource ToggleButtonStyle}" Checked="FilaBarra_Mudou" Unchecked="FilaBarra_Mudou"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Barra da fila" Style="{StaticResource CfgRotuloStyle}" ToolTip="Mostra a barra no canto de baixo à esquerda"/>
-                            <TextBlock Text="a barra no canto de baixo à esquerda" Style="{StaticResource CfgDescricaoStyle}"/>
+                            <TextBlock Text="Barra da fila" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Mostra a barra no canto de baixo à esquerda"/>
+                            <TextBlock Text="a barra no canto de baixo à esquerda" Style="{DynamicResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource CfgLinhaUltimaStyle}">
+                <Border Style="{DynamicResource CfgLinhaUltimaStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <custom:CustomToggleButton x:Name="FilaMoverToggleButton" Style="{StaticResource ToggleButtonStyle}" Checked="FilaMover_Checked" Unchecked="FilaMover_Unchecked"/>
-                            <Button Style="{StaticResource ButtonStyle}" Content="Restaurar" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                            <custom:CustomToggleButton x:Name="FilaMoverToggleButton" Style="{DynamicResource ToggleButtonStyle}" Checked="FilaMover_Checked" Unchecked="FilaMover_Unchecked"/>
+                            <Button Style="{DynamicResource ButtonStyle}" Content="Restaurar" FontSize="13" Foreground="{DynamicResource CfgTintaBotaoBrush}"
                                     Width="80" Height="30" Margin="10,0,0,0" Click="FilaRestaurar_Click"/>
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Mover a barra" Style="{StaticResource CfgRotuloStyle}" ToolTip="Ligado: arraste a barra e puxe a borda pra mudar o tamanho"/>
-                            <TextBlock Text="arraste a barra e puxe a borda" Style="{StaticResource CfgDescricaoStyle}"/>
+                            <TextBlock Text="Mover a barra" Style="{DynamicResource CfgRotuloStyle}" ToolTip="Ligado: arraste a barra e puxe a borda pra mudar o tamanho"/>
+                            <TextBlock Text="arraste a barra e puxe a borda" Style="{DynamicResource CfgDescricaoStyle}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
               </StackPanel>
             </Border>
 <!-- 3h-6: cena do OBS. Os overlays ligados viram PNG (o app grava sozinho, mesmo minimizado); o botao grava a colecao de cenas pra importar -->
-            <Border Style="{StaticResource CfgCartaoStyle}">
+            <Border Style="{DynamicResource CfgCartaoStyle}">
               <StackPanel>
-                <TextBlock Text="OBS" Style="{StaticResource CfgCartaoTituloStyle}"/>
-                <TextBlock Text="A Captura de jogo do OBS não pega os overlays. O app grava cada overlay ligado numa imagem, e a cena do OBS mostra essas imagens por cima do jogo." Style="{StaticResource CfgDescricaoStyle}" Margin="0,0,0,6"/>
+                <TextBlock Text="OBS" Style="{DynamicResource CfgCartaoTituloStyle}"/>
+                <TextBlock Text="A Captura de jogo do OBS não pega os overlays. O app grava cada overlay ligado numa imagem, e a cena do OBS mostra essas imagens por cima do jogo." Style="{DynamicResource CfgDescricaoStyle}" Margin="0,0,0,6"/>
                 <StackPanel Orientation="Horizontal" Margin="0,4,0,6">
-                            <Button x:Name="ObsGerarButton" Style="{StaticResource ButtonStyle}" Content="Gerar cena do OBS" FontSize="13" Foreground="{StaticResource CfgTextoBrush}"
+                            <Button x:Name="ObsGerarButton" Style="{DynamicResource ButtonStyle}" Content="Gerar cena do OBS" FontSize="13" Foreground="{DynamicResource CfgTintaBotaoBrush}"
                                     Width="160" Height="30" Margin="0" Click="ObsGerar_Click" ToolTip="Grava a coleção de cenas do OBS. Basta uma vez: mudar um overlay de lugar ou ligar outro aparece sozinho na live"/>
                 </StackPanel>
                 <TextBox x:Name="ObsCaminhoTextBox" IsReadOnly="True" FontSize="13" Padding="0,4" TextWrapping="Wrap"
-                         Background="Transparent" BorderThickness="0" Foreground="{StaticResource CfgTextoBrush}" Visibility="Collapsed"/>
-                <TextBlock x:Name="ObsPassosTextBlock" FontSize="13" Foreground="{StaticResource CfgTexto2Brush}" TextWrapping="Wrap" Margin="0,4,0,6"/>
+                         Background="Transparent" BorderThickness="0" Foreground="{DynamicResource CfgTextoBrush}" Visibility="Collapsed"/>
+                <TextBlock x:Name="ObsPassosTextBlock" FontSize="13" Foreground="{DynamicResource CfgTexto2Brush}" TextWrapping="Wrap" Margin="0,4,0,6"/>
               </StackPanel>
             </Border>
         </StackPanel>

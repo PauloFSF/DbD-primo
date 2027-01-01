@@ -25,6 +25,7 @@ namespace DBDOverlay.Core.Utils
             int i = Array.IndexOf(args, "--teste-3h9c-nomes");
             if (i < 0) return false;
             StreakController.SemGravar = true;
+            StreakOverlayWindow.JanelaSoKillers = Array.IndexOf(args, "--janela-so-killers") >= 0; // 3h-11 etapa 4 parte 2 (P1)
             Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             var pasta = args[i + 2];
             Directory.CreateDirectory(pasta);

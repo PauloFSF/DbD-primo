@@ -82,6 +82,7 @@ namespace DBDOverlay.Core.Hotkeys
             {
                 uint mod = Convert.ToUInt32(s[a.Mod]), tecla = Convert.ToUInt32(s[a.Tecla]);
                 if (tecla == 0) continue; // sem atalho
+                if (!FuncoesAntigas.GanchosEX1 && (a.Id == HotKeyType.DueloAvancar || a.Id == HotKeyType.DueloZerar || a.Id == HotKeyType.CreateScreenshots)) continue; // 3h-11: X1 e "salvar capturas" escondidos
                 var combo = ((long)mod << 32) | tecla;
                 var nome = "\"" + a.Nome + "\" (" + Combinacao(mod, tecla) + ")";
                 if (vistos.TryGetValue(combo, out var primeiro))

@@ -69,7 +69,14 @@ namespace DBDOverlay.Core.WindowControllers.Streak
 
         public Killer Killer => Killers.PorSlug(Settings.Default.RetratoKiller);
         public string PastaRetratos => Killers.Pasta(Settings.Default.RetratosPasta);
-        public string ArquivoRetrato => Killers.ProcurarRetrato(PastaRetratos, Killer);
+        // 3h-11 etapa 3: survivor escolhido = so a foto do cartao muda; o contador, o recorde e o BEST seguem o killer do streak
+        public Killer Survivor => Survivors.PorSlug(Settings.Default.RetratoSurvivor);
+        public string ArquivoRetrato => Survivor != null ? Survivors.ProcurarRetrato(PastaRetratos, Survivor) : Killers.ProcurarRetrato(PastaRetratos, Killer);
+        // 3h-11 etapa 3: de quem e o NOME debaixo da foto do cartao (o ponto unico da troca). 3h-11 etapa 4: o do survivor,
+        // quando ha um (o BEST, o WR e o contador continuam os do killer). Junto com o NOME_SEGUE_SURVIVOR do
+        // teste de conferencia; a janela do cartao mede tambem o nome mais longo dos survivors (TamanhoPadraoCartao)
+        public static readonly bool NomeSegueSurvivor = true;
+        public Killer NoCartao => NomeSegueSurvivor && Survivor != null ? Survivor : Killer;
 
         public void Venci() { Streak.Venci(); Recordes.Registrar(RecordesKiller, Settings.Default.RetratoKiller, Streak.Atual); Logger.Info($"Streak: win ({Streak.Atual}, best {Streak.Recorde})"); Gravar(); }
 
@@ -131,6 +138,15 @@ namespace DBDOverlay.Core.WindowControllers.Streak
         public void EscolherKiller(string slug)
         {
             Settings.Default.RetratoKiller = slug ?? string.Empty;
+            Settings.Default.RetratoSurvivor = string.Empty; // 3h-11 etapa 3: a foto segue a ultima escolha (killer depois de survivor volta pro killer)
+            if (!SemGravar) Settings.Default.Save();
+            Avisar();
+        }
+
+        // 3h-11 etapa 3: so a foto do cartao; o killer do streak (contador, recorde, BEST) nao muda. Vazio ou desconhecido = sem survivor
+        public void EscolherSurvivor(string slug)
+        {
+            Settings.Default.RetratoSurvivor = Survivors.PorSlug(slug)?.Slug ?? string.Empty;
             if (!SemGravar) Settings.Default.Save();
             Avisar();
         }

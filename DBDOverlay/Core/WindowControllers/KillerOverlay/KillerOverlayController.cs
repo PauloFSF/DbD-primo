@@ -127,7 +127,7 @@ namespace DBDOverlay.Core.WindowControllers.KillerOverlay
             }
         }
 
-        // 3h-3a: cores do estilo do overlay (Palette.Ov*; Primo = as de antes, BR = EstiloBR.xaml). Visual da Maria (design\LEIAME.md, secao 2): gancho 0 apagado, 1 branco, 2+ vermelho;
+        // 3h-3a: cores do estilo do overlay (Palette.Ov*; Primo = as de antes, BR = EstiloBR.xaml). Visual do design (design\LEIAME.md, secao 2): gancho 0 apagado, 1 branco, 2+ vermelho;
         // timer latao so na janela de resistencia. Tambem usado pelo modo de teste --teste-hud.
         public static void AplicarVisual(KillerOverlayWindow janela, int i, int ganchos, VisualTimer t, int escala, bool is2v8, char delimitador)
         {

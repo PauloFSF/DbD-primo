@@ -271,7 +271,7 @@ namespace DBDOverlay.Core.Windows
             // 3h-10b: o overlay no Mover fica na tela. O mapa tambem some fora do jogo (como antes da 3h-10b); o MapaSempreNaTela
             // da 3h-9c vale so pro "Esconder da minha tela" (EscalaOverlay.Opacidade), porque o mapa nao vai pro OBS
             bool V(Window w) => isVisible || EscalaOverlay.EmMovimento(w);
-            KillerOverlayController.Overlay.SetOverlayVisible(V(KillerOverlayController.Overlay));
+            if (KillerOverlayController.OverlayCriado) KillerOverlayController.Overlay.SetOverlayVisible(V(KillerOverlayController.Overlay)); // 3h-11: nao cria a janela dos ganchos
             MapOverlayController.Overlay.SetOverlayVisible(V(MapOverlayController.Overlay));
             if (DueloController.OverlayCriado) DueloController.Overlay.SetOverlayVisible(V(DueloController.Overlay));
             if (StreakController.OverlayCriado) StreakController.Overlay.SetOverlayVisible(V(StreakController.Overlay));

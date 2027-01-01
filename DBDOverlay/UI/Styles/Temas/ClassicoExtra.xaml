@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- As chaves novas dos temas, no Classico com o valor de antes (pixel igual). Gerado por script, como os
+         CoresFlyrie*. Tinta do botao = CfgTextoColor; brilho do topo = o do MainWindow.xaml de antes. -->
+    <SolidColorBrush x:Key="CfgTintaBotaoBrush" Color="{StaticResource CfgTextoColor}"/>
+    <RadialGradientBrush x:Key="CfgBrilhoTopoBrush" Center="0.35,0" GradientOrigin="0.35,0" RadiusX="0.75" RadiusY="1">
+        <GradientStop Color="#2BB3121F" Offset="0"/>
+        <GradientStop Color="#00B3121F" Offset="1"/>
+    </RadialGradientBrush>
+    <sys:Double x:Key="CfgLarguraResultado">76</sys:Double>
+    <sys:Double x:Key="CfgLarguraResultadoMin">0</sys:Double>
+    <sys:Double x:Key="CfgLarguraModo">78</sys:Double>
+    <sys:Double x:Key="CfgLarguraModoMin">0</sys:Double>
+    <sys:Double x:Key="CfgLarguraReset">70</sys:Double>
+    <sys:Double x:Key="CfgLarguraResetMin">0</sys:Double>
+    <sys:Double x:Key="CfgTamanhoNomeApp">21</sys:Double>
+    <Thickness x:Key="CfgPaddingBotaoLargo">0</Thickness>
+    <Visibility x:Key="CfgTituloTextoVis">Visible</Visibility>
+    <Visibility x:Key="CfgTituloEspVis">Collapsed</Visibility>
+    <sys:Double x:Key="CfgEspTitulo">0</sys:Double>
+</ResourceDictionary>

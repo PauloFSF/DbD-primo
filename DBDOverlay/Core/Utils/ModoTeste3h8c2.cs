@@ -12,7 +12,7 @@ using System.Windows.Threading;
 
 namespace DBDOverlay.Core.Utils
 {
-    // Testes da 3h-8c parte 2 (achados 3, 4 e 6 da revisao da Nova).
+    // Testes da 3h-8c parte 2 (achados 3, 4 e 6 da revisao de fora).
     //   --teste-3h8c2 <saida>   (achado 6, sem tela e sem gravar) roda o Set, o Zerar recorde e o +1 no controller e grava
     //                           <saida>\3h8c2.txt com o P. BEST do killer, o do cartao Compacto e o ranking depois de cada passo
     //   No app normal (so com as chaves; sinal de teste do rodizio, achado 3):

@@ -60,9 +60,12 @@ namespace DBDOverlay.UI.Windows.Overlays
 
         // "The Judgment" (nome em ingles, como a previa aprovada); sem killer escolhido, um aviso curto
         public static string NomeDe(Killer k) => k == null ? "Sem killer" : k.NomeExibido;
+        // 3h-11 e4p6/e4p7: a sobra (DIP do cartao) que o nome encolhido deixa: ~2 px na TELA em todo tamanho (o teste usa a mesma conta)
+        public static double SobraNome(double texto, double escala) => Math.Max(2, 2 / (Math.Min(texto, 1) * Math.Min(escala, 1)));
+        public static bool EhSurvivor(Killer k) => k != null && Survivors.PorSlug(k.Slug) != null && Killers.PorSlug(k.Slug) == null;
 
         public CartaoCompacto(string layout, int atual, int pb, int? wr, Killer k, string arquivo, BitmapSource img, bool contador, bool retrato, double escala,
-                              double texto = 1, double foto = 1, Color? corPB = null)
+                              double texto = 1, double foto = 1, Color? corPB = null, string rotuloPB = RotuloPB, double tamanhoPB = 1)
         {
             this.layout = layout == EstiloOverlay.CompactoBR ? EstiloOverlay.CompactoBR : EstiloOverlay.CompactoFiel;
             Normalizar(ref contador, ref retrato);
@@ -78,9 +81,14 @@ namespace DBDOverlay.UI.Windows.Overlays
             var nomeStreak = (DBDOverlay.Properties.Settings.Default.NomeDoStreak ?? "").Trim();
             NomeStreakTexto = new TextBlock { Text = nomeStreak, FontFamily = layout == EstiloOverlay.CompactoBR ? Oswald : Poppins, FontSize = NomeStreakPx * texto, FontWeight = FontWeights.SemiBold,
                 Foreground = new SolidColorBrush(Color.FromRgb(0xD2, 0xD2, 0xD2)), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
-                Margin = new Thickness(NomeStreakX, NomeStreakTopo, 0, 0), Visibility = nomeStreak.Length > 0 ? Visibility.Visible : Visibility.Collapsed, Tag = "nome_streak" };
+                Visibility = nomeStreak.Length > 0 ? Visibility.Visible : Visibility.Collapsed, Tag = "nome_streak" };
+            // 3h-11 (item 5): o titulo comeca na coluna do nome e da caixa do BEST (a tinta da 1a letra, nao a caixa do texto)
+            NomeStreakTexto.Margin = new Thickness(PadEsq + (retrato ? Caixa + VaoRetrato : 0) - TintaEsquerda(NomeStreakTexto), NomeStreakTopo, 0, 0);
             var sombraNomeStreak = PecasBR.SombraAtras(NomeStreakTexto, Sombra(2, 0.8));
             Children.Add(sombraNomeStreak); // 3h-8b: sombra atras, letra nitida
+            sombraTitulo = sombraNomeStreak;
+            Loaded += (s, e) => LayoutUpdated += EncaixarTituloNoPixel; // 3h-11: titulo no pixel inteiro da tela
+            Unloaded += (s, e) => LayoutUpdated -= EncaixarTituloNoPixel;
             Children.Add(NomeStreakTexto);
             if (escala != 1) LayoutTransform = new ScaleTransform(escala, escala); // no cartao inteiro: a margem (padding do CSS) escala junto
             Raiz = linha;
@@ -118,16 +126,33 @@ namespace DBDOverlay.UI.Windows.Overlays
             linha.Children.Add(info);
 
             NomeTexto = Texto(NomeDe(k), NomePx, fonte, FontWeights.Bold, corTexto);
+            {
+                // 3h-11 etapa 4 parte 5: a janela do Compacto voltou a ser medida pelos killers (o nome mais longo, no idioma).
+                // Como no Classico e no Lateral, so o nome que passa dele (survivor de nome comprido) encolhe a letra pra caber;
+                // o resto fica igual, pixel a pixel
+                var maisLongo = Killers.PorSlug(StreakOverlayWindow.MaisLongo);
+                if (maisLongo != null)
+                {
+                    double cabe = Largura(Texto(NomeDe(maisLongo), NomePx, fonte, FontWeights.Bold, corTexto)), nat = Largura(NomeTexto);
+                    // 3h-11 e4p6: a meta deixa ~2 px de sobra na TELA. O texto e a escala do cartao encolhem a sobra (com 1 DIP, e depois 2,
+                    // sobrava 0 depois do arredondamento da janela no texto 0,7 e 0,5); a 100% fica 2,6 DIP
+                    double sobraNome = SobraNome(texto, escala);
+                    // 3h-11 e4p7: o survivor que cabe por MENOS que a sobra (Jeffrey "Jeff" Johansen no BR em portugues) ficava com o
+                    // cartao do mesmo tamanho da janela no texto 0,5 (folga 0); ele tambem vai pra meta. Killer nao muda
+                    if (nat > cabe || (EhSurvivor(k) && nat > cabe - sobraNome)) NomeTexto.FontSize *= (cabe - sobraNome) / nat;
+                }
+            }
             SequenciaNumero = Texto(atual.ToString(CultureInfo.InvariantCulture), NumeroPx, fonte, FontWeights.Bold, corTexto);
             NomeTexto.Effect = Sombra(3, 0.9); SequenciaNumero.Effect = Sombra(3, 0.9);
             SequenciaNumero.Visibility = contador ? Visibility.Visible : Visibility.Collapsed;
             Titulo = MontarTitulo(NomeTexto, SequenciaNumero, contador);
+            Titulo.HorizontalAlignment = HorizontalAlignment.Left; // 3h-11 etapa 2: com o BEST mais largo que o titulo, o titulo nao centraliza
             info.Children.Add(Titulo);
 
             var linhas = new Grid { Height = LinhaAltura, Margin = new Thickness(0, MargemTitulo, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
             // 3h-9b (item 8): cor do P. BEST escolhida; a letra troca entre a clara do layout e a escura pelo contraste (WCAG >= 4,5)
             var letraPB = corPB.HasValue ? PartesCartao.Letra(corPB.Value, corTexto, QuasePreto) : corTexto;
-            LinhaPB = Estatistica(RotuloPB, pb, corPB ?? (Fiel ? AmareloPB : Sangue), letraPB, letraPB != QuasePreto && letraPB != Colors.Black, fonte, corTexto, out var epb, out var vpb);
+            LinhaPB = Estatistica(string.IsNullOrEmpty(rotuloPB) ? RotuloPB : rotuloPB, pb, corPB ?? (Fiel ? AmareloPB : Sangue), letraPB, letraPB != QuasePreto && letraPB != Colors.Black, fonte, corTexto, out var epb, out var vpb, tamanhoPB); // 3h-11 etapa 2: texto e tamanho do BEST
             EtiquetaPB = epb; RecordeNumero = vpb;
             linhas.Children.Add(LinhaPB);
             if (wr.HasValue)
@@ -136,6 +161,7 @@ namespace DBDOverlay.UI.Windows.Overlays
                 EtiquetaWR = ewr; ValorWR = vwr;
                 linhas.Children.Add(LinhaWR);
             }
+            linhas.Height = Math.Max(LinhaPB.Height, LinhaWR?.Height ?? 0); // 3h-11 etapa 2: o BEST grande abre a linha (no padrao fica 48)
             PlacarParte = linhas;
             linhas.Visibility = contador ? Visibility.Visible : Visibility.Collapsed;
             info.Children.Add(linhas);
@@ -161,11 +187,33 @@ namespace DBDOverlay.UI.Windows.Overlays
             info.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             double infoH = info.DesiredSize.Height, caixa = retrato ? Caixa * foto : 0, linhaH = Math.Max(caixa, infoH);
             double topoTitulo = PadTopo + (linhaH - infoH) / 2 + MargemInfo, esqTitulo = PadEsq + (retrato ? caixa + VaoRetrato : 0);
-            // no 100% o nome do streak fica 11 a esquerda e 28 acima do titulo (196,56 com o titulo em 207,84)
-            var m = new Thickness(Math.Max(0, esqTitulo - (PadEsq + Caixa + VaoRetrato - NomeStreakX) * texto), Math.Max(0, topoTitulo - (PadTopo + MargemInfo - NomeStreakTopo) * texto), 0, 0);
+            // o nome do streak fica 28 acima do titulo (56 com o titulo em 84) e, desde a 3h-11, na coluna do titulo pela tinta
+            var m = new Thickness(Math.Max(0, esqTitulo - TintaEsquerda(NomeStreakTexto)), Math.Max(0, topoTitulo - (PadTopo + MargemInfo - NomeStreakTopo) * texto), 0, 0); // 3h-11: na coluna do nome
             NomeStreakTexto.Margin = m; sombraNomeStreak.Margin = m;
             MinWidth = PadEsq + Caixa * foto / 2 + NevoaRaio * foto;
             MinHeight = PadTopo + Math.Max(Caixa * foto, linhaH) / 2 + NevoaRaio * foto;
+        }
+
+        // 3h-11: o titulo (~10 px na tela pequena) alinhado pela tinta caia em fracao de pixel e borrava. Depois de cada layout,
+        // o titulo e a sombra dele andam (RenderTransform: nao mexe no layout) ate o pixel inteiro da tela mais perto, no
+        // maximo meio pixel; a tinta continua na coluna do nome e da caixa. Fora de janela (sem PresentationSource) nao faz nada
+        private readonly TextBlock sombraTitulo;
+        private void EncaixarTituloNoPixel(object s, EventArgs e)
+        {
+            var t = NomeStreakTexto;
+            if (t.Visibility != Visibility.Visible) return;
+            var src = PresentationSource.FromVisual(t);
+            if (src?.RootVisual == null || src.CompositionTarget == null || !src.RootVisual.IsAncestorOf(t)) return;
+            var tt = t.RenderTransform as TranslateTransform;
+            double atual = tt?.X ?? 0, kx = src.CompositionTarget.TransformToDevice.M11;
+            var g = t.TransformToAncestor(src.RootVisual);
+            Point p0 = g.Transform(new Point(-atual, 0)), p1 = g.Transform(new Point(1 - atual, 0)); // sem o encaixe de agora
+            double porLocal = (p1.X - p0.X) * kx, x = p0.X * kx;
+            if (porLocal <= 1e-6) return;
+            double novo = (Math.Round(x) - x) / porLocal;
+            if (Math.Abs(novo - atual) < 1e-4) return;
+            t.RenderTransform = new TranslateTransform(novo, tt?.Y ?? 0);
+            PecasBR.AndarSombra(sombraTitulo, novo);
         }
 
         // ---------- animacao da linha (CSS de referencia: 0-5% entra subindo 8 px, fica ate 45%, sai ate 50% subindo mais 8) ----------
@@ -215,14 +263,25 @@ namespace DBDOverlay.UI.Windows.Overlays
             var c = new Canvas { Height = NomePx };
             var f = nome.FontFamily;
             double baseCss = NomePx * (f.Baseline - (f.LineSpacing - 1) / 2);
-            double wNome = Largura(nome), wNum = comNumero ? Largura(numero) : 0;
-            Canvas.SetLeft(nome, 0); Canvas.SetTop(nome, baseCss - nome.FontSize * f.Baseline);
-            Canvas.SetLeft(numero, wNome + VaoTitulo); Canvas.SetTop(numero, baseCss - numero.FontSize * f.Baseline);
+            double wNome = Largura(nome), wNum = comNumero ? Largura(numero) : 0, tinta = TintaEsquerda(nome); // 3h-11: a tinta do nome na coluna
+            Canvas.SetLeft(nome, -tinta); Canvas.SetTop(nome, baseCss - nome.FontSize * f.Baseline);
+            Canvas.SetLeft(numero, wNome + VaoTitulo - tinta); Canvas.SetTop(numero, baseCss - numero.FontSize * f.Baseline);
             c.Children.Add(PecasBR.SombraAtras(nome, nome.Effect)); c.Children.Add(PecasBR.SombraAtras(numero, numero.Effect)); // 3h-8b: sombra atras, letra nitida
             c.Children.Add(nome); c.Children.Add(numero);
             c.Width = comNumero ? wNome + VaoTitulo + wNum : wNome;
             c.Tag = $"base={baseCss.ToString("0.##", CultureInfo.InvariantCulture)}";
             return c;
+        }
+
+        // 3h-11 (item 5): quanto a tinta da 1a letra fica a direita do x do TextBlock (o espaco lateral do glifo), em DIP.
+        // Titulo, nome e caixa do BEST alinham pela tinta; texto vazio = 0
+        public static double TintaEsquerda(TextBlock t)
+        {
+            if (string.IsNullOrEmpty(t.Text)) return 0;
+            var ft = new FormattedText(t.Text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                new Typeface(t.FontFamily, t.FontStyle, t.FontWeight, t.FontStretch), t.FontSize, Brushes.White, 1.0);
+            var b = ft.BuildGeometry(new Point(0, 0)).Bounds;
+            return b.IsEmpty ? 0 : b.Left;
         }
 
         private static double Largura(TextBlock t)
@@ -232,13 +291,13 @@ namespace DBDOverlay.UI.Windows.Overlays
         }
 
         // Etiqueta colorida (estica na altura da linha, 42) + valor ao lado, 13 px entre os dois
-        private static StackPanel Estatistica(string rotulo, int valor, Color fundo, Color letra, bool sombraLetra, FontFamily f, Color corValor, out Border etiqueta, out TextBlock numero)
+        private static StackPanel Estatistica(string rotulo, int valor, Color fundo, Color letra, bool sombraLetra, FontFamily f, Color corValor, out Border etiqueta, out TextBlock numero, double tamRotulo = 1)
         {
             var sp = new StackPanel { Orientation = Orientation.Horizontal, Height = LinhaAltura, Tag = rotulo };
             bool br = f == Oswald;
             FrameworkElement txt;
-            if (br) txt = Espacado(rotulo.ToUpperInvariant(), EtqPx, f, FontWeights.Bold, letra, 0.06);
-            else { var tb = Texto(rotulo, EtqPx, f, FontWeights.SemiBold, letra); tb.VerticalAlignment = VerticalAlignment.Center; txt = tb; }
+            if (br) txt = Espacado(rotulo.ToUpperInvariant(), EtqPx * tamRotulo, f, FontWeights.Bold, letra, 0.06);
+            else { var tb = Texto(rotulo, EtqPx * tamRotulo, PartesCartao.Fonte(rotulo, f, FontWeights.SemiBold), FontWeights.SemiBold, letra); /* 3h-11 etapa 2 (N1) */ tb.VerticalAlignment = VerticalAlignment.Center; txt = tb; }
             txt.HorizontalAlignment = HorizontalAlignment.Center; txt.VerticalAlignment = VerticalAlignment.Center;
             if (sombraLetra) txt.Effect = Sombra(2, 0.9);
             // a sombra da caixa fica num Border de tras, pra nao borrar a letra
@@ -247,6 +306,9 @@ namespace DBDOverlay.UI.Windows.Overlays
             etiqueta = new Border { CornerRadius = new CornerRadius(EtqRaio), Background = PaletaBR.Pincel(fundo), Padding = new Thickness(EtqPadH, EtqPadV, EtqPadH, EtqPadV), Child = txt, Tag = rotulo, MinWidth = EtqMinW }; // 3h-7b: largura da etiqueta do video
             g.Children.Add(etiqueta);
             sp.Children.Add(g);
+            // 3h-11 etapa 2: a caixa acompanha o texto (largura pelo Border); se a altura nao cabe na linha, a linha cresce
+            g.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            if (g.DesiredSize.Height > LinhaAltura) sp.Height = Math.Ceiling(g.DesiredSize.Height);
             numero = Texto(valor.ToString(CultureInfo.InvariantCulture), ValorPx, f, FontWeights.Bold, corValor);
             numero.VerticalAlignment = VerticalAlignment.Center; numero.Margin = new Thickness(VaoLinha, 0, 0, 0);
             numero.Effect = Sombra(2, 0.8);
@@ -258,18 +320,19 @@ namespace DBDOverlay.UI.Windows.Overlays
         private static StackPanel Espacado(string t, double tam, FontFamily f, FontWeight peso, Color cor, double em)
         {
             var sp = new StackPanel { Orientation = Orientation.Horizontal, Tag = t };
-            for (int i = 0; i < t.Length; i++)
+            var els = PartesCartao.Elementos(t); // 3h-11 etapa 2 (N1): uma LETRA por TextBlock (o emoji nao se parte em 2 quadrados)
+            for (int i = 0; i < els.Count; i++)
             {
-                var tb = Texto(t[i].ToString(), tam, f, peso, cor);
-                if (i < t.Length - 1) tb.Margin = new Thickness(0, 0, tam * em, 0);
+                var tb = Texto(els[i], tam, PartesCartao.Fonte(els[i], f, peso), peso, cor);
+                if (i < els.Count - 1) tb.Margin = new Thickness(0, 0, tam * em, 0);
                 sp.Children.Add(tb);
             }
             return sp;
         }
 
         // Nevoa atras do retrato: 200% da caixa, topo -60%, esquerda -50%, opacidade 0,8, desfoque 9 (CSS: desvio-padrao;
-        // BlurEffect do WPF: raio, ~3x). Quatro degrades radiais da cor ate transparente (desenho da Maria, medidas_C.json)
-        // 3h-7b: nevoa redonda, centrada no retrato, que escurece 55% no maximo e cai a 10% a 115 px de 1080p (alvo da Maria,
+        // BlurEffect do WPF: raio, ~3x). Quatro degrades radiais da cor ate transparente (desenho do design, medidas_C.json)
+        // 3h-7b: nevoa redonda, centrada no retrato, que escurece 55% no maximo e cai a 10% a 115 px de 1080p (alvo do design,
         // medido no video de referencia). Perfil gaussiano em degrade radial (sem desfoque: o degrade ja e macio).
         private static FrameworkElement Nevoa(Color cor)
         {

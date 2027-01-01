@@ -11,9 +11,31 @@ namespace DBDOverlay.Core.Utils
     // outras pastas do mesmo exe. A origem so e lida (File.Copy), nunca alterada nem apagada.
     // Modo de teste (qualquer argumento "--"): NAO importa, pra um exe de teste nunca trazer a configuracao de quem usa o PC.
     // So o teste da importacao liga, apontando uma raiz plantada por ele: --diag-importar-de <raiz>.
+    // 3h-11 etapa 2 (N8): o exe de teste GRAVA a configuracao dele na mesma raiz da pessoa, e a pasta mais recente era quase
+    // sempre de teste. Agora todo exe aberto em modo de teste deixa o arquivo teste.marca na pasta <exe>_Url_<hash> dele, e a
+    // importacao pula pasta com a marca. As pastas de teste de antes ganham a marca por fora (script de teste).
     public static class ImportarConfig
     {
         public const string ArgRaizDeTeste = "--diag-importar-de";
+        public const string MarcaTeste = "teste.marca";
+        public static bool ModoTeste(string[] linhaDeComando) =>
+            (linhaDeComando ?? new string[0]).Skip(1).Any(a => a != null && a.StartsWith("--", StringComparison.Ordinal));
+
+        // Chamado no inicio do app, antes de qualquer gravacao da configuracao. Sem modo de teste nao faz nada; nunca derruba o app
+        public static void MarcarSeTeste(string configPath, string[] linhaDeComando)
+        {
+            try
+            {
+                if (!ModoTeste(linhaDeComando)) return;
+                var pasta = Path.GetDirectoryName(Path.GetDirectoryName(configPath));
+                if (string.IsNullOrEmpty(pasta)) return;
+                var f = Path.Combine(pasta, MarcaTeste);
+                if (File.Exists(f)) return;
+                Directory.CreateDirectory(pasta);
+                File.WriteAllText(f, "Configuracao de um exe de teste do Overlay Primo. A importacao de configuracao ignora esta pasta.\r\n");
+            }
+            catch (Exception ex) { Logger.Warn("Nao deu pra marcar a pasta de configuracao de teste (" + ex.GetType().Name + ")"); }
+        }
         public static string Resultado { get; private set; } = "nao tentou"; // o teste le
 
         public static bool Tentar(string configPath, string[] linhaDeComando)
@@ -34,7 +56,8 @@ namespace DBDOverlay.Core.Utils
 
                 var origem = Directory.GetDirectories(raiz)
                     .Where(d => Path.GetFileName(d).StartsWith(prefixo, StringComparison.OrdinalIgnoreCase)
-                                && !string.Equals(Path.GetFileName(d), minha, StringComparison.OrdinalIgnoreCase))
+                                && !string.Equals(Path.GetFileName(d), minha, StringComparison.OrdinalIgnoreCase)
+                                && !File.Exists(Path.Combine(d, MarcaTeste))) // 3h-11 etapa 2 (N8): pasta de exe de teste fica de fora
                     .SelectMany(d => Directory.GetFiles(d, "user.config", SearchOption.AllDirectories))
                     .Where(Valido)
                     .OrderByDescending(f => File.GetLastWriteTimeUtc(f))

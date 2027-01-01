@@ -254,6 +254,9 @@ namespace DBDOverlay.Core.Utils
                 ("x1", () => DueloController.Overlay, "dueloTab", "Mover_Checked", "Mover_Unchecked"),
                 ("mapa", () => MapOverlayController.Overlay, "mapOverlayTab", "Re_Checked", "Re_Unchecked"),
             };
+            // 3h-11 (item 9): sem Ganchos e X1 (FuncoesAntigas.GanchosEX1 = false) as abas e as janelas deles nao nascem; o teste
+            // nao cria as janelas pelo getter (o app real nao cria) e mede so as 3 que existem. As 2 voltam com a chave
+            if (!FuncoesAntigas.GanchosEX1) olhar.RemoveAll(o => o.nome == "ganchos" || o.nome == "x1");
             string Med(Window w)
             {
                 var h = new WindowInteropHelper(w).Handle;
@@ -275,6 +278,8 @@ namespace DBDOverlay.Core.Utils
                         Settings.Default.StreakOverlayAberto = true; Settings.Default.FilaBarraAberta = true; Settings.Default.DueloOverlayAberto = true;
                         foreach (var o in olhar) { var w = o.jan(); if (!w.IsVisible) w.Show(); }
                         Chamar(Application.Current.MainWindow, "SettingsTab_Selected");
+                        if (!FuncoesAntigas.GanchosEX1) // 3h-11: com a janela principal pronta, prova que as 2 nao nasceram
+                            L($"escondidas ganchos x1 ganchos_criada={KillerOverlayController.OverlayCriado} x1_criada={DueloController.OverlayCriado} aba_ganchos={Aba("killerOverlayTab") != null} aba_x1={Aba("dueloTab") != null}");
                         L($"inicio oculto={EscalaOverlay.Oculto} salvar_cancelado={SalvarCancelado()} mapa_sempre_na_tela={EscalaOverlay.MapaSempreNaTela}");
                         // item 4b: com a chave ligada e nenhum Mover, o mapa fica na tela e os outros somem; par negativo com a regra antiga
                         EscalaOverlay.DefinirOculto(true);

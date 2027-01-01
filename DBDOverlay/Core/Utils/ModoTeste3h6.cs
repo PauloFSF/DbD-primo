@@ -23,7 +23,7 @@ namespace DBDOverlay.Core.Utils
     // roda numa copia do exe (a configuracao e a da copia). O app de verdade: janela principal MINIMIZADA e as janelas
     // dos overlays ESCONDIDAS; o exportador grava em <saida>\obs. Cada fase grava "fase <nome> <epoch ms> <escritas>" pro
     // conferir_3h6.py comparar com o que ele viu no disco enquanto o teste rodava.
-    //   --teste-3h6 <pasta retratos> <saida> [--layout <nome>] [--rapido]
+    //   --teste-3h6 <pasta retratos> <saida> [--layout <nome>] [--rapido] [--esconder-app] [--fila-desligada]
     public static class ModoTeste3h6
     {
         public static bool Tentar(string[] args)
@@ -32,6 +32,7 @@ namespace DBDOverlay.Core.Utils
             if (i < 0) return false;
             ModoTeste.LerFrente(args); // 3h-10f: --diag-primeiro-plano <arquivo> = quem esta na frente (o teste escolhe)
             esconderApp = args.Contains("--esconder-app");
+            filaDesligada = args.Contains("--fila-desligada"); // 3h-11: o overlay desligado que grava o quadro transparente (sem o X1)
             FilaController.SemGravar = true;
             StreakController.SemGravar = true;
             Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -48,7 +49,7 @@ namespace DBDOverlay.Core.Utils
 
         // 3h-10f: --esconder-app = o PROPRIO app esconde as janelas (esconder fora do jogo, com outro programa na frente, e
         // "Esconder da minha tela"), com o X1 ligado; o teste confere que os 4 PNGs saem desenhados assim mesmo
-        private static bool esconderApp;
+        private static bool esconderApp, filaDesligada;
 
         private static void L(StringBuilder o, string chave, object valor) => o.Append(chave).Append(' ').Append(valor).Append('\n');
 
@@ -66,13 +67,14 @@ namespace DBDOverlay.Core.Utils
             s.LayoutCartao = layout;
             s.RankingRodizio = false; // o rodizio trocaria o cartao pelo ranking no meio do teste
             s.StreakOverlayAberto = true; s.StreakMostrarContador = true; s.StreakMostrarRetrato = true;
-            s.FilaBarraAberta = true;
+            s.FilaBarraAberta = !filaDesligada;
             s.IsHookMode = true; s.IsPostUnhookTimerMode = true; s.Is2v8Mode = false;
             s.DueloOverlayAberto = esconderApp; // desligado: tem que sair PNG transparente (no --esconder-app, ligado)
             s.IsHidingOverlaysMode = true; // 3h-10b: ligado de fabrica
             s.StreakOverlayRect = string.Empty; s.FilaOverlayRect = string.Empty; s.KillerOverlayRect = string.Empty;
             s.FilaPedidos = "the-legion=45/90;the-nightmare=645/673";
             L(o, "layout", EstiloOverlay.NormalizarLayout(layout));
+            L(o, "fila_ligada", s.FilaBarraAberta);
 
             var ex = ExportadorObs.Instance;
             ex.Pasta = Path.Combine(saida, "obs");

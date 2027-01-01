@@ -47,12 +47,6 @@
     <Setting Name="IsPostUnhookTimerMode" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
-    <Setting Name="ReshadeFiltersPath" Type="System.String" Scope="User">
-      <Value Profile="(Default)" />
-    </Setting>
-    <Setting Name="ReshadeMappings" Type="System.String" Scope="User">
-      <Value Profile="(Default)" />
-    </Setting>
     <Setting Name="CreateScreenshotsModifier" Type="System.UInt32" Scope="User">
       <Value Profile="(Default)">2</Value>
     </Setting>
@@ -77,13 +71,16 @@
     <Setting Name="IsSidePanelMode" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
-    <Setting Name="MainFilterName" Type="System.String" Scope="User">
-      <Value Profile="(Default)" />
-    </Setting>
     <Setting Name="IsHidingOverlaysMode" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">True</Value>
+      <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="MigrouEsconderForaDoJogo" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="MigrouEsconderDesligado" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="MigrouSemGanchosX1" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="MostrarGradeMapa" Type="System.Boolean" Scope="User">
@@ -212,6 +209,9 @@
     <Setting Name="EstiloOverlay" Type="System.String" Scope="User">
       <Value Profile="(Default)">BR</Value>
     </Setting>
+    <Setting Name="TemaJanela" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Classico</Value>
+    </Setting>
     <Setting Name="LayoutCartao" Type="System.String" Scope="User">
       <Value Profile="(Default)">Classico</Value>
     </Setting>
@@ -253,6 +253,21 @@
     </Setting>
     <Setting Name="StreakCorPBest" Type="System.String" Scope="User">
       <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="StreakTextoBest" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="RetratoSurvivor" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
+    <Setting Name="StreakBestTamanho" Type="System.Int32" Scope="User">
+      <Value Profile="(Default)">100</Value>
+    </Setting>
+    <Setting Name="XParaBandeja" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">True</Value>
+    </Setting>
+    <Setting Name="AvisoBandejaVisto" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="StreakRankingPos" Type="System.String" Scope="User">
       <Value Profile="(Default)" />

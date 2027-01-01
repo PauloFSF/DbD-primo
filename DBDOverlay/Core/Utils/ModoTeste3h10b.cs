@@ -96,6 +96,9 @@ namespace DBDOverlay.Core.Utils
             var b = Plantar(exe + "bbb", Conf(12), 30);                      // o mais recente VALIDO
             var c = Plantar(exe + "ccc", "<configuration><userSettings>", 10); // mais novo, mas estragado
             var d = Plantar("OutroPrograma.exe_Url_ddd", Conf(99), 5);       // outro programa, mais novo
+            // 3h-11 etapa 2 (N8): exe de TESTE, o mais novo de todos, com a marca: a importacao pula
+            var eee = Plantar(exe + "eee", Conf(77), 2);
+            File.WriteAllText(Path.Combine(raiz, exe + "eee", ImportarConfig.MarcaTeste), "teste");
             var origem = new[] { a, b, c, d };
             var antes = origem.Select(Marca).ToList();
             var destino = Path.Combine(raiz, exe + "novo", "1.3.8", "user.config");
@@ -120,6 +123,19 @@ namespace DBDOverlay.Core.Utils
             File.Delete(destino);
             bool r4 = ImportarConfig.Tentar(destino, exeArg.Concat(new[] { "--diag-x", ImportarConfig.ArgRaizDeTeste, raiz }).ToArray());
             L($"imp_raiz_de_teste importou={(r4 ? 1 : 0)} de_bbb={(ImportarConfig.Resultado.Contains(exe + "bbb") ? 1 : 0)}");
+            // par negativo do N8: sem a marca, o de teste (mais novo) seria o trazido; a marca volta no fim (o teste de ponta a ponta usa)
+            var marcaEee = Path.Combine(raiz, exe + "eee", ImportarConfig.MarcaTeste);
+            File.Delete(marcaEee); File.Delete(destino);
+            bool r5 = ImportarConfig.Tentar(destino, exeArg);
+            L($"imp_sem_marca importou={(r5 ? 1 : 0)} de_eee={(ImportarConfig.Resultado.Contains(exe + "eee") ? 1 : 0)}");
+            File.WriteAllText(marcaEee, "teste"); File.Delete(destino);
+            bool r6 = ImportarConfig.Tentar(destino, exeArg);
+            L($"imp_com_marca importou={(r6 ? 1 : 0)} de_bbb={(ImportarConfig.Resultado.Contains(exe + "bbb") ? 1 : 0)} de_eee={(ImportarConfig.Resultado.Contains(exe + "eee") ? 1 : 0)}");
+            // a marca: so com argumento de teste, e na pasta <exe>_Url_<hash> (dois acima do user.config)
+            var mc = Path.Combine(pasta, "raiz_marca"); if (Directory.Exists(mc)) Directory.Delete(mc, true);
+            var cfgT = Path.Combine(mc, exe + "t", "1.3.8", "user.config"); var cfgP = Path.Combine(mc, exe + "p", "1.3.8", "user.config");
+            ImportarConfig.MarcarSeTeste(cfgT, exeArg.Concat(new[] { "--diag-x" }).ToArray()); ImportarConfig.MarcarSeTeste(cfgP, exeArg);
+            L($"imp_marca teste={(File.Exists(Path.Combine(mc, exe + "t", ImportarConfig.MarcaTeste)) ? 1 : 0)} pessoa={(File.Exists(Path.Combine(mc, exe + "p", ImportarConfig.MarcaTeste)) ? 1 : 0)} pessoa_pasta={(Directory.Exists(Path.Combine(mc, exe + "p")) ? 1 : 0)}");
 
             // itens 1/2-B: a regra (esconder ligado, jogo na frente, proprio app na frente)
             foreach (var e in new[] { true, false })
@@ -243,7 +259,7 @@ namespace DBDOverlay.Core.Utils
             var w = StreakController.Overlay;
             string Ranking() => w.RankingMover == null ? "fechado" : (w.RankingMover.IsVisible ? "aberto:" : "escondido:") +
                 string.Join("|", Todos<TextBlock>(w.RankingMover).Select(x => x.Text).Where(x => !string.IsNullOrWhiteSpace(x)));
-            CheckBox CfgCb() => cfg == null ? null : Todos<CheckBox>(cfg).FirstOrDefault(x => x.Name == "OcultarNaMinhaTelaCheckBox");
+            System.Windows.Controls.Primitives.ToggleButton CfgCb() => cfg == null ? null : Todos<System.Windows.Controls.Primitives.ToggleButton>(cfg).FirstOrDefault(x => x.Name == "OcultarNaMinhaTelaCheckBox"); // 3h-11 etapa 2 (N2): virou interruptor
             Window caixa = null;
             var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
             t.Tick += (s, e) =>

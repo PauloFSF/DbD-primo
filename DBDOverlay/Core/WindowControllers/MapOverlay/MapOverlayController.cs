@@ -1,5 +1,4 @@
 ﻿using DBDOverlay.Core.Extensions;
-using DBDOverlay.Core.Reshade;
 using DBDOverlay.Core.Utils;
 using DBDOverlay.UI.Windows.Overlays;
 using System.Linq;
@@ -44,7 +43,6 @@ namespace DBDOverlay.Core.WindowControllers.MapOverlay
                 name = mapInfo.Name;
                 Overlay.ChangeMapImageOverlay(mapInfo);
             }
-            ReshadeManager.Instance.ApplyFilter(mapInfo);
         }
 
         public bool CanMapOverlayBeApplied(MapInfo mapInfo)
@@ -54,6 +52,8 @@ namespace DBDOverlay.Core.WindowControllers.MapOverlay
 
         public void SwitchMapVariationToNext()
         {
+            // 3h-11 etapa 2 (N4): sem mapa lido o nome e vazio e o GetLast dava ArgumentOutOfRangeException no log
+            if (string.IsNullOrEmpty(name) || name.Length < suffixLength) { Logger.Info("Map variation: no map read yet"); return; }
             var suffix = name.GetLast(suffixLength);
             suffix = suffix.First().ToString().Equals("_") && suffix.Last().ToString().IsInt()
                 ? $"_{suffix.Increment()}" : "_2";
@@ -70,6 +70,8 @@ namespace DBDOverlay.Core.WindowControllers.MapOverlay
 
         public void SwitchMapVariationToPrevious()
         {
+            // 3h-11 etapa 2 (N4): sem mapa lido o nome e vazio e o GetLast dava ArgumentOutOfRangeException no log
+            if (string.IsNullOrEmpty(name) || name.Length < suffixLength) { Logger.Info("Map variation: no map read yet"); return; }
             var suffix = name.GetLast(suffixLength);
             if (suffix.First().ToString().Equals("_") && suffix.Last().ToString().IsInt())
             {

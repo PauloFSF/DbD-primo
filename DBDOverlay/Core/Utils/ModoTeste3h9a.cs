@@ -96,8 +96,10 @@ namespace DBDOverlay.Core.Utils
                 pagina.ScrollToTop(); grade.ScrollToTop();
             });
             passos.Add(() => Logger.Info("diag 3h-9a rodinha inicio 0 " + Foto()));
-            for (int i = 1; i <= 60; i++) { int n = i; passos.Add(() => Roda(alvo, -120)); passos.Add(() => Logger.Info($"diag 3h-9a rodinha desce {n} " + Foto())); }
-            for (int i = 1; i <= 60; i++) { int n = i; passos.Add(() => Roda(alvo, 120)); passos.Add(() => Logger.Info($"diag 3h-9a rodinha sobe {n} " + Foto())); }
+            // 3h-11: 100 passos (48 px cada = 4800 px) pra chegar ao fim da grade E da pagina; com 60 a pagina (2539 px desde a
+            // etapa 2 do 3h-11, 2433 antes) parava em 2448 e o teste nao via o fim. O conferir exige o fim nos dois sentidos.
+            for (int i = 1; i <= 100; i++) { int n = i; passos.Add(() => Roda(alvo, -120)); passos.Add(() => Logger.Info($"diag 3h-9a rodinha desce {n} " + Foto())); }
+            for (int i = 1; i <= 100; i++) { int n = i; passos.Add(() => Roda(alvo, 120)); passos.Add(() => Logger.Info($"diag 3h-9a rodinha sobe {n} " + Foto())); }
             passos.Add(() => { pagina.ScrollToTop(); combo.Focus(); });
             passos.Add(() => Logger.Info("diag 3h-9a rodinha caixa 0 " + Foto() + " foco=" + combo.IsKeyboardFocusWithin));
             for (int i = 1; i <= 3; i++) { int n = i; passos.Add(() => Roda(combo, -120)); passos.Add(() => Logger.Info($"diag 3h-9a rodinha caixa {n} " + Foto() + " aberta=" + combo.IsDropDownOpen)); }

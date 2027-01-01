@@ -79,12 +79,15 @@ namespace DBDOverlay.Core.Obs
                     Janela = () => Settings.Default.FilaBarraAberta && FilaController.OverlayCriado ? FilaController.Overlay : null,
                     JanelaMesmoDesligada = () => FilaController.OverlayCriado ? FilaController.Overlay : null },
                 new Fonte { Nome = "ganchos", NomeObs = "Overlay Primo - ganchos e timers",
-                    Janela = () => (Settings.Default.IsHookMode || Settings.Default.IsPostUnhookTimerMode) && KillerOverlayController.OverlayCriado ? KillerOverlayController.Overlay : null,
-                    JanelaMesmoDesligada = () => KillerOverlayController.OverlayCriado ? KillerOverlayController.Overlay : null },
+                    Janela = () => Core.Utils.FuncoesAntigas.GanchosEX1 && (Settings.Default.IsHookMode || Settings.Default.IsPostUnhookTimerMode) && KillerOverlayController.OverlayCriado ? KillerOverlayController.Overlay : null,
+                    JanelaMesmoDesligada = () => Core.Utils.FuncoesAntigas.GanchosEX1 && KillerOverlayController.OverlayCriado ? KillerOverlayController.Overlay : null }, // 3h-11: escondido, nao exporta
                 new Fonte { Nome = "x1", NomeObs = "Overlay Primo - X1",
-                    Janela = () => Settings.Default.DueloOverlayAberto && DueloController.OverlayCriado ? DueloController.Overlay : null,
-                    JanelaMesmoDesligada = () => DueloController.OverlayCriado ? DueloController.Overlay : null },
+                    Janela = () => Core.Utils.FuncoesAntigas.GanchosEX1 && Settings.Default.DueloOverlayAberto && DueloController.OverlayCriado ? DueloController.Overlay : null,
+                    JanelaMesmoDesligada = () => Core.Utils.FuncoesAntigas.GanchosEX1 && DueloController.OverlayCriado ? DueloController.Overlay : null }, // 3h-11
             };
+            // 3h-11 (item 9): com Ganchos e X1 escondidos, nem ganchos.png nem x1.png (o PNG vazio ia pra pasta do OBS e a cena
+            // nova ganhava duas fontes sem uso). O arquivo de uma versao antiga que ja esteja la fica como esta (vazio ao fechar)
+            if (!Core.Utils.FuncoesAntigas.GanchosEX1) Fontes.RemoveAll(f => f.Nome == "ganchos" || f.Nome == "x1");
         }
 
         public void Iniciar()

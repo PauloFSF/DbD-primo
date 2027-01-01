@@ -26,25 +26,25 @@
 
             <TextBlock Grid.Row="0" 
                        Text="Ganchos"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <TextBlock Grid.Row="1" 
                        Text="Timer pós-resgate"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <TextBlock Grid.Row="2" 
                        Text="Modo 2v8"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <TextBlock Grid.Row="3" 
                        Text="Painel lateral"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <custom:CustomToggleButton x:Name="HooksToggleButton"
                             Grid.Row="0"
                             Grid.Column="1"
                             HorizontalAlignment="Center"
-                            Style="{StaticResource ToggleButtonStyle}"
+                            Style="{DynamicResource ToggleButtonStyle}"
                             Checked="Hooks_Checked"
                             Unchecked="Hooks_Unchecked"/>
 
@@ -52,7 +52,7 @@
                             Grid.Row="1"
                             Grid.Column="1"
                             HorizontalAlignment="Center"
-                            Style="{StaticResource ToggleButtonStyle}"
+                            Style="{DynamicResource ToggleButtonStyle}"
                             Checked="PostUnhookTimer_Checked"
                             Unchecked="PostUnhookTimer_Unchecked"/>
 
@@ -60,7 +60,7 @@
                             Grid.Row="2"
                             Grid.Column="1"
                             HorizontalAlignment="Center"
-                            Style="{StaticResource ToggleButtonStyle}"
+                            Style="{DynamicResource ToggleButtonStyle}"
                             Checked="Mode2v8_Checked"
                             Unchecked="Mode2v8_Unchecked"/>
 
@@ -68,29 +68,29 @@
                             Grid.Row="3"
                             Grid.Column="1"
                             HorizontalAlignment="Center"
-                            Style="{StaticResource ToggleButtonStyle}"
+                            Style="{DynamicResource ToggleButtonStyle}"
                             Checked="SidePanel_Checked"
                             Unchecked="SidePanel_Unchecked"/>
 
-            <!-- 3d: ajuda do "Zerar no fim da partida" reescrita (zerar na hora), PROVISORIA pra Maria -->
-            <!-- 3c: textos provisorios, a revisar pela Maria (design	extos_ptbr.md) -->
+            <!-- 3d: ajuda do "Zerar no fim da partida" reescrita (zerar na hora), PROVISORIA, a revisar -->
+            <!-- 3c: textos provisorios, a revisar -->
             <TextBlock Grid.Row="4"
                        Text="Zerar no fim da partida"
                        ToolTip="A contagem de cada sobrevivente já zera na hora em que ele é sacrificado, morre ou escapa. Ligado, o painel inteiro volta ao começo quando todos terminam, ou quando o modo automático reconhece o mapa da partida seguinte"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <custom:CustomToggleButton x:Name="ZerarFimToggleButton"
                             Grid.Row="4"
                             Grid.Column="1"
                             HorizontalAlignment="Center"
-                            Style="{StaticResource ToggleButtonStyle}"
+                            Style="{DynamicResource ToggleButtonStyle}"
                             Checked="ZerarFim_Checked"
                             Unchecked="ZerarFim_Unchecked"/>
 
             <TextBlock Grid.Row="5"
                        Text="Escala da HUD do jogo"
                        ToolTip="A mesma porcentagem da opção de escala da HUD nas configurações do jogo"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <ComboBox x:Name="EscalaHudComboBox"
                       Grid.Row="5"
@@ -98,15 +98,15 @@
                       Width="90"
                       Height="30"
                       HorizontalAlignment="Center"
-                      Style="{StaticResource ComboBoxFlatStyle}"
+                      Style="{DynamicResource ComboBoxFlatStyle}"
                       SelectionChanged="EscalaHud_SelectionChanged"/>
         </Grid>
 
         <Button x:Name="ResetButton"
-                Style="{StaticResource ButtonStyle}"
+                Style="{DynamicResource ButtonStyle}"
                 Content="Zerar contagem"
                 FontSize="14"
-                Foreground="{StaticResource CfgTextoBrush}"
+                Foreground="{DynamicResource CfgTintaBotaoBrush}"
                 HorizontalAlignment="Center"
                 Width="90"
                 Height="30"
@@ -114,8 +114,8 @@
                 Margin="0,5,0,0"/>
 
         <TextBlock Text="Ajustes do overlay"
-                   Foreground="{StaticResource CfgTextoBrush}"
-                   FontSize="20" FontFamily="{StaticResource CfgFonteTitulo}" FontWeight="Bold"
+                   Foreground="{DynamicResource CfgTextoBrush}"
+                   FontSize="20" FontFamily="{DynamicResource CfgFonteTitulo}" FontWeight="Bold"
                    HorizontalAlignment="Left"
                    VerticalAlignment="Center"
                    Margin="0,20,0,10"/>
@@ -127,7 +127,7 @@
 
             <StackPanel>
                 <TextBlock Text="Prévia"
-                           Foreground="{StaticResource CfgTextoBrush}"
+                           Foreground="{DynamicResource CfgTextoBrush}"
                            FontSize="16"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"/>
@@ -155,17 +155,17 @@
                 <TextBlock Grid.Row="0" 
                            Text="Escolher área"
                            FontSize="16"
-                           Style="{StaticResource TextBlockStyle}"/>
+                           Style="{DynamicResource TextBlockStyle}"/>
 
                 <TextBlock Grid.Row="1" 
                            Text="Sensibilidade"
                            FontSize="16"
-                           Style="{StaticResource TextBlockStyle}"/>
+                           Style="{DynamicResource TextBlockStyle}"/>
 
                 <TextBlock Grid.Row="2" 
                            Text="Calibragem"
                            FontSize="16"
-                           Style="{StaticResource TextBlockStyle}"/>
+                           Style="{DynamicResource TextBlockStyle}"/>
 
                 <StackPanel Grid.Column="1"
                             Grid.Row="0"
@@ -174,12 +174,12 @@
                     <custom:CustomToggleButton x:Name="SelectAreaToggleButton"
                                                IsChecked="False"
                                                HorizontalAlignment="Center"
-                                               Style="{StaticResource ToggleButtonStyle}"
+                                               Style="{DynamicResource ToggleButtonStyle}"
                                                Checked="SelectArea_Checked"
                                                Unchecked="SelectArea_Unchecked">
 
                         <custom:CustomToggleButton.ToolTip>
-                            <ToolTip Style="{StaticResource ToolTipStyle}">
+                            <ToolTip Style="{DynamicResource ToolTipStyle}">
                                 <StackPanel>
                                     <TextBlock FontWeight="Bold" 
                                            Style="{DynamicResource ToolTipTextBlockStyle}">
@@ -200,10 +200,10 @@
                     </custom:CustomToggleButton>
 
                     <Button x:Name="ResetPosSizeButton"
-                            Style="{StaticResource ButtonStyle}"
+                            Style="{DynamicResource ButtonStyle}"
                             Content="Restaurar"
                             FontSize="14"
-                            Foreground="{StaticResource CfgTextoBrush}"
+                            Foreground="{DynamicResource CfgTintaBotaoBrush}"
                             Width="60"
                             Height="30"
                             Margin="25,0,0,0"
@@ -220,7 +220,7 @@
                             ValueChanged="Slider_ValueChanged" 
                             Maximum="100"
                             IsSnapToTickEnabled="True"
-                            Style="{StaticResource Horizontal_Slider}"/>
+                            Style="{DynamicResource Horizontal_Slider}"/>
                     <TextBox x:Name="ThresholdTextBox" 
                              Text="{Binding ElementName=ThresholdSlider, 
                                             Path=Value, 
@@ -231,16 +231,16 @@
                              Margin="10,0,0,3"
                              FontSize="20"
                              TextAlignment="Center"
-                             Style="{StaticResource TextBoxInputStyle}"/>
+                             Style="{DynamicResource TextBoxInputStyle}"/>
                     <Label Content="%"
-                           Foreground="{StaticResource CfgTextoBrush}"
+                           Foreground="{DynamicResource CfgTextoBrush}"
                            FontSize="18"
                            VerticalAlignment="Center"/>
                     <Button x:Name="ResetThresholdButton"
-                            Style="{StaticResource ButtonStyle}"
+                            Style="{DynamicResource ButtonStyle}"
                             Content="Restaurar"
                             FontSize="14"
-                            Foreground="{StaticResource CfgTextoBrush}"
+                            Foreground="{DynamicResource CfgTintaBotaoBrush}"
                             Width="40"
                             Height="30"
                             Margin="5,0,0,0"
@@ -251,7 +251,7 @@
                            Grid.Row="2"
                            Grid.Column="1"
                            HorizontalAlignment="Center"
-                           Style="{StaticResource ToggleButtonStyle}"
+                           Style="{DynamicResource ToggleButtonStyle}"
                            Checked="Calibration_Checked"
                            Unchecked="Calibration_Unchecked"/>
             </Grid>
@@ -262,14 +262,14 @@
             <TextBlock Text="Sensibilidade"
                        FontSize="16"
                        Margin="0,0,20,0"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
             <Slider x:Name="ThresholdSlider"
                     VerticalAlignment="Center" 
                     Width="140"
                     ValueChanged="Slider_ValueChanged" 
                     Maximum="100"
                     IsSnapToTickEnabled="True"
-                    Style="{StaticResource Horizontal_Slider}"/>
+                    Style="{DynamicResource Horizontal_Slider}"/>
             <TextBox x:Name="ThresholdTextBox" 
                      Text="{Binding ElementName=ThresholdSlider, 
                             Path=Value, 
@@ -280,16 +280,16 @@
                      Margin="10,0,0,3"
                      FontSize="20"
                      TextAlignment="Center"
-                     Style="{StaticResource TextBoxInputStyle}"/>
+                     Style="{DynamicResource TextBoxInputStyle}"/>
             <Label Content="%"
-                   Foreground="{StaticResource CfgTextoBrush}"
+                   Foreground="{DynamicResource CfgTextoBrush}"
                    FontSize="18"
                    VerticalAlignment="Center"/>
             <Button x:Name="ResetThresholdButton"
-                    Style="{StaticResource ButtonStyle}"
+                    Style="{DynamicResource ButtonStyle}"
                     Content="Restaurar"
                     FontSize="14"
-                    Foreground="{StaticResource CfgTextoBrush}"
+                    Foreground="{DynamicResource CfgTintaBotaoBrush}"
                     Width="60"
                     Height="30"
                     Margin="20,0,0,0"

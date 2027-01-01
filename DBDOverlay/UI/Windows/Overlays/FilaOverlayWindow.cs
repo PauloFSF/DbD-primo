@@ -74,7 +74,7 @@ namespace DBDOverlay.UI.Windows.Overlays
         public void PintarAgora()
         {
             var pasta = StreakController.Instance.PastaRetratos;
-            Pintar(FilaController.Instance.Fila, k => Killers.ProcurarRetrato(pasta, k));
+            Pintar(FilaController.Instance.Fila, k => Survivors.ProcurarRetratoDe(pasta, k)); // 3h-11 etapa 3
         }
 
         // Tambem usado pelo modo de teste (mesma janela, sem mostrar)
@@ -148,7 +148,7 @@ namespace DBDOverlay.UI.Windows.Overlays
     // A barra em si (sem janela). Ordem da fila; os que nao cabem em LarguraMaxima viram uma pilula "+N" no fim.
     public class BarraFila : StackPanel
     {
-        public const int LarguraMaxima = 1180, Altura = 46, AlturaFila = 38, Vao = 11; // 3h-7b: px de 1080p (folha da Maria)
+        public const int LarguraMaxima = 1180, Altura = 46, AlturaFila = 38, Vao = 11; // 3h-7b: px de 1080p (folha do design)
         public const double NomePx = 17, NumeroPx = 18, NumeroFilaPx = 22, TotalPx = 13, RetratoPx = 35, Borda = 3;
 
         public int NaFila { get; }
@@ -169,7 +169,7 @@ namespace DBDOverlay.UI.Windows.Overlays
             VerticalAlignment = VerticalAlignment.Bottom;
             MinHeight = Altura; // 3h-10a (L2#2): so com a pilula "N na fila" (38) o Viewbox esticava a barra a 46 (21% maior)
             NaFila = fila.NaFila;
-            PilulaFila = Pilula(sangue, Linha(Texto(NaFila.ToString(), NumeroFilaPx, FontWeights.Bold, numero), Texto(" na fila", TotalPx, FontWeights.Normal, texto2)), altura: AlturaFila, espessura: 2);
+            PilulaFila = Pilula(sangue, Linha(Texto(NaFila.ToString(), NumeroFilaPx, FontWeights.Bold, numero), Texto(" na fila", TotalPx, FontWeights.Normal, texto2)), altura: Altura, espessura: 2); // 3h-11 (item 7): mesma altura das pilulas dos killers (era AlturaFila, 38)
             Children.Add(PilulaFila);
             double usado = Largura(PilulaFila);
 

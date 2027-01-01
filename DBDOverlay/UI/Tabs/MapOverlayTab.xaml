@@ -23,17 +23,17 @@
 
             <TextBlock Grid.Row="0" 
                        Text="Mapa na tela"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <TextBlock Grid.Row="1" 
                        Text="Modo automático"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <custom:CustomToggleButton x:Name="OpenCloseToggleButton"
                           Grid.Row="0"
                           Grid.Column="1"
                           HorizontalAlignment="Center"
-                          Style="{StaticResource ToggleButtonStyle}"
+                          Style="{DynamicResource ToggleButtonStyle}"
                           Checked="OpenClose_Checked"
                           Unchecked="OpenClose_Unchecked"/>
 
@@ -41,26 +41,26 @@
                                 Grid.Row="1"
                                 Grid.Column="1"
                                 HorizontalAlignment="Center"
-                                Style="{StaticResource ToggleButtonStyle}"
+                                Style="{DynamicResource ToggleButtonStyle}"
                                 Checked="AutoMode_Checked"
                                 Unchecked="AutoMode_Unchecked"/>
 
             <TextBlock Grid.Row="2"
                        Text="Grade numérica"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <custom:CustomToggleButton x:Name="GradeToggleButton"
                                 Grid.Row="2"
                                 Grid.Column="1"
                                 HorizontalAlignment="Center"
-                                Style="{StaticResource ToggleButtonStyle}"
+                                Style="{DynamicResource ToggleButtonStyle}"
                                 Checked="Grade_Checked"
                                 Unchecked="Grade_Unchecked"/>
         </Grid>
 
         <TextBlock Text="Ajustes do mapa"
-                   Foreground="{StaticResource CfgTextoBrush}"
-                   FontSize="20" FontFamily="{StaticResource CfgFonteTitulo}" FontWeight="Bold"
+                   Foreground="{DynamicResource CfgTextoBrush}"
+                   FontSize="20" FontFamily="{DynamicResource CfgFonteTitulo}" FontWeight="Bold"
                    HorizontalAlignment="Left"
                    VerticalAlignment="Center"
                    Margin="0,20,0,10"/>
@@ -80,33 +80,33 @@
             <TextBlock Grid.Row="0" 
                        Text="Mover / redimensionar"
                        FontSize="16"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <TextBlock Grid.Row="1" 
                        Text="Acertar proporção"
                        FontSize="16"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <TextBlock Grid.Row="2" 
                        Text="Restaurar"
                        FontSize="16"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <TextBlock Grid.Row="3" 
                        Text="Opacidade"
                        FontSize="16"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <custom:CustomToggleButton x:Name="ReToggleButton"
                             Grid.Column="1"
                             Grid.Row="0"
                             IsChecked="False"
                             HorizontalAlignment="Center"
-                            Style="{StaticResource ToggleButtonStyle}"
+                            Style="{DynamicResource ToggleButtonStyle}"
                             Checked="Re_Checked"
                             Unchecked="Re_Unchecked">
                 <custom:CustomToggleButton.ToolTip>
-                    <ToolTip Style="{StaticResource ToolTipStyle}">
+                    <ToolTip Style="{DynamicResource ToolTipStyle}">
                         <StackPanel>
                             <TextBlock FontWeight="Bold" 
                                        Style="{DynamicResource ToolTipTextBlockStyle}">
@@ -135,7 +135,7 @@
                         VerticalAlignment="Center"
                         Width="30"
                         Height="30"
-                        Style="{StaticResource ButtonStyle}" 
+                        Style="{DynamicResource ButtonStyle}" 
                         Click="AlignH_Click">
                     <Button.Content>
                         <Image x:Name="AlignHButtonImage" 
@@ -148,7 +148,7 @@
                         VerticalAlignment="Center"
                         Width="30"
                         Height="30"
-                        Style="{StaticResource ButtonStyle}" 
+                        Style="{DynamicResource ButtonStyle}" 
                         Click="AlignV_Click">
                     <Button.Content>
                         <Image x:Name="AlignVButtonImage" 
@@ -163,27 +163,27 @@
                         Orientation="Horizontal"
                         HorizontalAlignment="Center">
                 <Button x:Name="ResetPositionButton"
-                        Style="{StaticResource ButtonStyle}"
+                        Style="{DynamicResource ButtonStyle}"
                         Content="Posição"
                         FontSize="14"
-                        Foreground="{StaticResource CfgTextoBrush}"
+                        Foreground="{DynamicResource CfgTintaBotaoBrush}"
                         Width="60"
                         Height="30"
                         Click="ResetPosition_Click"/>
                 <Button x:Name="ResetSizeButton"
-                        Style="{StaticResource ButtonStyle}"
+                        Style="{DynamicResource ButtonStyle}"
                         Content="Tamanho"
                         FontSize="14"
-                        Foreground="{StaticResource CfgTextoBrush}"
+                        Foreground="{DynamicResource CfgTintaBotaoBrush}"
                         Width="60"
                         Height="30"
                         Margin="20,0,20,0"
                         Click="ResetSize_Click"/>
                 <Button x:Name="ResetAllButton"
-                        Style="{StaticResource ButtonStyle}"
+                        Style="{DynamicResource ButtonStyle}"
                         Content="Tudo"
                         FontSize="14"
-                        Foreground="{StaticResource CfgTextoBrush}"
+                        Foreground="{DynamicResource CfgTintaBotaoBrush}"
                         Width="60"
                         Height="30"
                         Click="ResetAll_Click"/>
@@ -200,7 +200,7 @@
                         ValueChanged="Slider_ValueChanged" 
                         Maximum="100"
                         IsSnapToTickEnabled="True"
-                        Style="{StaticResource Horizontal_Slider}"/>
+                        Style="{DynamicResource Horizontal_Slider}"/>
                 <TextBox x:Name="OpacityTextBox" 
                          Text="{Binding ElementName=OpacitySlider, 
                                         Path=Value, 
@@ -211,9 +211,9 @@
                          Margin="10,0,0,3"
                          FontSize="20"
                          TextAlignment="Center"
-                         Style="{StaticResource TextBoxInputStyle}"/>
+                         Style="{DynamicResource TextBoxInputStyle}"/>
                 <Label Content="%"
-                       Foreground="{StaticResource CfgTextoBrush}"
+                       Foreground="{DynamicResource CfgTextoBrush}"
                        FontSize="20"
                        Margin="0,0,0,3"  
                        VerticalAlignment="Center"/>

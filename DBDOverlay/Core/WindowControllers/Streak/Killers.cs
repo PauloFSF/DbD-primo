@@ -8,7 +8,7 @@ using System.Text;
 namespace DBDOverlay.Core.WindowControllers.Streak
 {
     // Lista dos killers pro retrato (etapa 3f). Gerada de pesquisas\dbd-retratos-killers\killers.csv
-    // pelo tmp\scripts_3f\gerar_killers_cs.py. Os 45 retratos vem na pasta Retratos (copiada ao lado do exe no build, creditos em
+    // por script (fora do repositorio). Os 45 retratos vem na pasta Retratos (copiada ao lado do exe no build, creditos em
     // Retratos\CREDITOS_RETRATOS.md); o retrato e lido dessa pasta
     // (ao lado do exe, ou a que o usuario escolher). Os nomes em PORTUGUES ainda precisam de conferencia na tela do jogo.
     public sealed class Killer

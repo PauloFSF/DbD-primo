@@ -42,8 +42,9 @@ namespace DBDOverlay.Core.WindowControllers.Fila
         // Adiciona o killer com a quantidade; se ele ja esta na fila, soma no total. Quantidade 1 a 99999; killer desconhecido nao entra
         public bool Adicionar(string slug, int quantidade)
         {
-            var k = Killers.PorSlug(slug);
+            var k = Survivors.PersonagemPorSlug(slug); // 3h-11 etapa 3: survivor tambem entra
             if (k == null || quantidade < 1 || quantidade > Maximo) return false;
+            if ((long)NaFila + quantidade > Maximo) return false; // 3h-11 etapa 2 (N7): o "N na fila" (a fila inteira) tambem para em 99999
             var p = De(k.Slug);
             if (p == null) { itens.Add(new PedidoFila(k, quantidade, 0)); return true; }
             if (p.Total + quantidade > Maximo) return false;
@@ -59,6 +60,7 @@ namespace DBDOverlay.Core.WindowControllers.Fila
             if (!Numero(total, out int t) || t < 1 || t > Maximo) return "Total: use um número inteiro de 1 a 99999.";
             if (!Numero(feitos, out int f) || f > Maximo) return "Feitos: use um número inteiro de 0 a 99999.";
             if (f > t) return "Feitos não pode passar do total.";
+            if ((long)NaFila - p.Faltam + (t - f) > Maximo) return "A fila inteira passaria de 99999."; // 3h-11 etapa 2 (N7)
             p.Total = t; p.Feitos = f;
             return null;
         }
@@ -103,7 +105,7 @@ namespace DBDOverlay.Core.WindowControllers.Fila
                     if (p.Length != 2) continue;
                     var n = p[1].Split('/');
                     if (n.Length != 2 || !Numero(n[0], out int feitos) || !Numero(n[1], out int total)) continue;
-                    var k = Killers.PorSlug(p[0].Trim());
+                    var k = Survivors.PersonagemPorSlug(p[0].Trim());
                     if (k == null || total < 1 || total > Maximo || f.De(k.Slug) != null) continue;
                     f.itens.Add(new PedidoFila(k, total, Math.Min(feitos, total)));
                 }

@@ -145,7 +145,7 @@ namespace DBDOverlay.Core.Utils
             var valor = new TextBlock { Foreground = Claro, FontSize = 14, Width = 48, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             var sl = new Slider { Minimum = Min, Maximum = Max, TickFrequency = 5, IsSnapToTickEnabled = true, Width = 220, VerticalAlignment = VerticalAlignment.Center,
                 Value = Porcento(overlay), Name = "Escala" + overlay.Substring(0, 1).ToUpperInvariant() + overlay.Substring(1) + "Slider" };
-            if (Application.Current.TryFindResource("SliderStyle") is Style st && st.TargetType.IsAssignableFrom(typeof(Slider))) sl.Style = st;
+            if (Application.Current.TryFindResource("SliderStyle") is Style st && st.TargetType.IsAssignableFrom(typeof(Slider))) sl.SetResourceReference(FrameworkElement.StyleProperty, "SliderStyle"); /* tema */
             valor.Text = $"{sl.Value:0}%";
             sl.ValueChanged += (s, e) => { valor.Text = $"{sl.Value:0}%"; Definir(overlay, (int)Math.Round(sl.Value)); };
             sp.Children.Add(sl); sp.Children.Add(valor);
@@ -153,19 +153,15 @@ namespace DBDOverlay.Core.Utils
             return sp;
         }
 
-        public static FrameworkElement ControleOcultar()
+        // 3h-11 etapa 2 (N2): o interruptor mora no SettingsTab.xaml, no bloco dos outros interruptores (era um CheckBox branco solto
+        // no topo); aqui so liga ele a chave. Texto provisorio (3h-9c item 4c), a revisao e de quem cuida do design
+        public const string DicaOcultar = "Esconde os overlays na sua tela. As imagens do OBS continuam sendo gravadas, então a live continua mostrando. O overlay com \"Mover\" ligado aparece, pra você posicionar. O mapa não vai pro OBS, então ele continua na sua tela.";
+        public static void LigarOcultar(System.Windows.Controls.Primitives.ToggleButton cb)
         {
-            var cb = new CheckBox
-            {
-                // 3h-9c (item 4c): texto provisorio, mais facil de achar (a revisao do texto e de quem cuida do design)
-                Content = "Só no OBS: some da minha tela, a live continua mostrando", Foreground = Claro, FontSize = 14, Margin = new Thickness(10, 8, 10, 8),
-                IsChecked = Oculto, Name = "OcultarNaMinhaTelaCheckBox",
-                ToolTip = "Esconde os overlays na sua tela. As imagens do OBS continuam sendo gravadas, então a live continua mostrando. O overlay com \"Mover\" ligado aparece, pra você posicionar. O mapa não vai pro OBS, então ele continua na sua tela.",
-            };
+            cb.IsChecked = Oculto;
             cb.Checked += (s, e) => { if (!Oculto) DefinirOculto(true); };
             cb.Unchecked += (s, e) => { if (Oculto) DefinirOculto(false); };
             OcultarMudou += () => cb.IsChecked = Oculto; // 3h-10b: a mesma chave tambem mora na aba Streak; uma muda a outra
-            return cb;
         }
 
         public static FrameworkElement ControleNomeStreak()

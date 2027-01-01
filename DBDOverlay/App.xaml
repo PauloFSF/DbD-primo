@@ -21,6 +21,7 @@
                 <ResourceDictionary Source="UI/Styles/TextBoxStyle.xaml"/>
                 <ResourceDictionary Source="UI/Styles/ToggleButtonStyle.xaml"/>
                 <ResourceDictionary Source="UI/Styles/ToolTipStyle.xaml"/>
+                <ResourceDictionary Source="UI/Styles/Temas/ClassicoExtra.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

@@ -63,6 +63,8 @@ namespace DBDOverlay.UI.Tabs
             TamanhoTextBlock.Text = $"{TamanhoSlider.Value:0}%";
             TextoSlider.Value = PartesCartao.Limitar(s.StreakTextoTamanho); TextoTextBlock.Text = $"{TextoSlider.Value:0}%"; // 3h-9b
             FotoSlider.Value = PartesCartao.Limitar(s.StreakFotoTamanho); FotoTextBlock.Text = $"{FotoSlider.Value:0}%";
+            BestTextBox.Text = PartesCartao.TextoBest(s.StreakTextoBest); // 3h-11 etapa 2
+            BestSlider.Value = PartesCartao.Limitar(s.StreakBestTamanho); BestTamanhoTextBlock.Text = $"{BestSlider.Value:0}%";
             MontarCoresPB();
             // o combo escondido so espelha a configuracao (os testes 3f/3g leem a lista); quem escolhe e a grade
             KillerComboBox.ItemsSource = new[] { "-Nenhum-" }.Concat(Killers.Todos.Select(k => k.NaLista)).ToList();
@@ -103,6 +105,50 @@ namespace DBDOverlay.UI.Tabs
         private readonly List<Button> filaKillers = new List<Button>();
         public string FilaEscolhido { get; private set; } = string.Empty; // slug; vazio = nenhum
         public IReadOnlyList<Button> FilaKillers => filaKillers; // o teste le
+        // 3h-11 etapa 3: os cartoes de survivor das duas grades, em listas proprias (as dos killers nao mudam)
+        private readonly List<Button> filaSurvivors = new List<Button>(), cartoesSurvivors = new List<Button>();
+        public IReadOnlyList<Button> FilaSurvivors => filaSurvivors;
+        public IReadOnlyList<Button> CartoesSurvivors => cartoesSurvivors;
+        public bool GradeEmSurvivors { get; private set; }
+        public bool FilaEmSurvivors { get; private set; }
+        private string dicaEscolhido; // a dica do XAML do KillerEscolhidoTextBlock (3h-11 etapa 3 parte 4)
+        public string MarcadoSurvivor => cartoesSurvivors.Where(b => b.BorderBrush == MarcaBrush).Select(b => (string)b.Tag).FirstOrDefault();
+        public int CartoesSurvivorsMarcados => cartoesSurvivors.Count(b => b.BorderBrush == MarcaBrush);
+        public int CartoesSurvivorsVisiveis => cartoesSurvivors.Count(b => b.Visibility == Visibility.Visible);
+
+        private void GradeModo_Click(object sender, RoutedEventArgs e) => MostrarSurvivorsNaGrade(sender == GradeModoSurvivors);
+        private void FilaModo_Click(object sender, RoutedEventArgs e) => MostrarSurvivorsNaFila(sender == FilaModoSurvivors);
+
+        public void MostrarSurvivorsNaGrade(bool sim)
+        {
+            GradeEmSurvivors = sim;
+            GradePanel.Visibility = sim ? Visibility.Collapsed : Visibility.Visible;
+            GradeSurvivorsPanel.Visibility = sim ? Visibility.Visible : Visibility.Collapsed;
+            BuscaDicaTextBlock.Text = sim ? "Buscar survivor" : "Buscar killer";
+            GradeTituloTextBlock.Text = sim ? "Survivor" : "Killer"; // 3h-11 etapa 3 parte 4
+            MarcarModo(GradeModoKillers, GradeModoSurvivors, sim);
+            Buscar(); MarcarGrade();
+        }
+
+        public void MostrarSurvivorsNaFila(bool sim)
+        {
+            FilaEmSurvivors = sim;
+            FilaKillersPanel.Visibility = sim ? Visibility.Collapsed : Visibility.Visible;
+            FilaSurvivorsPanel.Visibility = sim ? Visibility.Visible : Visibility.Collapsed;
+            FilaBuscaDicaTextBlock.Text = sim ? "Buscar survivor pra fila" : "Buscar killer pra fila";
+            MarcarModo(FilaModoKillers, FilaModoSurvivors, sim);
+            BuscarNaFila(false); MarcarFila();
+        }
+
+        private static void MarcarModo(Button killers, Button survivors, bool emSurvivors)
+        {
+            foreach (var (b, ativo) in new[] { (killers, !emSurvivors), (survivors, emSurvivors) })
+            {
+                b.BorderBrush = ativo ? MarcaBrush : SemMarcaBrush;
+                b.Background = PaletaBR.Pincel(ativo ? PaletaBR.PainelCima : PaletaBR.PainelBaixo);
+                if (b.Content is TextBlock t) t.Foreground = PaletaBR.Pincel(ativo ? PaletaBR.Osso : PaletaBR.Rotulo);
+            }
+        }
 
         // 3h-10c: o "Nome do streak" e o "Tamanho da fila de pedidos" vinham soltos no topo da aba, com o visual da v1.1.
         // Os controles sao os mesmos (mesmos eventos e chaves, de EscalaOverlay); so mudam de lugar e de estilo.
@@ -110,14 +156,14 @@ namespace DBDOverlay.UI.Tabs
         {
             var nome = (StackPanel)Core.Utils.EscalaOverlay.ControleNomeStreak();
             var caixa = nome.Children.OfType<TextBox>().First(); nome.Children.Clear();
-            caixa.Style = (Style)FindResource("TextBoxInputStyle"); caixa.Height = 30; caixa.Width = 160; caixa.VerticalContentAlignment = VerticalAlignment.Center;
+            caixa.SetResourceReference(FrameworkElement.StyleProperty, "TextBoxInputStyle"); /* tema */ caixa.Height = 30; caixa.Width = 160; caixa.VerticalContentAlignment = VerticalAlignment.Center;
             var cartaoStreak = LinhaDoCartao(AbertoToggleButton, out var iStreak);
             cartaoStreak.Children.Insert(iStreak + 3, LinhaCfg("Nome do streak", "ex.: 4K; vazio = some", caixa)); // depois de "Mostrar o streak"
 
             var fila = (StackPanel)Core.Utils.EscalaOverlay.Controle(Core.Utils.EscalaOverlay.Fila, "Tamanho da fila de pedidos");
             var sl = fila.Children.OfType<Slider>().First(); var valor = fila.Children.OfType<TextBlock>().Last(); fila.Children.Clear();
-            sl.Style = (Style)FindResource("Horizontal_Slider"); sl.Width = 170;
-            valor.TextAlignment = TextAlignment.Right; valor.Foreground = (Brush)FindResource("CfgTextoBrush");
+            sl.SetResourceReference(FrameworkElement.StyleProperty, "Horizontal_Slider"); sl.Width = 170;
+            valor.TextAlignment = TextAlignment.Right; valor.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "CfgTextoBrush");
             var cartaoFila = LinhaDoCartao(FilaBarraToggleButton, out var iFila);
             var linha = LinhaCfg("Tamanho da barra da fila", "100% = como sempre foi", sl, valor);
             linha.Tag = fila.Tag; // "escala:fila", como antes
@@ -141,10 +187,10 @@ namespace DBDOverlay.UI.Tabs
             DockPanel.SetDock(direita, Dock.Right);
             foreach (var c in controles) { c.VerticalAlignment = VerticalAlignment.Center; direita.Children.Add(c); }
             var esquerda = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            esquerda.Children.Add(new TextBlock { Text = titulo, Style = (Style)FindResource("CfgRotuloStyle") });
-            esquerda.Children.Add(new TextBlock { Text = descricao, Style = (Style)FindResource("CfgDescricaoStyle") });
+            esquerda.Children.Add(new TextBlock { Text = titulo }.Ref(FrameworkElement.StyleProperty, "CfgRotuloStyle"));
+            esquerda.Children.Add(new TextBlock { Text = descricao }.Ref(FrameworkElement.StyleProperty, "CfgDescricaoStyle"));
             var dp = new DockPanel(); dp.Children.Add(direita); dp.Children.Add(esquerda);
-            return new Border { Style = (Style)FindResource("CfgLinhaStyle"), Child = dp };
+            return new Border { Child = dp }.Ref(FrameworkElement.StyleProperty, "CfgLinhaStyle");
         }
 
         // 3h-10d: a mesma grade de retratos do cartao Killer (CriarCartao), na mesma ordem e sem o "Sem killer";
@@ -160,28 +206,38 @@ namespace DBDOverlay.UI.Tabs
                 b.Name = "FilaKiller";
                 filaKillers.Add(b); FilaKillersPanel.Children.Add(b);
             }
+            FilaSurvivorsPanel.Children.Clear(); filaSurvivors.Clear();
+            foreach (var s in Survivors.Todos)
+            {
+                var b = CriarCartao(s.Slug, s.NomeExibido, Survivors.ProcurarRetrato(pasta, s), s.NomeEn, (o, e) => EscolherNaFila((string)((Button)o).Tag));
+                b.Name = "FilaSurvivor"; b.ToolTip = s.NomeEn;
+                filaSurvivors.Add(b); FilaSurvivorsPanel.Children.Add(b);
+            }
+            MarcarModo(FilaModoKillers, FilaModoSurvivors, FilaEmSurvivors);
             BuscarNaFila(false);
             MarcarFila();
         }
 
         public void EscolherNaFila(string slug)
         {
-            FilaEscolhido = Killers.PorSlug(slug) == null ? string.Empty : slug;
+            FilaEscolhido = Survivors.PersonagemPorSlug(slug) == null ? string.Empty : slug; // 3h-11 etapa 3: survivor tambem
+            FilaController.EscolhidoNaFila = FilaEscolhido; // 3h-11 (item 1): o atalho da fila usa quando o killer do streak nao esta nela
             MarcarFila();
         }
 
         private void MarcarFila()
         {
             Button marcado = null;
-            foreach (var b in filaKillers)
+            foreach (var b in filaKillers.Concat(filaSurvivors))
             {
                 bool sim = (string)b.Tag == FilaEscolhido;
                 b.BorderBrush = sim ? MarcaBrush : SemMarcaBrush;
                 if (sim) marcado = b;
             }
-            RolarAte(FilaKillersScroll, FilaKillersPanel, marcado);
-            var k = Killers.PorSlug(FilaEscolhido);
-            FilaEscolhidoTextBlock.Text = k == null ? "Killer da fila: nenhum (escolha na lista)" : $"Killer da fila: {k.NomeExibido}";
+            RolarAte(FilaKillersScroll, FilaEmSurvivors ? FilaSurvivorsPanel : FilaKillersPanel, marcado);
+            var k = Survivors.PersonagemPorSlug(FilaEscolhido);
+            FilaEscolhidoTextBlock.Text = k == null ? "Killer da fila: nenhum (escolha na lista)"
+                : Survivors.Eh(k) ? $"Survivor da fila: {k.NomeExibido}" : $"Killer da fila: {k.NomeExibido}";
         }
 
         // Filtra pelo nome (PT ou EN, sem acento); sobrou um so, ele ja fica escolhido (quem digita "nurse" nao precisa clicar)
@@ -189,11 +245,11 @@ namespace DBDOverlay.UI.Tabs
         {
             var texto = FilaBuscaTextBox.Text;
             var vistos = new List<Button>();
-            foreach (var b in filaKillers)
+            foreach (var b in filaKillers.Concat(filaSurvivors))
             {
-                bool ve = Combina(texto, Killers.PorSlug((string)b.Tag));
+                bool ve = Combina(texto, Survivors.PersonagemPorSlug((string)b.Tag));
                 b.Visibility = ve ? Visibility.Visible : Visibility.Collapsed;
-                if (ve) vistos.Add(b);
+                if (ve && filaSurvivors.Contains(b) == FilaEmSurvivors) vistos.Add(b); // 3h-11 etapa 3: so conta o lado que aparece
             }
             FilaBuscaDicaTextBlock.Visibility = texto.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             if (escolherSeUm && vistos.Count == 1) EscolherNaFila((string)vistos[0].Tag);
@@ -240,6 +296,18 @@ namespace DBDOverlay.UI.Tabs
             cartoes.Clear();
             Adicionar(string.Empty, "Sem killer", null, "Sem killer");
             foreach (var k in Killers.Todos) Adicionar(k.Slug, k.NomeExibido, Killers.ProcurarRetrato(pasta, k), Killers.NomesEmIngles ? k.NomePt : k.NomeEn);
+            // 3h-11 etapa 3: a grade dos survivors (o clique so troca a foto do cartao)
+            GradeSurvivorsPanel.Children.Clear(); cartoesSurvivors.Clear();
+            void Surv(string slug, string nome, string arquivo)
+            {
+                var b = CriarCartao(slug, nome, arquivo, nome, (o, e) => StreakController.Instance.EscolherSurvivor((string)((Button)o).Tag));
+                b.ToolTip = slug.Length == 0 ? "Sem survivor: a foto volta a ser a do killer" : nome + " (só a foto; o streak e o BEST são os do killer)";
+                cartoesSurvivors.Add(b); GradeSurvivorsPanel.Children.Add(b);
+            }
+            Surv(string.Empty, "Sem survivor", null);
+            foreach (var s in Survivors.Todos) Surv(s.Slug, s.NomeExibido, Survivors.ProcurarRetrato(pasta, s));
+            if (StreakController.Instance.Survivor != null && !GradeEmSurvivors) { GradeEmSurvivors = true; GradePanel.Visibility = Visibility.Collapsed; GradeSurvivorsPanel.Visibility = Visibility.Visible; BuscaDicaTextBlock.Text = "Buscar survivor"; GradeTituloTextBlock.Text = "Survivor"; }
+            MarcarModo(GradeModoKillers, GradeModoSurvivors, GradeEmSurvivors);
             Buscar();
             MarcarGrade();
         }
@@ -311,6 +379,19 @@ namespace DBDOverlay.UI.Tabs
             }
             var k = Killers.PorSlug(slug);
             KillerEscolhidoTextBlock.Text = k == null ? "Sem killer escolhido" : $"Escolhido: {k.NaLista}";
+            // 3h-11 etapa 3: a marca dos survivors segue a foto; com survivor, o texto diz de quem e a foto e de quem e o streak
+            var sv = StreakController.Instance.Survivor; var slugSv = sv?.Slug ?? string.Empty; Button marcadoSv = null;
+            foreach (var b in cartoesSurvivors)
+            {
+                bool sim = (string)b.Tag == slugSv;
+                b.BorderBrush = sim ? MarcaBrush : SemMarcaBrush;
+                if (sim) marcadoSv = b;
+            }
+            if (sv != null) KillerEscolhidoTextBlock.Text = $"Foto: {sv.NomeEn} · streak de {(k == null ? "nenhum killer" : k.NomeExibido)}";
+            // 3h-11 etapa 3 parte 4: a linha so tem a largura entre os botoes e a busca; o texto inteiro fica na dica (o corte com "..." so quando nao cabe)
+            if (dicaEscolhido == null) dicaEscolhido = KillerEscolhidoTextBlock.ToolTip as string ?? string.Empty;
+            KillerEscolhidoTextBlock.ToolTip = KillerEscolhidoTextBlock.Text + "\n" + dicaEscolhido;
+            if (GradeEmSurvivors) { RolarAte(GradeScroll, GradeSurvivorsPanel, marcadoSv); return; }
             RolarAte(GradeScroll, GradePanel, marcado);
         }
 
@@ -344,8 +425,15 @@ namespace DBDOverlay.UI.Tabs
                 bool ve = slug.Length == 0 ? Killers.Slug(texto).Length == 0 : Combina(texto, Killers.PorSlug(slug));
                 b.Visibility = ve ? Visibility.Visible : Visibility.Collapsed;
             }
+            foreach (var b in cartoesSurvivors) // 3h-11 etapa 3
+            {
+                var slug = (string)b.Tag;
+                bool ve = slug.Length == 0 ? Killers.Slug(texto).Length == 0 : Combina(texto, Survivors.PorSlug(slug));
+                b.Visibility = ve ? Visibility.Visible : Visibility.Collapsed;
+            }
             BuscaDicaTextBlock.Visibility = texto.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-            BuscaVaziaTextBlock.Visibility = CartoesVisiveis == 0 ? Visibility.Visible : Visibility.Collapsed;
+            BuscaVaziaTextBlock.Text = GradeEmSurvivors ? "Nenhum survivor com esse nome" : "Nenhum killer com esse nome"; // 3h-11 etapa 4
+            BuscaVaziaTextBlock.Visibility = (GradeEmSurvivors ? CartoesSurvivorsVisiveis : CartoesVisiveis) == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void Busca_TextChanged(object sender, TextChangedEventArgs e) { if (GradePanel != null) Buscar(); }
@@ -467,6 +555,44 @@ namespace DBDOverlay.UI.Tabs
         private void CorPB_Gravar(object sender, RoutedEventArgs e) => DefinirCorPB(CorPBTextBox.Text);
         private void CorPB_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) DefinirCorPB(CorPBTextBox.Text); }
 
+        // 3h-11 etapa 2 (item 3): texto da caixa do BEST (vazio = BEST) e o tamanho dele; a janela vai pro tamanho novo
+        public static void DefinirTextoBest(string texto)
+        {
+            var t = (texto ?? "").Trim();
+            var v = t.Length == 0 ? "" : PartesCartao.TextoBest(t);
+            if (Settings.Default.StreakTextoBest == v) return;
+            Settings.Default.StreakTextoBest = v;
+            Settings.Default.Save();
+            if (StreakController.OverlayCriado) StreakController.Overlay.TrocarArranjo();
+        }
+
+        public static void DefinirTamanhoBest(int porcento)
+        {
+            var p = PartesCartao.Limitar(porcento);
+            if (Settings.Default.StreakBestTamanho == p) return;
+            Settings.Default.StreakBestTamanho = p;
+            Settings.Default.Save();
+            if (StreakController.OverlayCriado) StreakController.Overlay.TrocarArranjo();
+        }
+
+        private void GravarBest(string texto) { DefinirTextoBest(texto); BestTextBox.Text = PartesCartao.TextoBest(Settings.Default.StreakTextoBest); }
+        private void BestPadrao_Click(object sender, RoutedEventArgs e) => GravarBest("");
+        // 3h-11 etapa 2 (N1): a caixa para em 12 LETRAS (o MaxLength conta unidades UTF-16: 6 emojis ja enchiam 12)
+        private void Best_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            var els = PartesCartao.Elementos(BestTextBox.Text);
+            if (els.Count <= PartesCartao.MaxTextoBest) return;
+            BestTextBox.Text = string.Concat(els.Take(PartesCartao.MaxTextoBest)); BestTextBox.CaretIndex = BestTextBox.Text.Length;
+        }
+        private void Best_Gravar(object sender, RoutedEventArgs e) => GravarBest(BestTextBox.Text);
+        private void Best_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) GravarBest(BestTextBox.Text); }
+        private void BestTamanho_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (BestTamanhoTextBlock != null) BestTamanhoTextBlock.Text = $"{BestSlider.Value:0}%";
+            if (carregando) return;
+            DefinirTamanhoBest((int)Math.Round(BestSlider.Value));
+        }
+
         // 3h-4a: WR do killer escolhido; so digitos. Vazio apaga (a etiqueta WR some do Compacto)
         private void WR_PreviewTextInput(object sender, TextCompositionEventArgs e) => e.Handled = !e.Text.All(char.IsDigit);
 
@@ -585,21 +711,20 @@ namespace DBDOverlay.UI.Tabs
                     var g = new Grid { Height = 36, Tag = p.Slug };
                     // 3h-10a (item 6): colunas - feitos + / total
                     foreach (var w in new[] { 34, 150, 28, 58, 28, 14, 58, 84, 36 }) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(w) });
-                    var arquivo = Killers.ProcurarRetrato(pasta, p.Killer);
+                    var arquivo = Survivors.ProcurarRetratoDe(pasta, p.Killer); // 3h-11 etapa 3
                     var img = arquivo == null ? null : StreakOverlayWindow.Carregar(arquivo);
                     if (img != null) Coluna(g, 0, new Image { Source = img, Width = 28, Height = 28, Stretch = Stretch.Uniform });
-                    Coluna(g, 1, new TextBlock { FontSize = 14, Foreground = (Brush)FindResource("CfgTextoBrush"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = p.Killer.NaLista });
+                    Coluna(g, 1, new TextBlock { FontSize = 14, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = p.Killer.NaLista }.Ref(System.Windows.Documents.TextElement.ForegroundProperty, "CfgTextoBrush"));
                     var feitos = CampoFila(p.Slug, "feitos");
                     var total = CampoFila(p.Slug, "total");
                     feitos.Tag = total; total.Tag = feitos;
                     Coluna(g, 2, BotaoFila("−", p.Slug, "Tirar 1 dos jogos feitos", s => FilaController.Instance.Menos(s)));
                     Coluna(g, 3, feitos);
                     Coluna(g, 4, BotaoFila("+", p.Slug, "Somar 1 nos jogos feitos", s => FilaController.Instance.Mais(s)));
-                    Coluna(g, 5, new TextBlock { Text = "/", FontSize = 14, Foreground = (Brush)FindResource("CfgTexto2Brush"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
+                    Coluna(g, 5, new TextBlock { Text = "/", FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }.Ref(System.Windows.Documents.TextElement.ForegroundProperty, "CfgTexto2Brush"));
                     Coluna(g, 6, total);
                     Coluna(g, 7, new TextBlock { FontSize = 12, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
-                    var remover = new Button { Content = "×", Tag = p.Slug, Width = 30, Height = 28, FontSize = 14, Foreground = (Brush)FindResource("CfgTextoBrush"),
-                        Style = (Style)FindResource("ButtonStyle"), ToolTip = "Tirar da fila" };
+                    var remover = new Button { Content = "×", Tag = p.Slug, Width = 30, Height = 28, FontSize = 14, ToolTip = "Tirar da fila" }.Ref(FrameworkElement.StyleProperty, "ButtonStyle").Ref(System.Windows.Documents.TextElement.ForegroundProperty, "CfgTintaBotaoBrush");
                     remover.Click += (o, e) => FilaController.Instance.Remover((string)((Button)o).Tag);
                     Coluna(g, 8, remover);
                     FilaLista.Children.Add(g);
@@ -608,8 +733,12 @@ namespace DBDOverlay.UI.Tabs
                 }
             }
             FilaVaziaTextBlock.Visibility = c.Fila.Itens.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            FilaResumoTextBlock.Text = $"{c.Fila.NaFila} na fila · {c.Fila.Itens.Count} killer(s) · {c.Fila.Itens.Count(x => x.Concluido)} concluído(s)";
+            FilaResumoTextBlock.Text = Resumo(c.Fila.NaFila, c.Fila.Itens.Count(x => !Survivors.Eh(Survivors.PorSlug(x.Slug))), c.Fila.Itens.Count(x => Survivors.Eh(Survivors.PorSlug(x.Slug))), c.Fila.Itens.Count(x => x.Concluido));
         }
+
+        // 3h-11 etapa 4: survivor nao conta como killer. Sem survivor o texto e o de antes; o killer some so quando ha survivor e nenhum killer
+        public static string Resumo(int naFila, int killers, int survivors, int concluidos) =>
+            $"{naFila} na fila · " + (killers > 0 || survivors == 0 ? $"{killers} killer(s) · " : "") + (survivors > 0 ? $"{survivors} survivor(s) · " : "") + $"{concluidos} concluído(s)";
 
         // 3h-10c (L2#3): o que muda com o pedido (nome no idioma, numeros, + e - apagados no limite, faltam / concluido).
         // Campo com texto digitado e ainda nao gravado fica como esta (grava quando perde o foco ou no Enter)
@@ -619,7 +748,7 @@ namespace DBDOverlay.UI.Tabs
             Col(1).Text = p.Killer.NomeExibido;
             var st = Col(7);
             st.Text = p.Concluido ? "✓ concluído" : $"faltam {p.Faltam}";
-            st.Foreground = p.Concluido ? MarcaBrush : (Brush)FindResource("CfgTexto2Brush");
+            if (p.Concluido) st.Foreground = MarcaBrush; else st.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "CfgTexto2Brush");
             foreach (var b in g.Children.OfType<Button>())
                 if (b.Name == "Fila_menos") b.IsEnabled = p.Feitos > 0; else if (b.Name == "Fila_mais") b.IsEnabled = p.Feitos < p.Total;
             foreach (var tb in g.Children.OfType<TextBox>())
@@ -637,7 +766,7 @@ namespace DBDOverlay.UI.Tabs
         private Button BotaoFila(string texto, string slug, string dica, Func<string, bool> acao)
         {
             var b = new Button { Content = texto, Tag = slug, Name = texto == "+" ? "Fila_mais" : "Fila_menos", Width = 26, Height = 28, FontSize = 14,
-                Foreground = (Brush)FindResource("CfgTextoBrush"), Style = (Style)FindResource("ButtonStyle"), ToolTip = dica };
+                ToolTip = dica }.Ref(FrameworkElement.StyleProperty, "ButtonStyle").Ref(System.Windows.Documents.TextElement.ForegroundProperty, "CfgTintaBotaoBrush");
             b.Click += (o, e) => acao((string)((Button)o).Tag);
             return b;
         }
@@ -645,7 +774,7 @@ namespace DBDOverlay.UI.Tabs
         private TextBox CampoFila(string slug, string nome)
         {
             var tb = new TextBox { Name = "Fila_" + nome, Width = 54, Height = 28, FontSize = 14, TextAlignment = TextAlignment.Center,
-                MaxLength = 5, VerticalAlignment = VerticalAlignment.Center, Style = (Style)FindResource("TextBoxInputStyle") };
+                MaxLength = 5, VerticalAlignment = VerticalAlignment.Center }.Ref(FrameworkElement.StyleProperty, "TextBoxInputStyle");
             tb.PreviewTextInput += Digitos_PreviewTextInput;
             tb.KeyDown += (o, e) => { if (e.Key == Key.Enter) GravarLinha(slug, (TextBox)o); };
             tb.LostFocus += (o, e) => GravarLinha(slug, (TextBox)o);
@@ -676,9 +805,9 @@ namespace DBDOverlay.UI.Tabs
         {
             var slug = FilaEscolhido;
             string aviso = null;
-            if (Killers.PorSlug(slug) == null) aviso = "Escolha um killer na lista acima.";
+            if (Survivors.PersonagemPorSlug(slug) == null) aviso = "Escolha um killer na lista acima.";
             else if (!FilaPedidos.Numero(FilaQuantidadeTextBox.Text, out int q) || q < 1 || q > FilaPedidos.Maximo) aviso = "Quantidade: use um número inteiro de 1 a 99999.";
-            else if (!FilaController.Instance.Adicionar(slug, q)) aviso = "Não deu: o total passaria de 99999.";
+            else if (!FilaController.Instance.Adicionar(slug, q)) aviso = "Não deu: a fila passaria de 99999.";
             FilaAvisoTextBlock.Text = aviso ?? string.Empty;
         }
 

@@ -18,12 +18,17 @@ namespace DBDOverlay.Core.Hotkeys
         [DllImport("user32.dll")]
         public static extern bool GetKeyboardState(byte[] lpKeyState);
 
-        [DllImport("user32.dll")]
-        public static extern uint MapVirtualKey(uint uCode);
+        // 3h-11 p12: a declaracao de antes tinha so 1 parametro (MapVirtualKey(uCode)) e o tipo do mapa ia lixo
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern uint MapVirtualKeyEx(uint uCode, uint uMapType, IntPtr dwhkl);
+        private const uint MAPVK_VK_TO_CHAR = 2;
 
         [DllImport("user32.dll")]
         public static extern int ToUnicodeEx(uint wVirtKey, uint wScanCode, byte[] lpKeyState,
-            [Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pwszBuff, int cchBuff, uint wFlags, int dwhkl);
+            [Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pwszBuff, int cchBuff, uint wFlags, IntPtr dwhkl);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetKeyboardLayout(uint idThread);
 
         private readonly HotKeyWindow _window = new HotKeyWindow();
         private static KeyboardHook instance;
@@ -89,15 +94,16 @@ namespace DBDOverlay.Core.Hotkeys
 
         public char GetCharFromKey(Keys virtualKey)
         {
-            var keyboardState = new byte[256];
-            GetKeyboardState(keyboardState);
-            uint scanCode = MapVirtualKey((uint)virtualKey);
-            var stringBuilder = new StringBuilder(2);
-            var engLayout = 1033;
-            var result = ToUnicodeEx((uint)virtualKey, scanCode, keyboardState, stringBuilder, 5, 0, engLayout);
-
-            if (result != 0 && result != -1) return stringBuilder[0];
-            else return ' ';
+            // 3h-11: o layout do teclado do usuario. O 1033 de antes nao e um HKL valido (o ingles seria 0x04090409) e, num PC
+            // so com o ABNT2 (0x04160416), nem o ingles esta carregado: o ToUnicodeEx devolvia 0 e a caixa da tecla ficava vazia
+            var layout = GetKeyboardLayout(0);
+            // 3h-11 p12: MapVirtualKeyEx (VK_TO_CHAR) e nao ToUnicodeEx. O ToUnicodeEx le o acento pendente (tecla morta) que
+            // fica no estado de teclado do sistema, de qualquer programa: com um ´ pendente, o R saia "´r" e a caixa mostrava ´.
+            // A flag 4 (nao mexer no estado) nao resolve, so deixa de consumir: o acento continua entrando. O MapVirtualKeyEx
+            // nao olha esse estado nem o muda. O bit 31 marca tecla morta; a parte de baixo e o caractere
+            uint valor = MapVirtualKeyEx((uint)virtualKey, MAPVK_VK_TO_CHAR, layout);
+            char c = (char)(valor & 0xFFFF);
+            return c == '\0' ? ' ' : char.ToLowerInvariant(c);
         }
     }
 }

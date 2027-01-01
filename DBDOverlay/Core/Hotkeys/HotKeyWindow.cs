@@ -26,7 +26,8 @@ namespace DBDOverlay.Core.Hotkeys
                 var modifier = (ModifierKeys)((int)m.LParam & 0xFFFF);
                 var id = (int)m.WParam & 0xFFFF;
 
-                KeyPressedEvents.FirstOrDefault(x => x.Key.Equals(id)).Value.Invoke(this, new KeyPressedEventArgs(modifier, key));
+                // 3h-11 etapa 2 (N5): id sem atalho registrado (tecla 0, ou o jogo saiu da frente no meio) nao faz nada; antes: NullReferenceException
+                if (KeyPressedEvents.TryGetValue(id, out var acao) && acao != null) acao.Invoke(this, new KeyPressedEventArgs(modifier, key));
             }
         }
 

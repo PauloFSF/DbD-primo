@@ -10,14 +10,35 @@
              Background="Transparent">
 
     <!-- 3h-9a (item 5): a pagina rola quando nao cabe (janela no tamanho minimo) -->
-    <ScrollViewer x:Name="ConfigScroll" VerticalScrollBarVisibility="Auto" Style="{StaticResource ScrollViewerStyle}">
+    <ScrollViewer x:Name="ConfigScroll" VerticalScrollBarVisibility="Auto" Style="{DynamicResource ScrollViewerStyle}">
     <StackPanel x:Name="ConfigRaiz">
-        <TextBlock Text="Idioma do jogo"
-                   Foreground="{StaticResource CfgTextoBrush}"
-                   FontSize="20" FontFamily="{StaticResource CfgFonteTitulo}" FontWeight="Bold"
+        <!-- Bloco proprio, o primeiro da aba (o tema e do programa, nao do jogo) -->
+        <StackPanel x:Name="BlocoAparencia">
+        <TextBlock Text="Aparência do programa"
+                   Foreground="{DynamicResource CfgTextoBrush}"
+                   FontSize="20" FontFamily="{DynamicResource CfgFonteTitulo}" FontWeight="Bold"
                    HorizontalAlignment="Left"
                    VerticalAlignment="Center"
                    Margin="0,0,0,10"/>
+        <!-- 3h-11 etapa 5 parte 3: tema da JANELA do programa. Classico e o padrao. Nao muda os overlays nem as imagens do OBS -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.48*"/>
+                <ColumnDefinition Width="0.52*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="Tema do programa" Style="{DynamicResource TextBlockStyle}"
+                       ToolTip="Visual da janela do programa. Não muda os overlays nem as imagens do OBS"/>
+            <ComboBox x:Name="TemaComboBox" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left" Width="170" Margin="5"
+                      Style="{DynamicResource ComboBoxFlatStyle}" SelectionChanged="TemaComboBox_SelectionChanged"/>
+        </Grid>
+        </StackPanel>
+
+        <TextBlock Text="Idioma do jogo"
+                   Foreground="{DynamicResource CfgTextoBrush}"
+                   FontSize="20" FontFamily="{DynamicResource CfgFonteTitulo}" FontWeight="Bold"
+                   HorizontalAlignment="Left"
+                   VerticalAlignment="Center"
+                   Margin="0,10,0,10"/>
 
         <Grid>
             <Grid.ColumnDefinitions>
@@ -31,7 +52,7 @@
             <TextBlock Grid.Row="0"
                        Grid.Column="0"
                        Text="Escolher"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <ComboBox x:Name="LanguageComboBox"
                       Grid.Row="0"
@@ -40,7 +61,7 @@
                       HorizontalAlignment="Left"
                       Width="170"
                       Margin="5"
-                      Style="{StaticResource ComboBoxFlatStyle}"
+                      Style="{DynamicResource ComboBoxFlatStyle}"
                       SelectionChanged="LanguageComboBox_SelectionChanged"/>
         </Grid>
 
@@ -50,10 +71,10 @@
                 <ColumnDefinition Width="0.48*"/>
                 <ColumnDefinition Width="0.52*"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Text="Estilo do overlay" Style="{StaticResource TextBlockStyle}"
+            <TextBlock Text="Estilo do overlay" Style="{DynamicResource TextBlockStyle}"
                        ToolTip="BR: aço e osso, Oswald e Barlow Condensed. Primo: latão na noite. Vale pro cartão do killer, ganchos e timers"/>
             <ComboBox x:Name="EstiloComboBox" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left" Width="170" Margin="5"
-                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="EstiloComboBox_SelectionChanged"/>
+                      Style="{DynamicResource ComboBoxFlatStyle}" SelectionChanged="EstiloComboBox_SelectionChanged"/>
         </Grid>
 
         <!-- 3h-3b: nome do killer em TODOS os overlays (Classico, Lateral, Compacto, fila, PNG do OBS) e na grade da aba Streak. Padrao: Ingles (escolha do usuario) -->
@@ -62,15 +83,15 @@
                 <ColumnDefinition Width="0.48*"/>
                 <ColumnDefinition Width="0.52*"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Text="Nome do killer" Style="{StaticResource TextBlockStyle}"
+            <TextBlock Text="Nome do killer" Style="{DynamicResource TextBlockStyle}"
                        ToolTip="Português (A Legião) ou inglês (The Legion). Vale pra todos os overlays de uma vez: cartão, Compacto, fila e as imagens do OBS"/>
             <ComboBox x:Name="NomeKillerComboBox" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left" Width="170" Margin="5"
-                      Style="{StaticResource ComboBoxFlatStyle}" SelectionChanged="NomeKillerComboBox_SelectionChanged"/>
+                      Style="{DynamicResource ComboBoxFlatStyle}" SelectionChanged="NomeKillerComboBox_SelectionChanged"/>
         </Grid>
 
         <TextBlock Text="Atalhos de teclado"
-                   Foreground="{StaticResource CfgTextoBrush}"
-                   FontSize="20" FontFamily="{StaticResource CfgFonteTitulo}" FontWeight="Bold"
+                   Foreground="{DynamicResource CfgTextoBrush}"
+                   FontSize="20" FontFamily="{DynamicResource CfgFonteTitulo}" FontWeight="Bold"
                    HorizontalAlignment="Left"
                    VerticalAlignment="Center"
                    Margin="0,10,0,10"/>
@@ -84,29 +105,31 @@
             <Grid.RowDefinitions>
                 <RowDefinition/>
                 <RowDefinition/>
-                <!--<RowDefinition/>
-                <RowDefinition/>-->
+                <RowDefinition/>
+                <RowDefinition/>
             </Grid.RowDefinitions>
+            <!-- 3h-11 etapa 4 (N3): as duas linhas da variacao do mapa voltam a aparecer (o atalho ja era registrado com o jogo na frente) -->
 
             <TextBlock Grid.Row="0"
                        Grid.Column="0"
                        Text="Ler o mapa"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
-            <!--<TextBlock Grid.Row="1"
+            <TextBlock Grid.Row="1"
                        Grid.Column="0"
                        Text="Próxima variação do mapa"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <TextBlock Grid.Row="2"
                        Grid.Column="0"
                        Text="Variação anterior do mapa"
-                       Style="{StaticResource TextBlockStyle}"/>-->
+                       Style="{DynamicResource TextBlockStyle}"/>
 
-            <TextBlock Grid.Row="1"
+            <TextBlock x:Name="SalvarCapturasRotulo"
+                       Grid.Row="3"
                        Grid.Column="0"
                        Text="Salvar capturas"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <StackPanel Grid.Row="0"
                         Grid.Column="1"
@@ -118,11 +141,11 @@
                           HorizontalAlignment="Left"
                           Width="118"
                           Margin="5"
-                          Style="{StaticResource ComboBoxFlatStyle}"
+                          Style="{DynamicResource ComboBoxFlatStyle}"
                           SelectionChanged="ReadModifierComboBox_SelectionChanged"/>
 
                 <Label Content="+"
-                       Foreground="{StaticResource CfgTextoBrush}"
+                       Foreground="{DynamicResource CfgTextoBrush}"
                        FontSize="20"
                        Margin="0,0,0,5"  
                        VerticalAlignment="Center"/>
@@ -135,11 +158,12 @@
                          FontSize="20"
                          TextAlignment="Center"
                          PreviewKeyDown="ReadKeyTextBox_PreviewKeyDown"
-                         Style="{StaticResource TextBoxKeyStyle}"/>
+                         Style="{DynamicResource TextBoxKeyStyle}"/>
 
             </StackPanel>
 
-            <!--<StackPanel Grid.Row="1"
+            <StackPanel x:Name="VariacaoProximaPainel"
+                        Grid.Row="1"
                         Grid.Column="1"
                         Orientation="Horizontal"
                         HorizontalAlignment="Center">
@@ -151,11 +175,11 @@
                           HorizontalAlignment="Left"
                           Width="118"
                           Margin="5"
-                          Style="{StaticResource ComboBoxFlatStyle}"
+                          Style="{DynamicResource ComboBoxFlatStyle}"
                           SelectionChanged="NextModifierComboBox_SelectionChanged"/>
 
                 <Label Content="+"
-                       Foreground="{StaticResource CfgTextoBrush}"
+                       Foreground="{DynamicResource CfgTextoBrush}"
                        FontSize="20"
                        Margin="0,0,0,5"  
                        VerticalAlignment="Center"/>
@@ -168,11 +192,12 @@
                          FontSize="20"
                          TextAlignment="Center"
                          PreviewKeyDown="NextKeyTextBox_PreviewKeyDown"
-                         Style="{StaticResource TextBoxKeyStyle}"/>
+                         Style="{DynamicResource TextBoxKeyStyle}"/>
 
-            </StackPanel>-->
+            </StackPanel>
 
-            <!--<StackPanel Grid.Row="2"
+            <StackPanel x:Name="VariacaoAnteriorPainel"
+                        Grid.Row="2"
                         Grid.Column="1"
                         Orientation="Horizontal"
                         HorizontalAlignment="Center">
@@ -184,11 +209,11 @@
                           HorizontalAlignment="Left"
                           Width="118"
                           Margin="5"
-                          Style="{StaticResource ComboBoxFlatStyle}"
+                          Style="{DynamicResource ComboBoxFlatStyle}"
                           SelectionChanged="PreviousModifierComboBox_SelectionChanged"/>
 
                 <Label Content="+"
-                       Foreground="{StaticResource CfgTextoBrush}"
+                       Foreground="{DynamicResource CfgTextoBrush}"
                        FontSize="20"
                        Margin="0,0,0,5"
                        VerticalAlignment="Center"/>
@@ -201,11 +226,12 @@
                          FontSize="20"
                          TextAlignment="Center"
                          PreviewKeyDown="PreviousKeyTextBox_PreviewKeyDown"
-                         Style="{StaticResource TextBoxKeyStyle}"/>
+                         Style="{DynamicResource TextBoxKeyStyle}"/>
 
-            </StackPanel>-->
+            </StackPanel>
 
-            <StackPanel Grid.Row="1"
+            <StackPanel x:Name="SalvarCapturasPainel"
+                        Grid.Row="3"
                         Grid.Column="1"
                         Orientation="Horizontal"
                         HorizontalAlignment="Center">
@@ -217,11 +243,11 @@
                           HorizontalAlignment="Left"
                           Width="118"
                           Margin="5"
-                          Style="{StaticResource ComboBoxFlatStyle}"
+                          Style="{DynamicResource ComboBoxFlatStyle}"
                           SelectionChanged="CreateScreenshotsComboBox_SelectionChanged"/>
 
                 <Label Content="+"
-                       Foreground="{StaticResource CfgTextoBrush}"
+                       Foreground="{DynamicResource CfgTextoBrush}"
                        FontSize="20"
                        Margin="0,0,0,5"
                        VerticalAlignment="Center"/>
@@ -234,7 +260,7 @@
                          FontSize="20"
                          TextAlignment="Center"
                          PreviewKeyDown="CreateScreenshotsTextBox_PreviewKeyDown"
-                         Style="{StaticResource TextBoxKeyStyle}"/>
+                         Style="{DynamicResource TextBoxKeyStyle}"/>
 
             </StackPanel>
         </Grid>
@@ -247,17 +273,19 @@
             <Grid.RowDefinitions>
                 <RowDefinition/>
                 <RowDefinition/>
+                <RowDefinition/>
+                <RowDefinition/>
             </Grid.RowDefinitions>
 
             <TextBlock Grid.Row="0" 
                        Text="Esconder os overlays quando o jogo não estiver em foco"
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <custom:CustomToggleButton x:Name="HideOverlaysButton"
                        Grid.Row="0"
                        Grid.Column="1"
                        HorizontalAlignment="Center"
-                       Style="{StaticResource ToggleButtonStyle}"
+                       Style="{DynamicResource ToggleButtonStyle}"
                        Checked="HideOverlays_Checked"
                        Unchecked="HideOverlays_Unchecked"/>
 
@@ -265,16 +293,43 @@
             <TextBlock Grid.Row="1" Margin="0,12,0,0"
                        Text="Atalhos funcionam fora do jogo (Alt+Tab)"
                        ToolTip="Ligado, as teclas dos atalhos ficam com o Overlay Primo o tempo todo e param de funcionar nos outros programas."
-                       Style="{StaticResource TextBlockStyle}"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
 
             <custom:CustomToggleButton x:Name="AtalhosForaDoJogoButton"
                        Grid.Row="1"
                        Grid.Column="1"
                        Margin="0,12,0,0"
                        HorizontalAlignment="Center"
-                       Style="{StaticResource ToggleButtonStyle}"
+                       Style="{DynamicResource ToggleButtonStyle}"
                        Checked="AtalhosForaDoJogo_Checked"
                        Unchecked="AtalhosForaDoJogo_Unchecked"/>
+
+            <!-- 3h-11 etapa 2 (item 8): ligado de fabrica; desligado, o X fecha o app. Texto provisorio, a revisar -->
+            <TextBlock Grid.Row="2" Margin="0,12,0,0"
+                       Text="X manda pra bandeja"
+                       ToolTip="Ligado, o X esconde o menu e deixa um ícone perto do relógio; os overlays continuam na tela. Pra fechar de vez: botão direito no ícone, Sair."
+                       Style="{DynamicResource TextBlockStyle}"/>
+
+            <custom:CustomToggleButton x:Name="XBandejaButton"
+                       Grid.Row="2"
+                       Grid.Column="1"
+                       Margin="0,12,0,0"
+                       HorizontalAlignment="Center"
+                       Style="{DynamicResource ToggleButtonStyle}"
+                       Checked="XBandeja_Checked"
+                       Unchecked="XBandeja_Unchecked"/>
+
+            <!-- 3h-11 etapa 2 (N2): o "So no OBS" (era um CheckBox branco solto no topo); o nome ficou o de antes, os testes leem -->
+            <TextBlock x:Name="OcultarNaMinhaTelaRotulo" Grid.Row="3" Margin="0,12,0,0"
+                       Text="Só no OBS: some da minha tela, a live continua mostrando"
+                       Style="{DynamicResource TextBlockStyle}"/>
+
+            <custom:CustomToggleButton x:Name="OcultarNaMinhaTelaCheckBox"
+                       Grid.Row="3"
+                       Grid.Column="1"
+                       Margin="0,12,0,0"
+                       HorizontalAlignment="Center"
+                       Style="{DynamicResource ToggleButtonStyle}"/>
         </Grid>
 
         <!-- 3h-9c (item 9): desinstalar = apaga os dados do programa, fecha e abre a pasta dele (o exe nao se apaga sozinho) -->
@@ -285,9 +340,9 @@
             </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Text="Desinstalar o programa"
                        ToolTip="Apaga as configurações e as imagens do OBS deste programa, fecha e abre a pasta dele. Depois é só apagar a pasta."
-                       Style="{StaticResource TextBlockStyle}"/>
-            <Button x:Name="DesinstalarButton" Grid.Column="1" Style="{StaticResource ButtonStyle}" Content="Desinstalar" FontSize="14"
-                    Foreground="{StaticResource CfgTextoBrush}" HorizontalAlignment="Center" Width="110" Height="30" Click="Desinstalar_Click"/>
+                       Style="{DynamicResource TextBlockStyle}"/>
+            <Button x:Name="DesinstalarButton" Grid.Column="1" Style="{DynamicResource ButtonStyle}" Content="Desinstalar" FontSize="14"
+                    Foreground="{DynamicResource CfgTintaBotaoBrush}" HorizontalAlignment="Center" Width="110" Height="30" Click="Desinstalar_Click"/>
         </Grid>
     </StackPanel>
     </ScrollViewer>

@@ -3,6 +3,7 @@ using DBDOverlay.Core.WindowControllers.Streak;
 using DBDOverlay.Properties;
 using DBDOverlay.UI.Windows.Overlays;
 using System;
+using System.Linq;
 
 namespace DBDOverlay.Core.WindowControllers.Fila
 {
@@ -45,9 +46,22 @@ namespace DBDOverlay.Core.WindowControllers.Fila
             return erro;
         }
 
-        // Atalhos: +1/-1 no killer escolhido; fora da fila nao faz nada
-        public bool Mais() => Mexeu(Fila.Mais(Escolhido), "Queue: +1");
-        public bool Menos() => Mexeu(Fila.Menos(Escolhido), "Queue: -1");
+        // 3h-11 (item 1): ate a v1.1 o "Adicionar" da fila usava o killer do streak, entao o atalho (que mexe nele) sempre
+        // achava o killer na fila. Desde a v1.2 a fila tem escolha propria e o killer do streak pode nao estar nela: o atalho
+        // nao fazia nada, calado. Agora: o killer do streak, se estiver na fila (como antes); senao o escolhido na grade da
+        // fila; senao o primeiro que ainda falta. Fila vazia: nada.
+        public static string EscolhidoNaFila { get; set; } = string.Empty; // a aba atualiza (grade da fila)
+        public string AlvoDoAtalho()
+        {
+            bool Tem(string s) => !string.IsNullOrEmpty(s) && Fila.Itens.Any(i => i.Slug == s);
+            // 3h-11 etapa 3: o survivor da foto do cartao, se estiver na fila, vem antes (e ele que aparece no cartao)
+            if (Tem(Settings.Default.RetratoSurvivor)) return Settings.Default.RetratoSurvivor;
+            if (Tem(Escolhido)) return Escolhido;
+            if (Tem(EscolhidoNaFila)) return EscolhidoNaFila;
+            return Fila.Itens.FirstOrDefault(i => i.Feitos < i.Total)?.Slug ?? Fila.Itens.FirstOrDefault()?.Slug ?? string.Empty;
+        }
+        public bool Mais() { var s = AlvoDoAtalho(); return Mexeu(Fila.Mais(s), $"Queue: +1 (hotkey) {s}"); }
+        public bool Menos() { var s = AlvoDoAtalho(); return Mexeu(Fila.Menos(s), $"Queue: -1 (hotkey) {s}"); }
         // 3h-10a (item 6): + e - da aba, no killer da linha (os limites sao os da fila: 0 e o total)
         public bool Mais(string slug) => Mexeu(Fila.Mais(slug), $"Queue: +1 {slug}");
         public bool Menos(string slug) => Mexeu(Fila.Menos(slug), $"Queue: -1 {slug}");

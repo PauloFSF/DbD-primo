@@ -26,10 +26,17 @@ namespace DBDOverlay.UI.Tabs
         public SettingsTabView()
         {
             InitializeComponent();
-            ConfigRaiz.Children.Insert(0, Core.Utils.EscalaOverlay.ControleOcultar()); // 3h-7b: chave geral
+            Core.Utils.EscalaOverlay.LigarOcultar(OcultarNaMinhaTelaCheckBox); // 3h-7b: chave geral; 3h-11 etapa 2 (N2): interruptor no bloco dos outros
+            OcultarNaMinhaTelaRotulo.ToolTip = Core.Utils.EscalaOverlay.DicaOcultar;
             SetLanguages();
             SetModifiers();
             SetKeys();
+            if (!FuncoesAntigas.GanchosEX1) SalvarCapturasRotulo.Visibility = SalvarCapturasPainel.Visibility = Visibility.Collapsed; // 3h-11 parte 5: sai com os Ganchos
+            TemaComboBox.ItemsSource = NomesTema; // 3h-11 etapa 5 parte 3
+            TemaComboBox.SelectedIndex = System.Array.IndexOf(TemaJanela.Todos, TemaJanela.Normalizar(Settings.Default.TemaJanela));
+            // o seletor acompanha o tema APLICADO, venha de onde vier o Aplicar (nao so da configuracao lida ao abrir)
+            Loaded += (s, e) => { TemaJanela.Mudou -= TemaMudou; TemaJanela.Mudou += TemaMudou; SincronizarTema(); };
+            Unloaded += (s, e) => TemaJanela.Mudou -= TemaMudou;
             EstiloComboBox.ItemsSource = EstiloOverlay.Todos;
             EstiloComboBox.SelectedItem = EstiloOverlay.Normalizar(Settings.Default.EstiloOverlay);
             NomeKillerComboBox.ItemsSource = new[] { "Português", "Inglês" };
@@ -43,6 +50,32 @@ namespace DBDOverlay.UI.Tabs
             Core.WindowControllers.Streak.Killers.AplicarIdiomaDosNomes(NomeKillerComboBox.SelectedIndex == 1
                 ? Core.WindowControllers.Streak.Killers.IdiomaEn : Core.WindowControllers.Streak.Killers.IdiomaPt);
             Settings.Default.Save();
+        }
+
+        // 3h-11 etapa 5 parte 3: o nome que aparece, na ordem do TemaJanela.Todos
+        static readonly string[] NomesTema = { "Clássico", "Flyrie", "Flyrie Grafite", "Flyrie Sangue" };
+
+        // 3h-11 etapa 5 parte 3: troca o tema da janela na hora e grava (como o estilo do overlay). A troca vai pro Dispatcher
+        // (Background) pra ninguem tirar o modelo da propria ComboBox no meio do SelectionChanged dela (plano, item 7)
+        // poe no seletor o tema que esta aplicado, sem gravar nem aplicar de novo (o "sincronizando" corta o SelectionChanged)
+        bool sincronizando;
+        void TemaMudou(object sender, System.EventArgs e) => SincronizarTema();
+        void SincronizarTema()
+        {
+            if (Core.Utils.ModoTesteTema.MutSeletor) return; // so teste (--mut-seletor): o seletor volta a nao acompanhar
+            int i = System.Array.IndexOf(TemaJanela.Todos, TemaJanela.Atual);
+            if (i < 0 || i == TemaComboBox.SelectedIndex) return;
+            sincronizando = true;
+            try { TemaComboBox.SelectedIndex = i; } finally { sincronizando = false; }
+        }
+
+        private void TemaComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (sincronizando || !IsLoaded || TemaComboBox.SelectedIndex < 0 || TemaComboBox.SelectedIndex >= TemaJanela.Todos.Length) return;
+            string nome = TemaJanela.Todos[TemaComboBox.SelectedIndex];
+            Settings.Default.TemaJanela = nome;
+            Settings.Default.Save();
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new System.Action(() => TemaJanela.Aplicar(nome)));
         }
 
         // 3h-3a: troca o estilo dos overlays na hora (o dicionario de recursos) e grava
@@ -67,24 +100,25 @@ namespace DBDOverlay.UI.Tabs
             InitializeModifiers();
 
             ReadModifierComboBox.ItemsSource = modifiers.Values;
-            //NextModifierComboBox.ItemsSource = modifiers.Values;
-            //PreviousModifierComboBox.ItemsSource = modifiers.Values;
+            NextModifierComboBox.ItemsSource = modifiers.Values;
+            PreviousModifierComboBox.ItemsSource = modifiers.Values;
             CreateScreenshotsComboBox.ItemsSource = modifiers.Values;
 
             ReadModifierComboBox.SelectedIndex = modifiers.Keys.ToList().IndexOf((ModifierKeys)Settings.Default.ReadModifier);
-            //NextModifierComboBox.SelectedIndex = modifiers.Keys.ToList().IndexOf((ModifierKeys)Settings.Default.NextMapModifier);
-            //PreviousModifierComboBox.SelectedIndex = modifiers.Keys.ToList().IndexOf((ModifierKeys)Settings.Default.PreviousMapModifier);
+            NextModifierComboBox.SelectedIndex = modifiers.Keys.ToList().IndexOf((ModifierKeys)Settings.Default.NextMapModifier);
+            PreviousModifierComboBox.SelectedIndex = modifiers.Keys.ToList().IndexOf((ModifierKeys)Settings.Default.PreviousMapModifier);
             CreateScreenshotsComboBox.SelectedIndex = modifiers.Keys.ToList().IndexOf((ModifierKeys)Settings.Default.CreateScreenshotsModifier);
 
             HideOverlaysButton.IsChecked = Settings.Default.IsHidingOverlaysMode;
             AtalhosForaDoJogoButton.IsChecked = Settings.Default.AtalhosForaDoJogo; // 3h-9a
+            XBandejaButton.IsChecked = Settings.Default.XParaBandeja; // 3h-11 etapa 2
         }
 
         private void SetKeys()
         {
             ReadKeyTextBox.Text = KeyboardHook.Instance.GetCharFromKey((Keys)Settings.Default.ReadKey).ToString().ToUpper();
-            //NextKeyTextBox.Text = KeyboardHook.Instance.GetCharFromKey((Keys)Settings.Default.NextMapKey).ToString().ToUpper();
-            //PreviousKeyTextBox.Text = KeyboardHook.Instance.GetCharFromKey((Keys)Settings.Default.PreviousMapKey).ToString().ToUpper();
+            NextKeyTextBox.Text = KeyboardHook.Instance.GetCharFromKey((Keys)Settings.Default.NextMapKey).ToString().ToUpper();
+            PreviousKeyTextBox.Text = KeyboardHook.Instance.GetCharFromKey((Keys)Settings.Default.PreviousMapKey).ToString().ToUpper();
             CreateScreenshotsTextBox.Text = KeyboardHook.Instance.GetCharFromKey((Keys)Settings.Default.CreateScreenshotsKey).ToString().ToUpper();
         }
 
@@ -156,6 +190,16 @@ namespace DBDOverlay.UI.Tabs
         // 3h-9a (item 6): atalhos fora do jogo. A carga da aba marca o botao sem mudar nada (mesmo valor: nao grava)
         private void AtalhosForaDoJogo_Checked(object sender, RoutedEventArgs e) => MudarAtalhosForaDoJogo(true);
         private void AtalhosForaDoJogo_Unchecked(object sender, RoutedEventArgs e) => MudarAtalhosForaDoJogo(false);
+        // 3h-11 etapa 2 (item 8): o X manda pra bandeja (ligado de fabrica) ou fecha o app
+        private void XBandeja_Checked(object sender, RoutedEventArgs e) => DefinirXBandeja(true);
+        private void XBandeja_Unchecked(object sender, RoutedEventArgs e) => DefinirXBandeja(false);
+        public static void DefinirXBandeja(bool sim)
+        {
+            if (Settings.Default.XParaBandeja == sim) return;
+            Settings.Default.XParaBandeja = sim;
+            Settings.Default.Save();
+            Core.Utils.Logger.Info("X manda pra bandeja: " + (sim ? "ligado" : "desligado"));
+        }
         private void MudarAtalhosForaDoJogo(bool sim)
         {
             if (Settings.Default.AtalhosForaDoJogo == sim) return;

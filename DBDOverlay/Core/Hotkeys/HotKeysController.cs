@@ -25,8 +25,8 @@ namespace DBDOverlay.Core.Hotkeys
             KeyboardHook.Instance.RegisterHotKey((int)HotKeyType.Read, readModifier, readKey, PressedRead);
             KeyboardHook.Instance.RegisterHotKey((int)HotKeyType.NextMap, nextModifier, nextKey, PressedNext);
             KeyboardHook.Instance.RegisterHotKey((int)HotKeyType.PreviousMap, previousModifier, previousKey, PressedPrevious);
-            KeyboardHook.Instance.RegisterHotKey((int)HotKeyType.CreateScreenshots, screenshotsModifier, screenshotsKey, PressedSaveImages);
-            RegistrarAtalhosDuelo();
+            if (Core.Utils.FuncoesAntigas.GanchosEX1) KeyboardHook.Instance.RegisterHotKey((int)HotKeyType.CreateScreenshots, screenshotsModifier, screenshotsKey, PressedSaveImages); // 3h-11 parte 5: "salvar capturas" sai com os Ganchos
+            if (Core.Utils.FuncoesAntigas.GanchosEX1) RegistrarAtalhosDuelo(); // 3h-11 (item 9): sem o X1 no menu, F9/F10 ficam livres
             RegistrarAtalhosStreak();
             RegistrarAtalhosFila();
             ConflitoAtalhos.Conferir(); // 3h-8c (achado 7): o jogo veio pra frente; algum atalho pode ter sido recusado agora

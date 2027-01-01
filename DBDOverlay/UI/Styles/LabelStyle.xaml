@@ -6,7 +6,7 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="{DynamicResource OvTextoBrush}"/>
         <Setter Property="FontSize" Value="20"/>
-        <!-- Visual da Maria (design\LEIAME.md secao 2): Space Grotesk Bold, algarismos tabulares (o numero nao pula enquanto conta) -->
+        <!-- Visual do design (design\LEIAME.md secao 2): Space Grotesk Bold, algarismos tabulares (o numero nao pula enquanto conta) -->
         <!-- 3h-3a: a fonte vem do estilo do overlay (Primo = Space Grotesk, BR = Oswald) -->
         <Setter Property="FontFamily" Value="{DynamicResource FonteOverlayNumero}"/>
         <Setter Property="FontWeight" Value="Bold"/>
@@ -33,7 +33,7 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="{DynamicResource OvTextoBrush}"/>
         <Setter Property="FontSize" Value="16"/>
-        <!-- Visual da Maria (design\LEIAME.md secao 2): Space Grotesk Bold, algarismos tabulares (o numero nao pula enquanto conta) -->
+        <!-- Visual do design (design\LEIAME.md secao 2): Space Grotesk Bold, algarismos tabulares (o numero nao pula enquanto conta) -->
         <!-- 3h-3a: a fonte vem do estilo do overlay (Primo = Space Grotesk, BR = Oswald) -->
         <Setter Property="FontFamily" Value="{DynamicResource FonteOverlayNumero}"/>
         <Setter Property="FontWeight" Value="Bold"/>

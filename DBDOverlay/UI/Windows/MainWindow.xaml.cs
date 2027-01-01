@@ -27,7 +27,6 @@ namespace DBDOverlay.UI.Windows
         private readonly KillerOverlayTabView killerOverlayTab;
         private readonly DueloTabView dueloTab;
         private readonly StreakTabView streakTab;
-        private readonly ReshadeTabView reshadeTab;
         private readonly SettingsTabView settingsTab;
         private readonly AboutTabView aboutTab;
 
@@ -42,16 +41,20 @@ namespace DBDOverlay.UI.Windows
             GlifoMax();
 
             mapOverlayTab = new MapOverlayTabView();
-            killerOverlayTab = new KillerOverlayTabView();
-            dueloTab = new DueloTabView();
+            // 3h-11 (item 9): escondidas, as abas nem sao criadas (a dos ganchos criaria a janela dos ganchos)
+            if (Core.Utils.FuncoesAntigas.GanchosEX1)
+            {
+                killerOverlayTab = new KillerOverlayTabView();
+                dueloTab = new DueloTabView();
+            }
+            else { KillerOverlayTab.Visibility = Visibility.Collapsed; DueloTab.Visibility = Visibility.Collapsed; }
             streakTab = new StreakTabView();
-            reshadeTab = new ReshadeTabView();
             settingsTab = new SettingsTabView();
             aboutTab = new AboutTabView();
 
             // 3h-3b: icones da barra lateral (glifo da Segoe MDL2 Assets, do Windows; caveira e chama = Font Awesome Free, CC BY 4.0)
             MapOverlayTab.Tag = "\uE707"; KillerOverlayTab.Tag = UI.Windows.Overlays.PecasBR.Icone("fa-skull.svg"); DueloTab.Tag = "\uE711";
-            StreakTab.Tag = UI.Windows.Overlays.PecasBR.Icone(UI.Windows.Overlays.PecasBR.Chama); ReshadeTab.Tag = "\uE9E9";
+            StreakTab.Tag = UI.Windows.Overlays.PecasBR.Icone(UI.Windows.Overlays.PecasBR.Chama);
             SettingsTab.Tag = "\uE713"; AboutTab.Tag = "\uE946";
             VersaoTextBlock.Text = "versão " + Core.Utils.NomeApp.Versao;
             MapOverlayTab.IsChecked = true;
@@ -90,11 +93,6 @@ namespace DBDOverlay.UI.Windows
         // So pro modo de diagnostico (--diag-aba-streak)
         public void MostrarAbaStreak() => StreakTab.IsChecked = true;
 
-        private void ReshadeTab_Selected(object sender, RoutedEventArgs e)
-        {
-            Mostrar(reshadeTab, "ReShade", "Filtros do ReShade por mapa.");
-        }
-
         private void SettingsTab_Selected(object sender, RoutedEventArgs e)
         {
             Mostrar(settingsTab, "Configurações", "Idioma do jogo, estilo dos overlays, nome do killer e atalhos.");
@@ -110,8 +108,9 @@ namespace DBDOverlay.UI.Windows
         {
             ViewContent.Content = aba;
             PaginaTitulo.Text = titulo;
+            PaginaTituloEsp.Text = titulo; /* o titulo dos Flyrie */
             PaginaSubtitulo.Text = subtitulo;
-            Moldura.Style = aba is StreakTabView ? null : (Style)FindResource("CfgCartaoStyle");
+            if (aba is StreakTabView) Moldura.Style = null; else Moldura.SetResourceReference(StyleProperty, "CfgCartaoStyle"); /* tema */
         }
 
         private void MinButtonClick(object sender, RoutedEventArgs e)
@@ -186,6 +185,8 @@ namespace DBDOverlay.UI.Windows
 
         private IntPtr Gancho(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
+            // 3h-11 etapa 2: a segunda abertura do app pede o menu de volta (o menu pode estar escondido na bandeja)
+            if (msg != 0 && msg == DBDOverlay.App.MsgAbrirMenu) { AbrirDaBandeja(); handled = true; return IntPtr.Zero; }
             if (msg == WM_GETMINMAXINFO)
             {
                 // Sem moldura do Windows, maximizar cobria a barra de tarefas: o maximo e a area de trabalho do monitor.
@@ -218,7 +219,7 @@ namespace DBDOverlay.UI.Windows
 
         private void MainWindow_LocationChanged(object sender, EventArgs e)
         {
-            if (!IsVisible) return;
+            if (!IsVisible || !Core.Utils.FuncoesAntigas.GanchosEX1) return; // 3h-11: sem Ganchos, o painel lateral nao existe
             if (Settings.Default.IsSidePanelMode) KillerOverlayController.Window.SetKillerWindowShowPosition();
             else KillerOverlayController.Window.SetKillerWindowHiddenPosition();
         }
@@ -228,6 +229,7 @@ namespace DBDOverlay.UI.Windows
         // chamava Shutdown: os outros caminhos fechavam so esta janela e os overlays seguravam o processo vivo.
         private void ExitButtonClick(object sender, RoutedEventArgs e)
         {
+            if (Settings.Default.XParaBandeja && !encerrando) { IrParaBandeja(); return; } // 3h-11 etapa 2 (item 8)
             Close();
         }
 
@@ -235,6 +237,33 @@ namespace DBDOverlay.UI.Windows
         {
             base.OnClosed(e);
             Encerrar();
+        }
+
+        // 3h-11 etapa 2 (item 8): o X esconde o menu e deixa o icone na bandeja (como a Steam); os overlays continuam.
+        // O aviso aparece uma vez so (gravado). Clique no icone ou "Abrir" = o menu de volta (o icone sai); "Sair" = fecha
+        public void IrParaBandeja()
+        {
+            bool primeira = !Settings.Default.AvisoBandejaVisto;
+            if (primeira) { Settings.Default.AvisoBandejaVisto = true; Settings.Default.Save(); }
+            Bandeja.Mostrar(AbrirDaBandeja, SairDaBandeja, primeira);
+            Hide();
+            Logger.Info("Menu na bandeja" + (primeira ? " (com o aviso)" : ""));
+        }
+
+        public void AbrirDaBandeja()
+        {
+            if (encerrando) return;
+            Bandeja.Remover();
+            if (Core.Utils.ModoTeste3h11b.MenuEscondido) return; // so teste: o "Abrir" so tira o icone, o menu nao aparece
+            Show();
+            if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+            Activate();
+        }
+
+        public void SairDaBandeja()
+        {
+            Bandeja.Remover();
+            Close();
         }
 
         private static bool encerrando;
@@ -246,6 +275,7 @@ namespace DBDOverlay.UI.Windows
             if (encerrando) return;
             encerrando = true;
             Logger.Info("---Close Application---");
+            Passo(() => Bandeja.Remover()); // 3h-11 etapa 2: nenhum icone fantasma na bandeja
             Passo(() => WindowsServices.Instance.StopMonitoring());
             Passo(() => Core.Obs.ExportadorObs.Instance.Limpar()); // 3h-8c (achado 8): o OBS nao fica com o desenho congelado
             Passo(() => KillerOverlayController.Instance.ResetSurvivors());

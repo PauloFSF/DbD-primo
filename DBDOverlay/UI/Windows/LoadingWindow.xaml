@@ -41,7 +41,7 @@
                 <TextBlock x:Name="StatusTextBlock"
                            Text="Carregando"
                            FontSize="18"
-                           Foreground="{StaticResource CfgTextoBrush}"
+                           Foreground="{DynamicResource CfgTextoBrush}"
                            Margin="0"
                            HorizontalAlignment="Center"/>
             </StackPanel>

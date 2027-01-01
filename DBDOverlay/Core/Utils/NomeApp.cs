@@ -35,7 +35,7 @@ namespace DBDOverlay.Core.Utils
             get
             {
                 var v = Assembly.GetExecutingAssembly().GetName().Version;
-                return $"{v.Major}.{v.Minor}.{v.Build}";
+                return $"{v.Major}.{v.Minor}"; // 3h-11 etapa 4: a tela mostra "1.3"; o numero inteiro (1.3.9) fica no exe, pro Upgrade da config
             }
         }
     }

@@ -189,10 +189,20 @@ namespace DBDOverlay.Core.Utils
             Mandar(HotKeyType.FilaMais, "FilaMais"); Mandar(HotKeyType.FilaMais, "FilaMais"); L(o, "atalho_mais_no_total", Estado(c.Fila));
             Mandar(HotKeyType.FilaMenos, "FilaMenos"); L(o, "atalho_menos", Estado(c.Fila));
             Mandar(HotKeyType.FilaMenos, "FilaMenos"); Mandar(HotKeyType.FilaMenos, "FilaMenos"); L(o, "atalho_menos_em_zero", Estado(c.Fila));
-            s.RetratoKiller = "the-trapper";
+            // 3h-11: alvo do atalho = killer do streak se esta na fila; senao o escolhido na grade da fila; senao o 1o que falta; fila vazia, nada
+            c.Adicionar("the-hag", 3);
+            s.RetratoKiller = "the-trapper"; FilaController.EscolhidoNaFila = "the-hag";
+            Mandar(HotKeyType.FilaMais, "FilaMais"); L(o, "atalho_mais_fora_escolhido", Estado(c.Fila));
+            s.RetratoKiller = "the-trapper"; FilaController.EscolhidoNaFila = "the-wraith"; // escolhido que nao esta na fila nao conta
             Mandar(HotKeyType.FilaMais, "FilaMais"); L(o, "atalho_mais_fora", Estado(c.Fila));
-            s.RetratoKiller = string.Empty;
+            s.RetratoKiller = "the-hag"; FilaController.EscolhidoNaFila = "the-nurse"; // o do streak na fila ganha do escolhido
+            Mandar(HotKeyType.FilaMais, "FilaMais"); L(o, "atalho_mais_streak_ganha", Estado(c.Fila));
+            s.RetratoKiller = string.Empty; FilaController.EscolhidoNaFila = string.Empty;
             Mandar(HotKeyType.FilaMais, "FilaMais"); L(o, "atalho_mais_sem_killer", Estado(c.Fila));
+            c.Limpar(() => true);
+            s.RetratoKiller = "the-nurse"; FilaController.EscolhidoNaFila = "the-nurse";
+            Mandar(HotKeyType.FilaMais, "FilaMais"); Mandar(HotKeyType.FilaMenos, "FilaMenos"); L(o, "atalho_fila_vazia", Estado(c.Fila));
+            FilaController.EscolhidoNaFila = string.Empty;
             HotKeysController.UnregisterAllHotKeys();
             L(o, "livre_depois_de_soltar", Livres());
             L(o, "FIM", "ok");

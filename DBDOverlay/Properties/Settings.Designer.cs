@@ -205,30 +205,6 @@ namespace DBDOverlay.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("")]
-        public string ReshadeFiltersPath {
-            get {
-                return ((string)(this["ReshadeFiltersPath"]));
-            }
-            set {
-                this["ReshadeFiltersPath"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("")]
-        public string ReshadeMappings {
-            get {
-                return ((string)(this["ReshadeMappings"]));
-            }
-            set {
-                this["ReshadeMappings"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("2")]
         public uint CreateScreenshotsModifier {
             get {
@@ -325,19 +301,7 @@ namespace DBDOverlay.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("")]
-        public string MainFilterName {
-            get {
-                return ((string)(this["MainFilterName"]));
-            }
-            set {
-                this["MainFilterName"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
         public bool IsHidingOverlaysMode {
             get {
                 return ((bool)(this["IsHidingOverlaysMode"]));
@@ -356,6 +320,30 @@ namespace DBDOverlay.Properties {
             }
             set {
                 this["MigrouEsconderForaDoJogo"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool MigrouEsconderDesligado {
+            get {
+                return ((bool)(this["MigrouEsconderDesligado"]));
+            }
+            set {
+                this["MigrouEsconderDesligado"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool MigrouSemGanchosX1 {
+            get {
+                return ((bool)(this["MigrouSemGanchosX1"]));
+            }
+            set {
+                this["MigrouSemGanchosX1"] = value;
             }
         }
 
@@ -866,6 +854,18 @@ namespace DBDOverlay.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("Classico")]
+        public string TemaJanela {
+            get {
+                return ((string)(this["TemaJanela"]));
+            }
+            set {
+                this["TemaJanela"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Classico")]
         public string LayoutCartao {
             get {
                 return ((string)(this["LayoutCartao"]));
@@ -1004,6 +1004,66 @@ namespace DBDOverlay.Properties {
             }
             set {
                 this["StreakCorPBest"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string StreakTextoBest {
+            get {
+                return ((string)(this["StreakTextoBest"]));
+            }
+            set {
+                this["StreakTextoBest"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string RetratoSurvivor {
+            get {
+                return ((string)(this["RetratoSurvivor"]));
+            }
+            set {
+                this["RetratoSurvivor"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("100")]
+        public int StreakBestTamanho {
+            get {
+                return ((int)(this["StreakBestTamanho"]));
+            }
+            set {
+                this["StreakBestTamanho"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool XParaBandeja {
+            get {
+                return ((bool)(this["XParaBandeja"]));
+            }
+            set {
+                this["XParaBandeja"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool AvisoBandejaVisto {
+            get {
+                return ((bool)(this["AvisoBandejaVisto"]));
+            }
+            set {
+                this["AvisoBandejaVisto"] = value;
             }
         }
         

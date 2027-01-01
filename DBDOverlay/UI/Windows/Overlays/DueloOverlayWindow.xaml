@@ -16,8 +16,8 @@
         <WindowChrome CaptionHeight="0" ResizeBorderThickness="10"/>
     </WindowChrome.WindowChrome>
 
-    <!-- X1 local (etapa 3d). Visual da Maria: paleta "Latao na noite" (Palette.xaml), Space Grotesk nos numeros
-         (tabulares), Inter nos nomes. Textos provisorios, a revisar pela Maria. O conteudo tem 480 px de largura
+    <!-- X1 local (etapa 3d). Visual do design: paleta "Latao na noite" (Palette.xaml), Space Grotesk nos numeros
+         (tabulares), Inter nos nomes. Textos provisorios, a revisar. O conteudo tem 480 px de largura
          e escala com a janela (arrastar a borda no modo mover). -->
     <Border x:Name="Moldura" BorderBrush="{StaticResource LataoBrush}" BorderThickness="0">
         <Viewbox Stretch="Uniform" VerticalAlignment="Top" HorizontalAlignment="Center">
