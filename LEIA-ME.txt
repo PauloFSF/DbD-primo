@@ -1,0 +1,27 @@
+﻿OVERLAY PRIMO - LEIA-ME
+
+O que é
+Overlay em português pro Dead by Daylight: mostra o mapa da partida na tela, conta o streak de vitórias de killer com o recorde, tem fila de pedidos e exporta tudo como imagem pro OBS. Projeto de fã, gratuito e não oficial, sem afiliação com a Behaviour Interactive.
+
+Como abrir
+1. Descompacte o zip em qualquer pasta (não abra direto de dentro do zip).
+2. Abra o OverlayPrimo.exe (Windows 10 ou 11; o .NET Framework 4.8 já vem no Windows).
+3. No jogo, use o modo de tela Tela cheia em janela (Windowed Fullscreen), pra o overlay ficar por cima.
+
+O aviso azul do Windows
+Na primeira vez pode aparecer "O Windows protegeu o computador". Ele aparece porque o programa não tem assinatura digital, um certificado pago; é comum em projeto gratuito e pequeno. Pra abrir, clique em "Mais informações" e depois em "Executar assim mesmo".
+
+É seguro?
+- Funciona offline: não envia nem baixa nada, não tem atualizador automático, conta, login nem coleta de dados.
+- Não mexe no jogo: não lê a memória nem injeta nada. Só tira print de um pedaço da tela e lê o texto pra reconhecer o mapa.
+- Não grava o que você digita: só fica sabendo quando você aperta os atalhos dele.
+- Não precisa de administrador e não instala nada.
+- O código inteiro é aberto, no repositório abaixo.
+
+Como desinstalar
+1. Abra o programa, vá na aba Configurações e clique em Desinstalar (no fim da página). Ele pergunta antes.
+2. Confirmando, ele apaga só os dados que ele mesmo criou (as configurações e as imagens do OBS), fecha e abre a pasta onde ele está.
+3. Apague essa pasta. O seu OBS não é mexido.
+
+Repositório, código e versões novas
+https://github.com/PauloFSF/DbD-primo

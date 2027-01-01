@@ -99,6 +99,24 @@ namespace DBDOverlay.Core.Utils
                     L(o, "bloco_aparencia", $"{pb.Y:0.##}", $"{pp.Y - pb.Y:0.##}", $"{pp.Y:0.##}",
                       $"{ps.X:0.##},{ps.Y:0.##},{ps.X + sv.ActualWidth:0.##},{ps.Y + sv.ActualHeight:0.##}", $"{sv.ViewportWidth:0.##}", $"{sv.ComputedVerticalScrollBarVisibility}");
                 }
+                // v1.3.1 (J6): o titulo "Overlays" entra entre a grade do Idioma e a do Estilo e empurra o resto pra baixo. Linha:
+                // titulo_overlays <y onde a faixa entra = fim da grade do Idioma> <deslocamento = topo novo do Estilo - (fim do Idioma + 4,
+                // a margem que a grade do Estilo tinha na v1.3)> <y do titulo> <irmao seguinte tem o EstiloComboBox> <mesmo estilo do "Idioma do jogo">
+                var tbs = Descendentes(aba).OfType<TextBlock>().ToList();
+                var tOv = tbs.FirstOrDefault(t => t.Text == "Overlays"); var tId = tbs.FirstOrDefault(t => t.Text == "Idioma do jogo");
+                if (tOv != null && tId != null && tOv.Parent is Panel pai && aba.FindName("EstiloComboBox") is FrameworkElement ecb)
+                {
+                    int i = pai.Children.IndexOf(tOv);
+                    var ant = (FrameworkElement)pai.Children[i - 1]; var seg = (FrameworkElement)pai.Children[i + 1];
+                    double yAnt = ant.TransformToAncestor(raiz).Transform(new Point(0, 0)).Y + ant.ActualHeight + ant.Margin.Bottom;
+                    double ySeg = seg.TransformToAncestor(raiz).Transform(new Point(0, 0)).Y;
+                    double yT = tOv.TransformToAncestor(raiz).Transform(new Point(0, 0)).Y;
+                    bool igual = tOv.FontSize == tId.FontSize && Equals(tOv.FontFamily, tId.FontFamily) && tOv.FontWeight == tId.FontWeight
+                                 && tOv.Margin == tId.Margin && Equals(tOv.Foreground, tId.Foreground) && tOv.HorizontalAlignment == tId.HorizontalAlignment;
+                    L(o, "titulo_overlays", $"{yAnt:0.##}", $"{ySeg - yAnt - 4:0.##}", $"{yT:0.##}", Descendentes(seg).Contains(ecb), igual,
+                      $"{tOv.FontSize:0.##}", tOv.FontFamily.Source, tOv.FontWeight, tOv.Margin, $"{tOv.ActualHeight:0.##}");
+                }
+                else if (n == "SettingsTab") L(o, "titulo_overlays", "ausente");
                 foreach (var fe in Descendentes(aba).OfType<FrameworkElement>().Where(f => !string.IsNullOrEmpty(f.Name)))
                     L(o, "ctl", n, fe.Name, fe.GetType().Name);
                 foreach (var cb in Descendentes(aba).OfType<ComboBox>().Where(c => c.IsVisible)) Combo(o, n, cb);

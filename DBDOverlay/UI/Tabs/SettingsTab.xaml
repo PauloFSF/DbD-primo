@@ -65,8 +65,16 @@
                       SelectionChanged="LanguageComboBox_SelectionChanged"/>
         </Grid>
 
+        <!-- v1.3.1 (J6): titulo do bloco dos overlays, no mesmo estilo e margem do "Idioma do jogo" -->
+        <TextBlock Text="Overlays"
+                   Foreground="{DynamicResource CfgTextoBrush}"
+                   FontSize="20" FontFamily="{DynamicResource CfgFonteTitulo}" FontWeight="Bold"
+                   HorizontalAlignment="Left"
+                   VerticalAlignment="Center"
+                   Margin="0,10,0,10"/>
+
         <!-- 3h-3a: estilo visual dos overlays (cartao do killer, ganchos e timers). BR e o padrao -->
-        <Grid Margin="0,4,0,0">
+        <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="0.48*"/>
                 <ColumnDefinition Width="0.52*"/>

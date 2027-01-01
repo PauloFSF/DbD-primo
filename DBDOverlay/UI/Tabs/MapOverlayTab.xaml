@@ -130,6 +130,7 @@
                         Grid.Row="1"
                         Orientation="Horizontal"
                         HorizontalAlignment="Center">
+                <!-- v1.3.1: o icone vem do tema (CfgImgAlinharH/V); no Flyrie, de botao branco, e a versao escura do mesmo PNG -->
                 <Button x:Name="AlignHButton"
                         Margin="0,5,10,0"
                         VerticalAlignment="Center"
@@ -139,7 +140,7 @@
                         Click="AlignH_Click">
                     <Button.Content>
                         <Image x:Name="AlignHButtonImage" 
-                               Source="/Images/App/align-horizontal.png">
+                               Source="{DynamicResource CfgImgAlinharH}">
                         </Image>
                     </Button.Content>
                 </Button>
@@ -152,7 +153,7 @@
                         Click="AlignV_Click">
                     <Button.Content>
                         <Image x:Name="AlignVButtonImage" 
-                               Source="/Images/App/align-vertical.png">
+                               Source="{DynamicResource CfgImgAlinharV}">
                         </Image>
                     </Button.Content>
                 </Button>

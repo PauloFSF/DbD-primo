@@ -194,6 +194,7 @@ namespace DBDOverlay.Core.Utils
                         var arq = Path.Combine(fotoPasta, tema + "_" + a + ".png");
                         if (!soCortes) { var sf = System.Diagnostics.Stopwatch.StartNew(); Foto(w, arq); msFoto += sf.ElapsedMilliseconds; msFotoMax = Math.Max(msFotoMax, sf.ElapsedMilliseconds); L.Add("foto\t" + tema + "\t" + a + "\t" + Path.GetFileName(arq)); }
                         Cortes(w, tema, a, C);
+                        Icones(w, tema, a, C);
                         { // so teste (B1): botao com o ButtonStyle e SEM Foreground local usa a tinta do Setter (os de imagem)
                             var sem = Arvore((DependencyObject)w.Content).OfType<Button>().Where(b => b.IsVisible && b.ReadLocalValue(Control.ForegroundProperty) == DependencyProperty.UnsetValue
                                 && b.Style != null && b.Style == Application.Current.TryFindResource("ButtonStyle")).ToList();
@@ -358,6 +359,70 @@ namespace DBDOverlay.Core.Utils
                 foreach (var x in Extras) { int p = x.IndexOf('\t'); C.Add(x.Substring(0, p) + "\t" + tema + "\t" + aba + x.Substring(p)); }
             }
             C.Add("aba\t" + tema + "\t" + aba + "\tmedidos=" + n + "\tcortes=" + k);
+        }
+        // T4b (so teste): ICONE dentro de botao (Image de um tom so, ou Path). Grava a cor do icone (a media dos pixels opacos do
+        // bitmap, ou o Fill solido), com a opacidade dos pais, e a caixa visivel dele na coordenada da foto. Image de muitas cores
+        // ou sem transparencia (retrato) vai como "icone_foto", fora da regra de contraste. O conferir_contraste le as linhas "icone"
+        static void Icones(Window w, string tema, string aba, List<string> C)
+        {
+            var raiz = (FrameworkElement)w.Content; raiz.UpdateLayout();
+            foreach (var d in Arvore(raiz))
+            {
+                if (!(d is Image || d is System.Windows.Shapes.Path)) continue;
+                var fe = (FrameworkElement)d;
+                if (!fe.IsVisible || fe.ActualWidth <= 0 || fe.ActualHeight <= 0) continue;
+                System.Windows.Controls.Primitives.ButtonBase bb = null; double op = 1;
+                for (DependencyObject v = fe; v != null; v = VisualTreeHelper.GetParent(v))
+                { if (v is UIElement u) op *= u.Opacity; if (bb == null) bb = v as System.Windows.Controls.Primitives.ButtonBase; if (v == raiz) break; }
+                if (bb == null || op <= 0 || !Visivel(fe, raiz, out Rect ci)) continue;
+                string tipo = "icone", cor = "?", fonte = fe.Name;
+                if (fe is Image im)
+                {
+                    if (!(im.Source is BitmapSource bs)) continue;
+                    var cv = new FormatConvertedBitmap(bs, PixelFormats.Bgra32, null, 0); int W = cv.PixelWidth, H = cv.PixelHeight;
+                    var px = new byte[W * H * 4]; cv.CopyPixels(px, W * 4, 0);
+                    double sr = 0, sg = 0, sb = 0, sl = 0, sl2 = 0; int nOp = 0, nTr = 0;
+                    for (int i = 0; i < px.Length; i += 4)
+                    {
+                        if (px[i + 3] < 32) nTr++;
+                        if (px[i + 3] < 128) continue;
+                        nOp++; sb += px[i]; sg += px[i + 1]; sr += px[i + 2];
+                        double l = 0.2126 * px[i + 2] + 0.7152 * px[i + 1] + 0.0722 * px[i]; sl += l; sl2 += l * l;
+                    }
+                    if (nOp == 0) continue;
+                    double dp = Math.Sqrt(Math.Max(0, sl2 / nOp - (sl / nOp) * (sl / nOp)));
+                    if ((double)nTr / (W * H) < 0.2 || dp >= 30) tipo = "icone_foto";
+                    cor = "#" + ((byte)Math.Round(255 * op)).ToString("X2") + ((byte)Math.Round(sr / nOp)).ToString("X2") + ((byte)Math.Round(sg / nOp)).ToString("X2") + ((byte)Math.Round(sb / nOp)).ToString("X2");
+                    var u0 = (bs as BitmapImage)?.UriSource?.ToString() ?? bs.ToString(); fonte += "|" + u0.Substring(u0.LastIndexOf('/') + 1);
+                }
+                else
+                {
+                    var p = (System.Windows.Shapes.Path)fe;
+                    var br = (p.Fill as SolidColorBrush) ?? (p.Stroke as SolidColorBrush);
+                    if (br != null) { double o2 = op * br.Opacity; cor = "#" + ((byte)Math.Round(br.Color.A * o2)).ToString("X2") + br.Color.R.ToString("X2") + br.Color.G.ToString("X2") + br.Color.B.ToString("X2"); }
+                    fonte += "|Path";
+                }
+                C.Add(tipo + "\t" + tema + "\t" + aba + "\t" + fe.GetType().Name + "\t" + (string.IsNullOrEmpty(bb.Name) ? Dono(bb) : bb.Name) + "\tfg=" + cor
+                    + "\tcaixa=" + string.Join(",", new[] { ci.Left, ci.Top, ci.Right, ci.Bottom }.Select(x => x.ToString("F1", CultureInfo.InvariantCulture)))
+                    + "\tpeca=" + bb.GetType().Name + "\tativo=" + fe.IsEnabled + "\tfonte=" + Limpo(fonte));
+            }
+        }
+        // a caixa do elemento na coordenada da raiz, cortada pelos clips dos pais (vazia = fora da vista, ex.: rolado pra fora)
+        static bool Visivel(FrameworkElement fe, FrameworkElement raiz, out Rect r)
+        {
+            r = fe.TransformToAncestor(raiz).TransformBounds(new Rect(0, 0, fe.ActualWidth, fe.ActualHeight));
+            for (DependencyObject v = fe; v != null; v = VisualTreeHelper.GetParent(v))
+            {
+                if (v is Visual vis)
+                {
+                    var g = VisualTreeHelper.GetClip(vis);
+                    if (g != null && !g.Bounds.IsEmpty) r.Intersect(vis == raiz ? g.Bounds : vis.TransformToAncestor(raiz).TransformBounds(g.Bounds));
+                }
+                if (r.IsEmpty) return false;
+                if (v == raiz) break;
+            }
+            r.Intersect(new Rect(0, 0, raiz.ActualWidth, raiz.ActualHeight));
+            return !r.IsEmpty && r.Width >= 1 && r.Height >= 1;
         }
         // Mutante do --mut-corte: o botao "Set" da Streak (Width 56 no XAML) estreita ate o 1o corte medido
         static void Mutante(Window w, List<string> C)

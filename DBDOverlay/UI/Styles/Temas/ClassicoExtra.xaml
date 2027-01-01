@@ -19,4 +19,6 @@
     <Visibility x:Key="CfgTituloTextoVis">Visible</Visibility>
     <Visibility x:Key="CfgTituloEspVis">Collapsed</Visibility>
     <sys:Double x:Key="CfgEspTitulo">0</sys:Double>
+    <BitmapImage x:Key="CfgImgAlinharH" UriSource="pack://application:,,,/Images/App/align-horizontal.png"/>
+    <BitmapImage x:Key="CfgImgAlinharV" UriSource="pack://application:,,,/Images/App/align-vertical.png"/>
 </ResourceDictionary>

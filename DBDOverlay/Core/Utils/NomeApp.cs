@@ -34,8 +34,18 @@ namespace DBDOverlay.Core.Utils
         {
             get
             {
-                var v = Assembly.GetExecutingAssembly().GetName().Version;
-                return $"{v.Major}.{v.Minor}"; // 3h-11 etapa 4: a tela mostra "1.3"; o numero inteiro (1.3.9) fica no exe, pro Upgrade da config
+                // v1.3.1: a tela mostra o numero publico (<Version> do csproj, gravado no AssemblyInformationalVersion como
+                // "1.3.1+commit"); o numero interno (AssemblyVersion, 1.3.10) fica no exe, pro Upgrade da config
+                var a = Assembly.GetExecutingAssembly();
+                var info = (AssemblyInformationalVersionAttribute)System.Attribute.GetCustomAttribute(a, typeof(AssemblyInformationalVersionAttribute));
+                string s = info?.InformationalVersion;
+                if (!string.IsNullOrEmpty(s))
+                {
+                    int mais = s.IndexOf('+');
+                    return mais >= 0 ? s.Substring(0, mais) : s;
+                }
+                var v = a.GetName().Version;
+                return $"{v.Major}.{v.Minor}.{v.Build}";
             }
         }
     }

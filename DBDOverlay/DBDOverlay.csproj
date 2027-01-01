@@ -18,8 +18,11 @@
     <!-- .resx com imagem: o MSBuild do SDK pede isto (o Visual Studio do autor nao pedia) -->
     <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
     <PlatformTarget>AnyCPU</PlatformTarget>
-    <AssemblyVersion>1.3.9</AssemblyVersion>
-    <FileVersion>1.3.9</FileVersion>
+    <!-- Version = o numero publico (a tela e o ProductVersion, que o build completa com +commit).
+         AssemblyVersion/FileVersion = o numero interno: so cresce, porque o Settings.Upgrade so traz a configuracao de uma versao MENOR -->
+    <Version>1.3.1</Version>
+    <AssemblyVersion>1.3.10</AssemblyVersion>
+    <FileVersion>1.3.10</FileVersion>
   </PropertyGroup>
   <!-- versao publicada no GitHub: dotnet build -c Release -p:Publico=true (tira o codigo de teste que simula tecla) -->
   <PropertyGroup Condition="'$(Publico)' == 'true'">
@@ -29,6 +32,8 @@
   <ItemGroup>
     <None Remove="Images\App\align-horizontal.png" />
     <None Remove="Images\App\align-vertical.png" />
+    <None Remove="Images\App\align-horizontal-escuro.png" />
+    <None Remove="Images\App\align-vertical-escuro.png" />
     <None Remove="Images\App\clear-folder.png" />
     <None Remove="Images\App\close.png" />
     <None Remove="Images\App\download.png" />
@@ -158,6 +163,8 @@
   <ItemGroup>
     <Resource Include="Images\App\align-horizontal.png" />
     <Resource Include="Images\App\align-vertical.png" />
+    <Resource Include="Images\App\align-horizontal-escuro.png" />
+    <Resource Include="Images\App\align-vertical-escuro.png" />
     <Resource Include="Images\App\clear-folder.png" />
     <Resource Include="Images\App\close.png" />
     <Resource Include="Images\App\download.png" />

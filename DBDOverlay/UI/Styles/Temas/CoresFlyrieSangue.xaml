@@ -87,6 +87,8 @@
     <SolidColorBrush x:Key="CfgSeloFundoBrush" Color="#F2EBE0"/>
     <BitmapImage x:Key="CfgSeloImagem" UriSource="pack://application:,,,/Images/Tema/selo_machado_da_referencia_32.png"/>
     <Visibility x:Key="CfgSeloVisibilidade">Collapsed</Visibility>
+    <BitmapImage x:Key="CfgImgAlinharH" UriSource="pack://application:,,,/Images/App/align-horizontal.png"/>
+    <BitmapImage x:Key="CfgImgAlinharV" UriSource="pack://application:,,,/Images/App/align-vertical.png"/>
     <!-- cartao de secao: degrade #1D1619 -> #151012, borda 1 #2B2023, raio 14, enchimento 20/16, 14 entre cartoes -->
     <LinearGradientBrush x:Key="CfgCartaoBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="{StaticResource CfgCartaoCimaColor}" Offset="0"/>
